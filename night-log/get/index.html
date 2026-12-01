@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Get Night Log: Bladder Diary</title><link rel="stylesheet" href="../../style.css"><style>:root{--bg:#fbf8f3;--ink:#2c2a28;--mute:#5e5953;--line:#e2d8ca;--accent:#3f7a63}@media (prefers-color-scheme:dark){:root{--bg:#101318;--ink:#ede7de;--mute:#a7a199;--line:#2a313a;--accent:#6fb394}}h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:44px;letter-spacing:0}.soon{display:none}</style>
+<script>
+(function(){var s=(new URLSearchParams(location.search).get("src")||"web").replace(/[^a-z0-9_-]/gi,"").slice(0,40);
+var ios="https://apps.apple.com/app/id6839604478",
+and="https://play.google.com/store/apps/details?id=com.quietdry.nightlog&referrer="+encodeURIComponent("utm_source="+s+"&utm_medium=qr_or_link&utm_campaign=nightlog_launch");
+var ua=navigator.userAgent||"";var isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+if(/Android/.test(ua)){location.replace(and)}
+// iPhone: go to the App Store only once the app is really there (Apple's lookup API), otherwise say it is coming.
+window.__nl=function(d){var live=d&&d.resultCount>0;document.documentElement.classList.toggle("ioslive",live);
+ if(live&&isIOS){location.replace(ios)}
+ if(!live){var e=document.getElementById("soon");if(e)e.style.display="block";var i=document.getElementById("i");if(i)i.parentNode.style.display="none"}};
+var t=document.createElement("script");t.src="https://itunes.apple.com/lookup?id=6839604478&callback=__nl";
+t.onerror=function(){if(isIOS)location.replace(ios)};document.head.appendChild(t);
+document.addEventListener("DOMContentLoaded",function(){document.getElementById("a").href=and})})();
+</script></head><body><main><h1>Night Log</h1><p class="meta">Bladder diary, by Quietdry. Free to download.</p>
+<p><a id="i" href="https://apps.apple.com/app/id6839604478">Download on the App Store</a></p>
+<p class="soon" id="soon">The iPhone and iPad version is with Apple for review and will be here within days.</p>
+<p><a id="a" href="https://play.google.com/store/apps/details?id=com.quietdry.nightlog">Get it on Google Play</a></p>
+<nav><a href="../">About the app</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a><a href="https://quietdry.com">quietdry.com</a></nav></main></body></html>
