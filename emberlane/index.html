@@ -270,6 +270,25 @@ const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
+// Player tracking: once-per-device events so pixel counts = unique players (not runs).
+const TRK=(()=>{const K='emberlane-trk',today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);};
+ let st;try{st=JSON.parse(localStorage.getItem(K))||null;}catch(e){st=null;}
+ const t=today(),isNew=!st;if(!st)st={f:t,vd:-1,pd:-1,days:0,pdays:0,runs:0,once:{}};
+ const sv=()=>{try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}};
+ const qs=new URLSearchParams(location.search),src=qs.get('utm_source')||(qs.get('fbclid')?'fb':'')||(document.referrer?'ref':'direct');
+ const base=()=>({day_n:today()-st.f,days_active:st.pdays,runs:st.runs,src});
+ const once=(n,p)=>{if(st.once[n])return;st.once[n]=1;sv();track(n,Object.assign(base(),p||{}));};
+ const bucket=d=>d<=0?'D0':d===1?'D1':d<7?'D2-6':d<14?'D7-13':d<30?'D14-29':'D30+';
+ if(st.vd!==t){st.vd=t;st.days++;sv();track('VisitDay',Object.assign(base(),{new_visitor:isNew?1:0}));if(isNew)track('NewVisitor',base());}
+ let sess=0;const MS=[1,3,5,10,20,30,60],hit={};
+ return{
+  play(){st.runs++;const d=today()-st.f;if(st.pd!==t){st.pd=t;st.pdays++;sv();const p=Object.assign(base(),{bucket:bucket(d)});track('PlayDay',p);
+    if(st.pdays===1)track('NewPlayer',p);else{track('ReturnPlayer',p);if(d===1)track('ReturnD1',p);if(d>=7&&!st.once.r7){st.once.r7=1;track('ReturnD7',p);}}
+    if(st.pdays===2)track('SecondDayPlayer',p);if(st.pdays===5)track('LoyalPlayer5Days',p);}else sv();
+   if(st.runs===2)once('PlayedTwice');if(st.runs===5)once('Played5Runs');if(st.runs===20)once('Played20Runs');},
+  tick(dt){sess+=dt;for(const m of MS)if(!hit[m]&&sess>=m*60){hit[m]=1;track('PlayTime',Object.assign(base(),{minutes:m}));if(m===5)once('Engaged5Min');if(m===20)once('Engaged20Min');}},
+  stage(id,win){if(win)once('Clear_'+id,{stage:id});else once('Reached_'+id,{stage:id});},
+  once,base};})();
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const B0={x0:-25,x1:25,z0:-76,z1:62};
 const stage=$('#stage');
@@ -804,7 +823,7 @@ function newGame(id){window.__joyRel&&__joyRel();if(!BOARD||BOARD.userData.id!==
  camBase.set(P.x,camH,P.z+camZ);cam.position.copy(camBase);
  AU.duck(false);
  tutHide();if(SI>0||!tutOn())banner(STG.n,STG.tag);
- track('GameStart',{hero:id,run:META.runs+1,stage:STG.id});if(META.runs>=1)track('RepeatRun',{hero:id,run:META.runs+1});
+ TRK.play();TRK.stage(STG.id,0);track('GameStart',{hero:id,run:META.runs+1,stage:STG.id});if(META.runs>=1)track('RepeatRun',{hero:id,run:META.runs+1});
 }
 function makeTower(z,hp,gid){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a4560),[1.9,.6,1.9],[0,.3,0]));g.add(mk(G.y,Tn(0x5a5370),[1.45,3.1,1.45],[0,1.9,0]));g.add(mk(G.y,Tn(0x3b3550),[1.95,.45,1.95],[0,3.55,0]));for(let i=0;i<8;i++){const a=i/8*2*PI;g.add(mk(G.b,Tn(0x3b3550),[.42,.4,.42],[Math.sin(a)*1.7,4,Math.cos(a)*1.7],[0,a,0]));}g.add(mk(G.b,Tn(0x8a2a3a),[.9,1.3,.06],[0,2.2,1.46]));const cr=mk(G.o,Bm(STG.tc||0xff4d6d),[.7,1.1,.7],[0,4.9,0]);g.add(cr);outline(g,.05);{const gl=glow(0xff4d6d,3.2,.6);gl.position.y=4.9;g.add(gl);}g.add(shadow(2.2));g.position.set(0,0,z);world.add(g);
  const rm=new THREE.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.3,depthWrite:false});const rg=mk(new THREE.RingGeometry(10.7,11,56),rm,null,[0,.04,z],[-PI/2,0,0]);world.add(rg);
@@ -1154,7 +1173,7 @@ function drawPools(){
 
 /* the loop */
 function update(dt){
- S.t+=dt;tutTick(dt);
+ S.t+=dt;tutTick(dt);TRK.tick(dt);
  let mx=0,mz=0;if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)mz--;if(keys.s||keys.arrowdown)mz++;mx+=joy.x;mz+=joy.z;if(P.root>0){P.root-=dt;mx=mz=0;}
  const ml=Math.hypot(mx,mz);S.moving=ml>.15;if(ml>1){mx/=ml;mz/=ml;}if(S.moving)P.mdir=[mx/ml,mz/ml];
  for(const k in P.buff){P.buff[k]-=dt;if(P.buff[k]<=0)delete P.buff[k];}
@@ -1303,7 +1322,7 @@ function end(win){if(S.beast){S.beast=0;delete P.buff.beast;setForm(false);}tutH
    $('#endStars').innerHTML=['Clear the stage','Reach a 300 kill streak','Catch the Golden Goblin'].map((l,i)=>`<span class="${ns[i]?'on':''}${ns[i]&&!was[i]?' new':''}">${ns[i]?'★':'☆'} ${l}</span>`).join('');}
   $('#endE').textContent=(win?'Victory':'Defeat')+' · '+STG.n+' · '+H.name;$('#endT').textContent=win?(STG.goal==='king'?'The Ember King is dethroned':STG.id==='crypt'?'The phylactery shatters':'The core shatters'):'The tide took you';
   $('#res').innerHTML=[[tm,'Time'],[S.kills,'Kills'],[S.lvl,'Level'],[S.maxStreak,'Best streak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');}
- track(win?'Win':'Defeat',{hero:H.id,secs:s,kills:S.kills,endless:S.endless?1:0});
+ track(win?'Win':'Defeat',{hero:H.id,secs:s,kills:S.kills,endless:S.endless?1:0,stage:STG.id});if(win&&!S.endless)TRK.stage(STG.id,1);
  S.bonusEmbers=0;META.embers+=gain;META.runs++;saveMeta();
  $('#embGain').textContent='+0 embers';$('#embWhy').textContent=(why.join(' · ')||'Kill creeps and topple towers to earn embers')+(S.evos.length?' · Evolved: '+S.evos.join(', '):'');
  $('#endless').hidden=!(win&&!S.endless);if(S.endless)$('#endStars').innerHTML='';{const nx=win&&!S.endless&&SI<STAGES.length-1;$('#next').hidden=!nx;if(nx)$('#next').textContent='Next: '+STAGES[SI+1].n+' →';}
