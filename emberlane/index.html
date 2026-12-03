@@ -67,8 +67,15 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.05;text-wrap:ba
 .sk.ult.ready{animation:ready .45s var(--pop),ultGlow 1.2s ease-out}
 @keyframes ready{0%{transform:scale(.8)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
 @keyframes ultGlow{0%{box-shadow:0 0 0 0 rgba(255,122,69,.9)}100%{box-shadow:0 0 18px 22px rgba(255,122,69,0)}}
-#joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);display:none;z-index:2;pointer-events:none}
-#knob{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:rgba(255,210,122,.55)}
+#joy{position:fixed;left:0;top:0;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;z-index:2;pointer-events:none;display:none;opacity:.62;transition:opacity .18s;will-change:transform}
+#joy.on{opacity:1}
+#joy .jb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(24,17,40,.55) 0 52%,rgba(24,17,40,.35) 70%,rgba(255,210,122,.08) 100%);box-shadow:inset 0 0 0 2px rgba(255,210,122,.35),inset 0 0 22px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35)}
+#joy .jt{position:absolute;inset:10px;border-radius:50%;background:conic-gradient(from -4deg,rgba(255,210,122,.55) 0 8deg,transparent 8deg 90deg,rgba(255,210,122,.55) 90deg 98deg,transparent 98deg 180deg,rgba(255,210,122,.55) 180deg 188deg,transparent 188deg 270deg,rgba(255,210,122,.55) 270deg 278deg,transparent 278deg);-webkit-mask:radial-gradient(circle,transparent 0 56px,#000 57px);mask:radial-gradient(circle,transparent 0 56px,#000 57px)}
+#joy .ja{position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .15s;background:conic-gradient(from calc(var(--a,0deg) - 38deg),rgba(255,154,95,.95) 0deg,rgba(255,210,122,.9) 38deg,rgba(255,154,95,.95) 76deg,transparent 76deg);-webkit-mask:radial-gradient(circle,transparent 0 61px,#000 62px 70px,transparent 71px);mask:radial-gradient(circle,transparent 0 61px,#000 62px 70px,transparent 71px);filter:drop-shadow(0 0 6px rgba(255,122,69,.8))}
+#joy.on .ja{opacity:1}
+#knob{position:absolute;left:41px;top:41px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3d6 0,#ffd27a 28%,#e8a24e 62%,#a85a24 100%);box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 -4px 8px rgba(120,50,10,.45),inset 0 3px 6px rgba(255,255,255,.55);will-change:transform}
+#knob::after{content:'';position:absolute;inset:15px;border-radius:50%;box-shadow:inset 0 2px 4px rgba(120,50,10,.5);background:radial-gradient(circle at 50% 40%,#ffe2a3,#e9a54f)}
+body.touch #hpBox{display:none}
 #hurt{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;box-shadow:inset 0 0 120px 30px rgba(255,40,70,.75)}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:#fff7e6}
 #tut{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);z-index:4;width:min(400px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px 16px;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none}
@@ -100,7 +107,8 @@ body.tuton #banner{top:34%}
 .lead{color:var(--mute);max-width:56ch;margin:12px auto 22px;font-size:16px}
 .heroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .hero{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 14px 18px;text-align:left;transition:transform .2s var(--pop),border-color .15s,box-shadow .15s;display:grid;gap:6px;align-content:start}
-.hero:hover,.hero.sel{border-color:var(--ember);transform:translateY(-3px)}
+.hero.sel{border-color:var(--ember);transform:translateY(-3px)}
+@media(hover:hover){.hero:hover{border-color:var(--ember);transform:translateY(-3px)}}
 .hero.sel{box-shadow:0 0 0 3px rgba(255,122,69,.25),0 14px 30px rgba(0,0,0,.4)}
 .hero svg{width:100%;height:120px;border-radius:12px}
 .hero h3{font-size:22px}.hero .role{color:var(--ember);font-weight:800;font-size:13px}
@@ -157,7 +165,7 @@ body.tuton #banner{top:34%}
 <canvas id="nums"></canvas>
 <div id="hurt"></div>
 <div id="flash"></div>
-<div id="joy"><div id="knob"></div></div>
+<div id="joy"><div class="jb"></div><div class="jt"></div><div class="ja"></div><div id="knob"></div></div>
 
 <div class="hud" id="top" hidden>
   <div id="xp"><div id="xpf"></div></div>
@@ -459,7 +467,7 @@ function makeHero(h){const g=new THREE.Group(),b=new THREE.Group();g.add(b);g.ad
  outline(b,.1);b.scale.setScalar(1.18);
  const ringM=new THREE.MeshBasicMaterial({color:h.aura,transparent:true,opacity:.55,depthWrite:false});g.add(mk(ringG,ringM,[.95,.95,1],[0,.05,0],[-PI/2,0,0]));
  const aura=mk(new THREE.TorusGeometry(2.2,.09,6,48),Bm(h.aura),null,[0,1,0],[PI/2,0,0]);aura.visible=false;g.add(aura);g.aura=aura;g.rig=R;return g;}
-function animHero(dt){const R=hero.rig,mv=S.moving&&!P.dash;R.amp+=((mv?1:0)-R.amp)*Math.min(1,dt*10);P.wph=(P.wph||0)+dt*(mv?P.spd*1.7:0);
+function animHero(dt){const R=hero.rig,sp=Math.min(1,Math.hypot(P.vx||0,P.vz||0)/P.spd),mv=sp>.08&&!P.dash;R.amp+=((mv?sp:0)-R.amp)*Math.min(1,dt*12);P.wph=(P.wph||0)+dt*P.spd*1.7*sp;
  const a=R.amp,sw=Math.sin(P.wph),cw=Math.cos(P.wph);
  R.lL.rotation.x=sw*.8*a;R.lR.rotation.x=-sw*.8*a;
  let aL=-sw*.55*a,aR=sw*.55*a,tw=0,rz=0;const lean=.14*a,atk=P.atkA||0;P.atkA=Math.max(0,atk-dt*4);
@@ -523,7 +531,7 @@ function clearPools(){for(const k in MI){MI[k].body.count=0;MI[k].sh.count=0;MI[
 // ---- 20-second guided start (first run only) ----
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const TUT=[
- {t:'Move',h:TOUCH?'Drag anywhere on the screen to walk.':'Use WASD or the arrow keys to walk.',done:()=>T.mv>1.2,p:()=>T.mv/1.2},
+ {t:'Move',h:TOUCH?'Push the joystick at the bottom left to walk.':'Use WASD or the arrow keys to walk.',done:()=>T.mv>1.2,p:()=>T.mv/1.2},
  {t:'Fight',h:'Your hero attacks the nearest creep on their own. Get 5 kills.',done:()=>S.kills-T.k0>=5,p:()=>(S.kills-T.k0)/5},
  {t:'Grab the gems',h:'Walk over the gems creeps drop. Fill the bar to level up and pick a boon.',done:()=>S.lvl>=2&&!S.pend&&!S.paused,p:()=>S.lvl>=2?1:S.xp/S.need},
  {t:'Unleash your ultimate',h:TOUCH?'Tap the big R button.':'Press R, or click the big button.',done:()=>S.usedR,p:()=>0,on:()=>{P.cd.r=0;const b=document.querySelector('.sk[data-k="r"]');b&&b.classList.add('hint');},off:()=>document.querySelectorAll('.sk.hint').forEach(b=>b.classList.remove('hint'))},
@@ -728,7 +736,8 @@ function update(dt){
  for(const k in P.buff){P.buff[k]-=dt;if(P.buff[k]<=0)delete P.buff[k];}
  if(P.dash){P.dash.t-=dt;P.x+=P.dash.vx*dt;P.z+=P.dash.vz*dt;if(P.dash.d)for(const m of S.mobs)if(!m.dead&&!P.dash.hit.has(m)&&Math.hypot(m.x-P.x,m.z-P.z)<1.5+m.r){P.dash.hit.add(m);if(P.dash.zap)bolt(P.x,P.z,m.x,m.z);damage(m,P.dash.d);}
   if(Math.random()<.6)sparks(P.x,P.z,0xcbb89a,1,{y:.2,sp:1.5,up:[1,2],sz:.2});if(P.dash.t<=0){P.dash=null;squash(1.25,.78,.18);}}
- else{P.x+=mx*P.spd*dt;P.z+=mz*P.spd*dt;}
+ else{const tvx=mx*P.spd,tvz=mz*P.spd,acc=1-Math.exp(-dt*(S.moving?16:24));P.vx=(P.vx||0)+(tvx-(P.vx||0))*acc;P.vz=(P.vz||0)+(tvz-(P.vz||0))*acc;P.x+=P.vx*dt;P.z+=P.vz*dt;}
+ if(P.dash){P.vx=P.dash.vx*.25;P.vz=P.dash.vz*.25;}
  P.x=clamp(P.x,B0.x0,B0.x1);P.z=clamp(P.z,B0.z0,B0.z1);
  for(const s of S.structs){if(s.dead)continue;const dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz),r=s.r+.6;if(d<r&&d>0){P.x=s.x+dx/d*r;P.z=s.z+dz/d*r;}}
  P.inv-=dt;P.spin=Math.max(0,P.spin-dt);P.hp=Math.min(P.maxHp,P.hp+P.regen*dt);
@@ -746,7 +755,8 @@ function update(dt){
  hero.position.set(P.x,0,P.z);animHero(dt);
  // squash & stretch: spring back with overshoot, always ends at exactly 1
  if(P.sqT>0){P.sqT=Math.max(0,P.sqT-dt);const D=P.sqD||.18,k=easeOutBack(1-P.sqT/D);const sx=P.sq[0]+(1-P.sq[0])*k,sy=P.sq[1]+(1-P.sq[1])*k;hero.body.scale.set(sx*1.18,sy*1.18,sx*1.18);if(P.sqT===0)hero.body.scale.setScalar(1.18);}
- hero.body.rotation.y=P.face+(P.spin>0?(1-P.spin/.35)*2*PI:0)+(P.buff.storm?S.t*14:0);
+ {let d=P.face-(P.vface??P.face);d=Math.atan2(Math.sin(d),Math.cos(d));P.vface=(P.vface??P.face)+d*(1-Math.exp(-dt*(P.dash?40:20)));}
+ hero.body.rotation.y=P.vface+(P.spin>0?(1-P.spin/.35)*2*PI:0)+(P.buff.storm?S.t*14:0);
  hero.visible=!(P.inv>0&&!P.dash&&Math.floor(S.t*20)%2);
  // mobs
  for(const m of S.mobs){if(m.dead)continue;const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||1e-3;m.slow-=dt;m.age+=dt;const sp=m.spd*(m.slow>0?.4:1);
@@ -810,7 +820,7 @@ function camera(dt){if(!P)return;camV.set(P.x,camH,P.z+camZ);camBase.lerp(camV,1
  cam.lookAt(camBase.x,0,camBase.z-camZ-1.5);if(sh)cam.rotateZ(.035*sh*Math.sin(S.shT*1.1));}
 const hc={};const setT=(id,v)=>{if(hc[id]!==v){hc[id]=v;$('#'+id).textContent=v;}};
 let skPrev={};
-function hud(dt){const f=P.hp/P.maxHp;$('#hpf').style.width=(f*100)+'%';
+function hud(dt){joyShow();const f=P.hp/P.maxHp;$('#hpf').style.width=(f*100)+'%';
  S.lagHold-=dt;if(S.hpLag<f)S.hpLag=f;else if(S.lagHold<=0)S.hpLag=Math.max(f,S.hpLag-dt*.6);$('#hpl').style.width=(S.hpLag*100)+'%';
  $('#hp').classList.toggle('low',f<.3);
  if(f<.3&&!S.over){S.beatT-=dt;if(S.beatT<=0){S.beatT=.95;AU.play('beat');}}
@@ -819,10 +829,19 @@ function hud(dt){const f=P.hp/P.maxHp;$('#hpf').style.width=(f*100)+'%';
   if(skPrev[k]&&!cool){b.classList.remove('ready');void b.offsetWidth;b.classList.add('ready');if(k==='r')AU.play('ready');}skPrev[k]=cool;}
  const low=f<.3?.18+.1*Math.sin(S.t*6.6):0;$('#hurt').style.opacity=Math.min(1,Math.max(low,S.hurt*2.5));
  $('#flash').style.opacity=S.flash;}
-function drawNums(){nctx.setTransform(DPR,0,0,DPR,0,0);nctx.clearRect(0,0,VW,VH);if(!S||!S.nums.length)return;nctx.textAlign='center';nctx.textBaseline='middle';nctx.lineJoin='round';
+function drawNums(){nctx.setTransform(DPR,0,0,DPR,0,0);nctx.clearRect(0,0,VW,VH);if(S&&P&&!S.over&&hero&&hero.visible!==undefined)drawHeroBar();if(!S||!S.nums.length)return;nctx.textAlign='center';nctx.textBaseline='middle';nctx.lineJoin='round';
  for(const n of S.nums){_v.set(n.x,n.y,n.z).project(cam);if(_v.z>1)continue;const k=n.t/.75,pop=n.t<.12?.6+.4*easeOutBack(n.t/.12):1,sx=(_v.x+1)/2*VW+n.dx*easeOut(k),sy=(1-_v.y)/2*VH-46*easeOut(k);
   nctx.globalAlpha=k>.6?1-(k-.6)/.4:1;nctx.font=`800 ${Math.round(n.size*pop)}px "Nunito Sans",system-ui,sans-serif`;nctx.lineWidth=4;nctx.strokeStyle='rgba(20,10,24,.9)';nctx.strokeText(n.v,sx,sy);nctx.fillStyle=n.c;nctx.fillText(n.v,sx,sy);}
  nctx.globalAlpha=1;}
+function drawHeroBar(){_v.set(P.x,2.75,P.z).project(cam);if(_v.z>1)return;const x=(_v.x+1)/2*VW,y=(1-_v.y)/2*VH,w=TOUCH?62:70,h=8,f=P.hp/P.maxHp,lag=S.hpLag||f;
+ const rr=(X,Y,W,H,R)=>{nctx.beginPath();nctx.moveTo(X+R,Y);nctx.arcTo(X+W,Y,X+W,Y+H,R);nctx.arcTo(X+W,Y+H,X,Y+H,R);nctx.arcTo(X,Y+H,X,Y,R);nctx.arcTo(X,Y,X+W,Y,R);nctx.closePath();};
+ const bx=x-w/2+8,by=y-h/2;nctx.globalAlpha=1;
+ rr(bx-2,by-2,w+4,h+4,5);nctx.fillStyle='rgba(16,10,26,.85)';nctx.fill();
+ if(lag>f){rr(bx,by,w*lag,h,3);nctx.fillStyle='rgba(255,240,220,.85)';nctx.fill();}
+ rr(bx,by,Math.max(0,w*f),h,3);const g=nctx.createLinearGradient(0,by,0,by+h);if(f<.3){g.addColorStop(0,'#ff7a8f');g.addColorStop(1,'#d8264a');}else{g.addColorStop(0,'#8ff0a4');g.addColorStop(1,'#2fb25a');}nctx.fillStyle=g;nctx.fill();
+ nctx.strokeStyle='rgba(16,10,26,.55)';nctx.lineWidth=1;for(let i=1;i<Math.floor(P.maxHp/50);i++){const sx=bx+w*(i*50/P.maxHp);nctx.beginPath();nctx.moveTo(sx,by+1);nctx.lineTo(sx,by+h-1);nctx.stroke();}
+ const cx=bx-9,cy=by+h/2;nctx.beginPath();nctx.arc(cx,cy,9,0,7);nctx.fillStyle='#241737';nctx.fill();nctx.lineWidth=2;nctx.strokeStyle='#ffd27a';nctx.stroke();
+ nctx.fillStyle='#ffd27a';nctx.font='800 11px "Nunito Sans",system-ui,sans-serif';nctx.textAlign='center';nctx.textBaseline='middle';nctx.fillText(S.lvl,cx,cy+.5);}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(window.__manual){requestAnimationFrame(frame);return;} // debug recorder drives frames itself
@@ -886,10 +905,27 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k.startsWith('arro
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.paused)pause(true);});
-let joyId=null,jx=0,jy=0;const joyEl=$('#joy'),knob=$('#knob');
-stage.addEventListener('pointerdown',e=>{if(!S||joyId!==null)return;joyId=e.pointerId;jx=e.clientX;jy=e.clientY;joyEl.style.left=jx+'px';joyEl.style.top=jy+'px';joyEl.style.display='block';knob.style.transform='';stage.setPointerCapture(e.pointerId);});
-stage.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;let dx=e.clientX-jx,dy=e.clientY-jy;const l=Math.hypot(dx,dy),mx=50;if(l>mx){dx*=mx/l;dy*=mx/l;}joy.x=dx/mx;joy.z=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`;});
-const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.z=0;joyEl.style.display='none';};
+// MOBA-style joystick: fixed home bottom-left, always visible on touch. A touch on the left side of the screen grabs it;
+// if the thumb lands away from the base, the base jumps under it. Full speed from ~45% throw, small dead zone.
+let joyId=null,jx=0,jy=0;const joyEl=$('#joy'),knob=$('#knob'),JR=52,JDEAD=.14,JFULL=.45;
+if(TOUCH)document.body.classList.add('touch');
+const sabProbe=document.createElement('div');sabProbe.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden';document.body.appendChild(sabProbe);
+function joyHome(){const sb=sabProbe.offsetHeight||0;return{x:16+70+(VW<380?0:8),y:VH-Math.max(30,sb+16)-70};}
+function joyPlace(x,y){joyEl.style.transform=`translate(${x}px,${y}px)`;}
+function joyShow(){const on=!!(S&&!S.over&&TOUCH&&!$('#skills').hidden);joyEl.style.display=on?'block':'none';if(on&&joyId===null){const h=joyHome();jx=h.x;jy=h.y;joyPlace(jx,jy);}}
+stage.addEventListener('pointerdown',e=>{if(!S||joyId!==null)return;
+ if(TOUCH&&e.clientX>VW*.62)return; // right side belongs to the skills
+ joyId=e.pointerId;const h=joyHome();
+ if(TOUCH&&Math.hypot(e.clientX-h.x,e.clientY-h.y)<JR*1.5){jx=h.x;jy=h.y;}else{jx=e.clientX;jy=e.clientY;}
+ joyPlace(jx,jy);joyEl.style.display='block';joyEl.classList.add('on');stage.setPointerCapture(e.pointerId);joyMove(e);});
+function joyMove(e){let dx=e.clientX-jx,dy=e.clientY-jy;const l=Math.hypot(dx,dy);
+ if(l>JR*1.9){const k=(l-JR*1.9)/l;jx+=dx*k;jy+=dy*k;joyPlace(jx,jy);dx=e.clientX-jx;dy=e.clientY-jy;} // base follows a thumb that drifts far
+ const L=Math.hypot(dx,dy),cl=Math.min(L,JR),kx=L?dx/L:0,ky=L?dy/L:0;
+ knob.style.transform=`translate(${kx*cl}px,${ky*cl}px)`;
+ const t=L/JR,m=t<JDEAD?0:Math.min(1,(t-JDEAD)/(JFULL-JDEAD)),eased=m*m*(3-2*m);
+ joy.x=kx*eased;joy.z=ky*eased;joyEl.style.setProperty('--a',(Math.atan2(kx,-ky)*180/Math.PI)+'deg');joyEl.classList.toggle('dir',m>0);}
+stage.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;joyMove(e);});
+const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.z=0;knob.style.transform='';joyEl.classList.remove('on');if(TOUCH){const h=joyHome();jx=h.x;jy=h.y;joyPlace(jx,jy);}else joyEl.style.display='none';};
 stage.addEventListener('pointerup',joyEnd);stage.addEventListener('pointercancel',joyEnd);
 renderHeroes();showBest();
 if(location.hash==='#debug')window.EB={get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world};
