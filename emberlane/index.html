@@ -89,7 +89,7 @@ body.tuton #banner{top:34%}
 #banner.show{opacity:1;transform:none}
 #banner h2{font-size:clamp(28px,6vw,48px);color:var(--gold);text-shadow:0 3px 16px #000}
 #banner p{margin:6px 0 0;font-weight:700;text-shadow:0 2px 8px #000}
-.screen{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px 16px;background:radial-gradient(ellipse at 50% 30%,rgba(60,36,90,.72),rgba(12,8,22,.94));overflow-y:auto;touch-action:pan-y}
+.screen{position:fixed;inset:0;z-index:5;display:grid;place-items:center;place-items:safe center;padding:max(20px,calc(env(safe-area-inset-top) + 8px)) max(16px,env(safe-area-inset-right)) max(20px,calc(env(safe-area-inset-bottom) + 8px)) max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 30%,rgba(60,36,90,.72),rgba(12,8,22,.94));overflow-y:auto;touch-action:pan-y}
 .screen[hidden]{display:none}
 .screen .card{animation:cardIn .32s var(--pop)}
 @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
@@ -892,7 +892,7 @@ stage.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;let dx=e.
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.z=0;joyEl.style.display='none';};
 stage.addEventListener('pointerup',joyEnd);stage.addEventListener('pointercancel',joyEnd);
 renderHeroes();showBest();
-if(location.hash==='#debug')window.EB={get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,get T(){return T},tutOn};
+if(location.hash==='#debug')window.EB={get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world};
 })();
 </script>
 </body>
