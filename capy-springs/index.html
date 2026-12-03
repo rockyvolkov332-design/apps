@@ -332,19 +332,20 @@ let tut=null;
 const needsTut=()=>!S.tut&&S.level===1;
 function coach(html,btn){$('coachText').innerHTML=html;const b=$('coachNext');b.style.visibility=btn?'visible':'hidden';if(btn)b.textContent=btn;$('coachStep').textContent=!tut?'':solved?'All done':'Step '+tut.step+' of 3';requestAnimationFrame(fitBoard)}
 function target(i){[...$('board').children].forEach((c,k)=>c.classList.toggle('target',k===i))}
-function startTut(then){
-  tut={step:1,goal:1,lock:false,t0:Date.now(),then:then==='daily'?'daily':'level'};daily=false;
+function startTut(then,auto){
+  tut={step:1,goal:1,lock:false,t0:Date.now(),then:then==='daily'?'daily':'level',tapped:false};daily=false;
   P={n:TUT.n,reg:TUT.reg.slice(),sol:TUT.sol.slice()};
   marks=new Array(P.n*P.n).fill(0);history=[];solved=false;
   setMode('auto');clearInterval(timerId);
   $('game').classList.add('tut');$('game').classList.remove('free');
-  $('gTitle').textContent='How to play';$('gTimer').textContent='4 capybaras to place';
+  $('gTitle').textContent=auto?'Capy Springs':'How to play';$('gTimer').textContent='4 capybaras to place';
   show('game');buildBoard();target(tut.goal);
   coach('Each <b>row</b>, <b>column</b> and <b>colored pool</b> gets exactly one capybara. This pool is a single square, so <b>tap it twice</b>.');
-  px('TutorialStart');
+  px('TutorialStart',{auto:auto?1:0});
 }
 function endTut(){if(!tut)return;tut=null;$('game').classList.remove('tut','free');$('tutModal').classList.remove('on')}
 function tutTap(i,c){
+  if(!tut.tapped){tut.tapped=true;px('FirstTap',{step:tut.step})}
   if(tut.lock)return;
   if(i!==tut.goal){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return toast('Tap the glowing square')}
   const v=marks[i]+1;setMark(i,v,false);render();
@@ -474,6 +475,9 @@ $('playBtn').onclick=()=>needsTut()?startTut():start(false);
 $('dailyBtn').onclick=()=>{if(S.lastDaily===todayKey())return toast('Already soaked today, see you tomorrow');needsTut()?startTut('daily'):start(true)};
 $('backBtn').onclick=()=>show('home');
 refreshHome();
+// First visit (most come from an ad): skip the menu and open straight on the tutorial board.
+// Add ?home to the URL to see the menu instead.
+if(needsTut()&&!/[?&]home\b/.test(location.search))startTut('level',true);
 </script>
 </body>
 </html>
