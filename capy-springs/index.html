@@ -79,6 +79,31 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
 .toast.on{opacity:1}
+/* tutorial */
+.cell .dot{animation:pop .2s ease-out}
+.howlink{color:var(--accent);font-weight:800;font-size:13.5px;text-decoration:underline;text-underline-offset:2px;padding:2px 2px}
+#home .linkbtn{margin-top:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.coach{display:none;align-items:flex-start;gap:10px;background:var(--card);border-radius:18px;padding:12px 14px 10px;margin:10px 0 14px;box-shadow:0 3px 0 #e6d9c6}
+.coach svg{flex:none;width:42px;height:38px;margin-top:2px}
+.coach .ct{flex:1;font-size:15.5px;line-height:1.4}
+.coach .ct b{color:var(--accent)}
+#coachText{display:block;min-height:calc(1.4em * 4)}
+.coach .crow{display:flex;align-items:center;justify-content:space-between;margin-top:6px;min-height:38px}
+.coach .steps{font-size:12.5px;font-weight:700;color:var(--soft)}
+.coach .next{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:15px;padding:8px 20px;border-radius:999px;box-shadow:0 3px 0 #b65a34}
+.coach .next:active{transform:translateY(2px);box-shadow:0 1px 0 #b65a34}
+#skipBtn{display:none}
+#game.tut .coach{display:flex}
+#game.tut #boardWrap{align-items:flex-start}
+#game.tut .rules,#game.tut .modeToggle,#game.tut .coinsPill,#game.tut #clearBtn,#game.tut #hintBtn{display:none}
+#game.tut #skipBtn{display:flex}
+#game.tut .tools{visibility:hidden;justify-content:center}
+#game.tut.free .tools{visibility:visible}
+#game.tut #undoBtn{flex:0 1 130px}
+.cell.target{animation:target 1.1s ease-in-out infinite}
+@keyframes target{0%,100%{box-shadow:inset 0 0 0 3px rgba(224,123,79,.95)}50%{box-shadow:inset 0 0 0 8px rgba(255,255,255,.95)}}
+.cell.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 </style>
 </head>
 <body>
@@ -100,6 +125,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
       <span class="pill">🔥 <span id="streak">0</span> day streak</span>
     </div>
     <p class="howto">One capybara in every <b>row</b>, every <b>column</b> and every <b>colored pool</b>. Capybaras need personal space: none can touch, not even diagonally.</p>
+    <button class="linkbtn" id="howBtn">How to play</button>
   </section>
 
   <!-- GAME -->
@@ -107,12 +133,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
     <div class="top">
       <button class="iconbtn" id="backBtn" aria-label="Back">‹</button>
       <div class="title"><span id="gTitle">Level 1</span><small id="gTimer">0:00</small></div>
-      <span class="pill">🪙 <span class="coins">0</span></span>
+      <span class="pill coinsPill">🪙 <span class="coins">0</span></span>
+      <button class="pill" id="skipBtn">Skip</button>
     </div>
-    <p class="rules">1 capy per row, column &amp; pool · no touching</p>
+    <div class="coach" id="coach"><svg viewBox="0 0 100 90" aria-hidden="true"><use href="#capyArt"/></svg><div class="ct"><span id="coachText"></span><div class="crow"><span class="steps" id="coachStep">Step 1 of 3</span><button class="next" id="coachNext">Got it</button></div></div></div>
+    <p class="rules">1 capy per row, column &amp; pool · no touching · <button class="howlink" id="howBtn2">How to play</button></p>
     <div class="modeToggle" role="group" aria-label="Tap mode">
       <button id="modeAuto" class="on">Tap cycles</button>
-      <button id="modeDot">✕ Mark</button>
+      <button id="modeDot">• Mark</button>
       <button id="modeCapy">Capy</button>
     </div>
     <div id="boardWrap"><div id="board"></div></div>
@@ -132,6 +160,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
   <div class="pill" style="display:inline-flex">+<span id="winCoins">10</span> 🪙</div>
   <button class="big alt" id="doubleBtn">2× coins (free in beta)</button>
   <button class="big" id="nextBtn">Next level</button>
+</div></div>
+
+<!-- TUTORIAL DONE -->
+<div class="modal" id="tutModal"><div class="sheet">
+  <svg viewBox="0 0 100 90" width="110" height="99"><use href="#capyArt"/></svg>
+  <h2>You've got it!</h2>
+  <p>Bigger boards work the same way. Find the row, column or pool with the fewest free squares, place a capybara there, then put a dot on every square it rules out.</p>
+  <button class="big" id="tutPlayBtn">Play level 1</button>
 </div></div>
 
 <!-- HINT -->
@@ -229,7 +265,7 @@ function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 function dateSeed(k){let h=2166136261;for(const ch of k){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function refreshHome(){
   document.querySelectorAll('.coins').forEach(e=>e.textContent=S.coins);
-  $('playSub').textContent='Level '+S.level+' · '+sizeFor(S.level)+'×'+sizeFor(S.level);
+  $('playSub').textContent=needsTut()?'Starts with a 30-second tutorial':'Level '+S.level+' · '+sizeFor(S.level)+'×'+sizeFor(S.level);
   $('streak').textContent=S.streak;
   $('dailySub').textContent=S.lastDaily===todayKey()?'Done today ✓ come back tomorrow':'8×8 · keep your streak';
 }
@@ -242,6 +278,7 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');c
 
 // ---------- game ----------
 function start(isDaily){
+  endTut();
   daily=isDaily;const n=daily?8:sizeFor(S.level);
   const seed=daily?dateSeed('daily-'+todayKey()):S.level*104729+13;
   P=generate(n,seed);
@@ -252,7 +289,7 @@ function start(isDaily){
   px(daily?'DailyStart':'LevelStart',{level:S.level,size:n});
 }
 function tick(){const s=Math.floor((Date.now()-t0)/1000);$('gTimer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='home'){clearInterval(timerId);refreshHome()}}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='home'){clearInterval(timerId);endTut();refreshHome()}}
 
 function buildBoard(){
   const n=P.n,b=$('board');b.innerHTML='';b.style.gridTemplateColumns=`repeat(${n},1fr)`;b.style.gridTemplateRows=`repeat(${n},1fr)`;
@@ -285,13 +322,82 @@ function afterChange(placedCapy){
   render();
   const {bad,caps}=conflicts();
   if(placedCapy){bad.size?(blip(200,.12,'square',.05),buzz(30)):(blip(660,.07),buzz(8))}
-  if(caps.length===P.n&&!bad.size)win();
+  if(tut)tutCoach3(bad,caps);
+  if(caps.length===P.n&&!bad.size)tut?tutDone():win();
 }
+
+// ---------- tutorial: a fixed 4x4 board with one answer, taught in 3 steps ----------
+const TUT={n:4,reg:[2,0,1,1, 2,2,1,1, 2,2,3,1, 2,3,3,3],sol:[1,3,0,2]};
+let tut=null;
+const needsTut=()=>!S.tut&&S.level===1;
+function coach(html,btn){$('coachText').innerHTML=html;const b=$('coachNext');b.style.visibility=btn?'visible':'hidden';if(btn)b.textContent=btn;$('coachStep').textContent=!tut?'':solved?'All done':'Step '+tut.step+' of 3';requestAnimationFrame(fitBoard)}
+function target(i){[...$('board').children].forEach((c,k)=>c.classList.toggle('target',k===i))}
+function startTut(then){
+  tut={step:1,goal:1,lock:false,t0:Date.now(),then:then==='daily'?'daily':'level'};daily=false;
+  P={n:TUT.n,reg:TUT.reg.slice(),sol:TUT.sol.slice()};
+  marks=new Array(P.n*P.n).fill(0);history=[];solved=false;
+  setMode('auto');clearInterval(timerId);
+  $('game').classList.add('tut');$('game').classList.remove('free');
+  $('gTitle').textContent='How to play';$('gTimer').textContent='4 capybaras to place';
+  show('game');buildBoard();target(tut.goal);
+  coach('Each <b>row</b>, <b>column</b> and <b>colored pool</b> gets exactly one capybara. This pool is a single square, so <b>tap it twice</b>.');
+  px('TutorialStart');
+}
+function endTut(){if(!tut)return;tut=null;$('game').classList.remove('tut','free');$('tutModal').classList.remove('on')}
+function tutTap(i,c){
+  if(tut.lock)return;
+  if(i!==tut.goal){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return toast('Tap the glowing square')}
+  const v=marks[i]+1;setMark(i,v,false);render();
+  if(v===1){blip(380,.03,'sine',.04);coach(tut.step===1?'That <b>dot</b> means “no capybara here”. <b>Tap again</b> to place the capybara.':'One more tap.')}
+  else{blip(660,.07);buzz(8);tutRuleOut(i)}
+}
+function tutRuleOut(i){
+  tut.lock=true;target(-1);
+  const n=P.n,y=Math.floor(i/n),x=i%n,order=[];
+  for(let xx=0;xx<n;xx++)order.push(y*n+xx);
+  for(let yy=0;yy<n;yy++)order.push(yy*n+x);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&xx>=0&&yy<n&&xx<n)order.push(yy*n+xx)}
+  const todo=[...new Set(order)].filter(k=>marks[k]===0);
+  const first=tut.step===1;
+  const msg=first?'Capybaras need space. None can share a <b>row</b> or <b>column</b>, or <b>touch</b>, not even at a corner. So all of these get a dot.':'Nice! Again, everything it rules out gets a dot.';
+  coach(msg);$('gTimer').textContent=(first?3:2)+' capybaras to place';
+  todo.forEach((k,j)=>setTimeout(()=>{if(!tut)return;marks[k]=1;render();blip(360+j*30,.03,'sine',.04)},350+j*110));
+  setTimeout(()=>{if(!tut)return;first?coach(msg,'Got it'):tutStep3()},350+todo.length*110+(first?150:1100));
+}
+function tutStep2(){
+  tut.step=2;tut.goal=7;tut.lock=false;target(tut.goal);
+  coach('This row has only <b>one free square</b> left, so its capybara must go there. <b>Tap it twice.</b>');
+}
+function tutStep3(){
+  tut.step=3;tut.goal=-1;tut.lock=false;history=[];$('game').classList.add('free');
+  tutCoach3(new Set(),[1,7]);
+}
+function tutCoach3(bad,caps){
+  if(!tut||tut.step!==3)return;const left=P.n-caps.length;
+  $('gTimer').textContent=bad.size?'Fix the red stripes':left?left+(left===1?' capybara':' capybaras')+' to place':'Solved!';
+  if(bad.size)coach('Red stripes mean two capybaras break a rule. <b>Tap a capybara</b> to take it away, or use Undo.');
+  else if(left>=2)coach('Your turn! Place the <b>last '+left+'</b>. Start with the row that has only one free square.');
+  else if(left===1)coach('One to go! Remember: <b>no touching</b>, not even at a corner.');
+}
+function tutDone(){
+  solved=true;tut.lock=true;S.tut=1;save();
+  px('TutorialComplete',{seconds:Math.floor((Date.now()-tut.t0)/1000)});
+  coach('That\'s the whole game!');
+  [523,659,784,1046].forEach((f,k)=>setTimeout(()=>blip(f,.12,'triangle',.07),k*90));buzz([20,40,20]);confetti();
+  setTimeout(()=>{if(!tut)return;$('tutPlayBtn').textContent=tut.then==='daily'?'Play today\'s Daily Soak':'Play level '+S.level;$('tutModal').classList.add('on')},800);
+}
+$('coachNext').onclick=()=>{if(tut&&tut.step===1)tutStep2()};
+$('tutPlayBtn').onclick=()=>start(!!tut&&tut.then==='daily'&&S.lastDaily!==todayKey());
+$('skipBtn').onclick=()=>{px('TutorialSkip',{step:tut?tut.step:0});S.tut=1;save();start(!!tut&&tut.then==='daily'&&S.lastDaily!==todayKey())};
+$('howBtn').onclick=()=>startTut();$('howBtn2').onclick=()=>startTut();
 
 // input: tap to cycle, drag to paint dots
 let drag=null;
 $('board').addEventListener('pointerdown',e=>{
   if(solved)return;const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;
+  if(tut&&tut.step<3){tutTap(i,c);return}
+  if(tut&&tut.lock)return;
+  if(tut&&(i===1||i===7)){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return toast('That capybara is already in the right spot')}
   let v;
   if(mode==='auto')v=(marks[i]+1)%3;else if(mode==='dot')v=marks[i]===1?0:1;else v=marks[i]===2?0:2;
   drag={paint:v===1?1:(v===0&&marks[i]===1?0:null),start:i,moved:false};
@@ -308,7 +414,7 @@ window.addEventListener('pointerup',()=>drag=null);
 function setMode(m){mode=m;['Auto','Dot','Capy'].forEach(k=>$('mode'+k).classList.toggle('on',k.toLowerCase()===m))}
 $('modeAuto').onclick=()=>setMode('auto');$('modeDot').onclick=()=>setMode('dot');$('modeCapy').onclick=()=>setMode('capy');
 
-$('undoBtn').onclick=()=>{if(solved)return;const h=history.pop();if(!h)return toast('Nothing to undo');marks[h[0]]=h[1];render();blip(300,.04)};
+$('undoBtn').onclick=()=>{if(solved)return;const h=history.pop();if(!h)return toast('Nothing to undo');marks[h[0]]=h[1];render();blip(300,.04);if(tut){const k=conflicts();tutCoach3(k.bad,k.caps)}};
 $('clearBtn').onclick=()=>{if(solved)return;marks.fill(0);history=[];render();toast('Fresh pools')};
 
 // hints
@@ -364,8 +470,8 @@ function confetti(){const cols=['#e07b4f','#5aa58f','#f6c85f','#9fd6c9','#f4a3b5
     d.style.animationDuration=(1.2+Math.random()*1.3)+'s';d.style.animationDelay=Math.random()*.3+'s';d.style.borderRadius=k%2?'50%':'2px';
     document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}}
 
-$('playBtn').onclick=()=>start(false);
-$('dailyBtn').onclick=()=>{if(S.lastDaily===todayKey())return toast('Already soaked today, see you tomorrow');start(true)};
+$('playBtn').onclick=()=>needsTut()?startTut():start(false);
+$('dailyBtn').onclick=()=>{if(S.lastDaily===todayKey())return toast('Already soaked today, see you tomorrow');needsTut()?startTut('daily'):start(true)};
 $('backBtn').onclick=()=>show('home');
 refreshHome();
 </script>
