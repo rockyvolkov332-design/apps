@@ -623,7 +623,7 @@ function tutTick(dt){if(!T)return;T.st+=dt;if(T.i===0&&S.moving)T.mv+=dt;const n
 function tutEnd(done){if(!T)return;const o=TUT[T.i];o&&o.off&&o.off();if(done)track('TutorialDone',{hero:H?H.id:'',secs:S?Math.round(S.t):0});T=null;try{localStorage.setItem('emberlane-tut','1');}catch(e){}$('#tut').hidden=true;document.body.classList.remove('tuton');}
 function tutHide(){if(!T)return;const o=TUT[T.i];o&&o.off&&o.off();T=null;$('#tut').hidden=true;document.body.classList.remove('tuton');}
 $('#tutSkip').addEventListener('click',()=>{track('TutorialSkip',{step:T?T.i+1:0});tutEnd(false);});
-function newGame(id){
+function newGame(id){window.__joyRel&&__joyRel();
  while(world.children.length)world.remove(world.children[0]);clearPools();TS=1;
  H=HEROES[id];loadHero(id);hero=makeHero(H);world.add(hero);
  P={x:0,z:48,hp:H.hp,maxHp:H.hp,regen:.6,spd:H.spd,dmg:1,as:H.as,area:1,cdr:1,multi:0,ls:0,mag:4.5,face:PI,mdir:[0,-1],atkT:0,inv:0,buff:{},cd:{q:0,e:0,r:0},rank:{q:1,e:1,r:1},dash:null,stormT:0,spin:0,sqT:0,sq:[1.25,.75],evo:{},xpMul:1,echoT:0,novaT:3.5,tempT:0};
@@ -777,7 +777,7 @@ let offer=[];
 function rollOffer(){const ev=EVOS.find(v=>!P.evo[v.id]&&v.req());const pool=UPS.filter(u=>!u.max||(S.taken[u.id]||0)<u.max).sort(()=>Math.random()-.5);offer=(ev?[{evo:ev}]:[]).concat(pool).slice(0,3);
  $('#ups').innerHTML=offer.map((u,i)=>u.evo?`<button class="up evo" data-i="${i}"><span class="tag">Evolution</span><b>${u.evo.n}</b><span>${u.evo.d}</span><span class="tag" style="color:var(--mute)">${u.evo.need}</span></button>`:`<button class="up" data-i="${i}"><b>${val(u.n)}</b><span>${val(u.d)}</span></button>`).join('');
  const rr=$('#reroll');rr.hidden=!S.rerolls;rr.textContent=`Reroll (${S.rerolls} left)`;setTimeout(()=>{const b=$('#ups .up');b&&b.focus();},50);}
-function openLevel(){S.paused=true;AU.duck(true);$('#lvlE').textContent='Level '+S.lvl;rollOffer();$('#lvl').hidden=false;}
+function openLevel(){S.paused=true;window.__joyRel&&__joyRel();AU.duck(true);$('#lvlE').textContent='Level '+S.lvl;rollOffer();$('#lvl').hidden=false;}
 $('#reroll').onclick=()=>{if(!S||!S.rerolls)return;S.rerolls--;AU.play('ui');rollOffer();};
 $('#ups').addEventListener('click',e=>{const b=e.target.closest('.up');if(!b)return;const u=offer[+b.dataset.i];
  if(u.evo){$('#lvl').hidden=true;grantEvo(u.evo);}else{u.f();S.taken[u.id]=(S.taken[u.id]||0)+1;AU.play('ui');$('#lvl').hidden=true;}
@@ -934,7 +934,7 @@ requestAnimationFrame(frame);
 
 /* end, pause, menus */
 function bestKey(){return 'emberlane-best-'+H.id;}
-function end(win){tutHide();S.over=true;if(!win&&hero.rig.glb)glbOne('death',{full:1,hold:1});TS=1;['#top','#hpBox','#skills'].forEach(s=>$(s).hidden=true);const s=Math.floor(S.t),tm=fmt(s);
+function end(win){tutHide();window.__joyRel&&__joyRel();S.over=true;if(!win&&hero.rig.glb)glbOne('death',{full:1,hold:1});TS=1;['#top','#hpBox','#skills'].forEach(s=>$(s).hidden=true);const s=Math.floor(S.t),tm=fmt(s);
  AU.play(win?'win':'lose');AU.duck(true);
  // embers: everything since the last payout (a win pays out, then endless pays only for what came after)
  const why=[];let gain=0;const add=(v,l)=>{v=Math.floor(v);if(v>0){gain+=v;why.push(l+' '+v);}};
@@ -955,7 +955,7 @@ function end(win){tutHide();S.over=true;if(!win&&hero.rig.glb)glbOne('death',{fu
 function startEndless(){if(!S)return;S.over=false;S.endless=true;S.endStart=S.t;S.killsAtEnd=S.kills;S.bossT=60;S.eliteT=30;
  ['#top','#hpBox','#skills'].forEach(s=>$(s).hidden=false);$('#end').hidden=true;$('#g1').hidden=true;$('#g2').hidden=true;$('#g3').className='chip g live';
  track('EndlessStart',{hero:H.id});AU.duck(false);banner('Endless mode','The tide never stops. How long can you last?');}
-function pause(on){if(!S||S.over)return;if(!$('#lvl').hidden||!$('#settings').hidden)return;S.paused=on;$('#pause').hidden=!on;AU.duck(on);if(on)$('#resume').focus();}
+function pause(on){if(!S||S.over)return;if(!$('#lvl').hidden||!$('#settings').hidden)return;S.paused=on;if(on&&window.__joyRel)__joyRel();$('#pause').hidden=!on;AU.duck(on);if(on)$('#resume').focus();}
 function toMenu(){tutHide();S=null;P=null;TS=1;while(world.children.length)world.remove(world.children[0]);clearPools();nctx.clearRect(0,0,numC.width,numC.height);['#top','#hpBox','#skills','#end','#pause','#lvl','#settings','#forge'].forEach(s=>$(s).hidden=true);$('#start').hidden=false;$('#hurt').style.opacity=0;$('#flash').style.opacity=0;AU.duck(false);renderHeroes();showBest();$('#play').focus();}
 function showBest(){const t=[];try{for(const id in HEROES){const v=+localStorage.getItem('emberlane-best-'+id),e=+localStorage.getItem('emberlane-endless-'+id);if(v||e)t.push(HEROES[id].name+(v?' win '+fmt(v):'')+(e?' · endless '+fmt(e):''));}}catch(err){}$('#best').textContent=t.length?'Records: '+t.join(' · '):'Free to play. No download, no sign-up.';}
 /* Ember Forge */
@@ -998,7 +998,7 @@ stage.addEventListener('pointerdown',e=>{if(!S||joyId!==null)return;
  if(TOUCH&&e.clientX>VW*.62)return; // right side belongs to the skills
  joyId=e.pointerId;const h=joyHome();
  if(TOUCH&&Math.hypot(e.clientX-h.x,e.clientY-h.y)<JR*1.5){jx=h.x;jy=h.y;}else{jx=e.clientX;jy=e.clientY;}
- joyPlace(jx,jy);joyEl.style.display='block';joyEl.classList.add('on');stage.setPointerCapture(e.pointerId);joyMove(e);});
+ joyPlace(jx,jy);joyEl.style.display='block';joyEl.classList.add('on');try{stage.setPointerCapture(e.pointerId);}catch(_){}joyMove(e);});
 function joyMove(e){let dx=e.clientX-jx,dy=e.clientY-jy;const l=Math.hypot(dx,dy);
  if(l>JR*1.9){const k=(l-JR*1.9)/l;jx+=dx*k;jy+=dy*k;joyPlace(jx,jy);dx=e.clientX-jx;dy=e.clientY-jy;} // base follows a thumb that drifts far
  const L=Math.hypot(dx,dy),cl=Math.min(L,JR),kx=L?dx/L:0,ky=L?dy/L:0;
@@ -1008,6 +1008,15 @@ function joyMove(e){let dx=e.clientX-jx,dy=e.clientY-jy;const l=Math.hypot(dx,dy
 stage.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;joyMove(e);});
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.z=0;knob.style.transform='';joyEl.classList.remove('on');if(TOUCH){const h=joyHome();jx=h.x;jy=h.y;joyPlace(jx,jy);}else joyEl.style.display='none';};
 stage.addEventListener('pointerup',joyEnd);stage.addEventListener('pointercancel',joyEnd);
+// Safety nets so the stick can never stay stuck (iOS drops pointerup when a touch slides into the browser bar,
+// a system gesture fires, an overlay opens mid-drag, or a second finger is used): release on lost capture,
+// on window-level up/cancel, and on any touchend where no remaining finger is still near the stick.
+const joyRelease=()=>{if(joyId===null)return;const id=joyId;try{stage.releasePointerCapture(id);}catch(_){}joyEnd({pointerId:id});};
+stage.addEventListener('lostpointercapture',joyEnd);
+addEventListener('pointerup',joyEnd,true);addEventListener('pointercancel',joyEnd,true);
+const joyTouchCheck=e=>{if(joyId===null)return;for(const t of e.touches)if(Math.hypot(t.clientX-jx,t.clientY-jy)<JR*2.4)return;joyRelease();};
+addEventListener('touchend',joyTouchCheck,true);addEventListener('touchcancel',joyTouchCheck,true);
+window.__joyRel=joyRelease;addEventListener('blur',joyRelease);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyRelease();});
 renderHeroes();showBest();
 if(location.hash==='#debug')window.EB={get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
 })();
