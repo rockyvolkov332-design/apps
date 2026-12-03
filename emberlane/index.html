@@ -110,7 +110,7 @@ body.tuton #banner{top:34%}
 .hero.sel{border-color:var(--ember);transform:translateY(-3px)}
 @media(hover:hover){.hero:hover{border-color:var(--ember);transform:translateY(-3px)}}
 .hero.sel{box-shadow:0 0 0 3px rgba(255,122,69,.25),0 14px 30px rgba(0,0,0,.4)}
-.hero svg{width:100%;height:120px;border-radius:12px}
+.hero svg,.hero .pt{width:100%;height:120px;border-radius:12px}.hero .pt{object-fit:cover;object-position:50% 22%;display:block;background:#1a1426}
 .hero h3{font-size:22px}.hero .role{color:var(--ember);font-weight:800;font-size:13px}
 .hero p{margin:0;color:var(--mute);font-size:14px}
 .kit{font-size:13px;color:var(--ink);display:grid;gap:2px;margin-top:4px}.kit b{color:var(--gold);display:inline-block;width:16px}
@@ -150,13 +150,13 @@ body.tuton #banner{top:34%}
 .buy:disabled{background:#33284a;color:var(--mute);cursor:default}
 .buy .emb{color:#2a1208;font-size:16px}.buy .emb::before{background:#2a1208;box-shadow:none}.buy:disabled .emb{color:var(--mute)}.buy:disabled .emb::before{background:var(--mute)}
 .fg.bought{animation:ready .45s var(--pop)}
-.hero.locked svg{filter:grayscale(.85) brightness(.55)}.hero.locked h3,.hero.locked .kit{opacity:.6}
+.hero.locked svg,.hero.locked .pt{filter:grayscale(.85) brightness(.55)}.hero.locked h3,.hero.locked .kit{opacity:.6}
 .lock{color:var(--gold);font-weight:800;font-size:13px}
 #endless{display:block;margin:22px auto 0}
-@media(min-width:701px){.heroes.four{grid-template-columns:repeat(4,minmax(0,1fr))}.heroes.four .hero svg{height:100px}}
+@media(min-width:701px){.heroes.four{grid-template-columns:repeat(4,minmax(0,1fr))}.heroes.four .hero svg,.heroes.four .hero .pt{height:150px}}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:9}
 .note{color:var(--mute);font-size:12px;margin-top:14px}
-@media(max-width:700px){.heroes,.ups{grid-template-columns:1fr}.hero{grid-template-columns:96px 1fr;column-gap:12px}.hero svg{height:96px;grid-row:span 4}.kit{grid-column:1/-1}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.sk{width:58px;height:58px}.sk.ult{width:72px;height:72px}.sk .nm{font-size:9px;padding:0 3px;letter-spacing:-.02em}#hpBox{width:min(260px,62vw);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 88px)}#hpName{font-size:14px}#stats .chip{font-size:13px;padding:4px 8px}.ghost{margin-left:0;margin-top:12px}}
+@media(max-width:700px){.heroes,.ups{grid-template-columns:1fr}.hero{grid-template-columns:96px 1fr;column-gap:12px}.hero svg,.hero .pt{height:96px;grid-row:span 4}.kit{grid-column:1/-1}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.sk{width:58px;height:58px}.sk.ult{width:72px;height:72px}.sk .nm{font-size:9px;padding:0 3px;letter-spacing:-.02em}#hpBox{width:min(260px,62vw);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 88px)}#hpName{font-size:14px}#stats .chip{font-size:13px;padding:4px 8px}.ghost{margin-left:0;margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -435,7 +435,7 @@ const ICON={kael:'<path d="M60 18l7 52-7 9-7-9z" fill="#dfe6ee"/><rect x="44" y=
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 let pick='kael';
 function renderHeroes(){if(isLocked(HEROES[pick]))pick='kael';$('#heroes').classList.add('four');
- $('#heroes').innerHTML=Object.values(HEROES).map(h=>{const lk=isLocked(h);return `<button class="hero${h.id===pick?' sel':''}${lk?' locked':''}" data-id="${h.id}" aria-pressed="${h.id===pick}"><svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice"><rect width="120" height="120" fill="${hex(h.c1)}"/><circle cx="60" cy="60" r="44" fill="rgba(0,0,0,.22)"/>${ICON[h.id]}</svg><div class="role">${h.role}</div><h3>${h.name}</h3>${lk?`<p class="lock">Locked · unlock in the Ember Forge</p>`:`<p>${h.tag}</p>`}<div class="kit"><span><b>Q</b>${h.q.n}: ${h.q.d}</span><span><b>E</b>${h.e.n}: ${h.e.d}</span><span><b>R</b>${h.r.n}: ${h.r.d}</span></div></button>`;}).join('');
+ $('#heroes').innerHTML=Object.values(HEROES).map(h=>{const lk=isLocked(h);return `<button class="hero${h.id===pick?' sel':''}${lk?' locked':''}" data-id="${h.id}" aria-pressed="${h.id===pick}"><img class="pt" src="portraits/${h.id}.jpg" alt="" width="320" height="320" onerror="this.outerHTML='<svg viewBox=&quot;0 0 120 120&quot;><rect width=&quot;120&quot; height=&quot;120&quot; fill=&quot;${hex(h.c1)}&quot;/></svg>'"><div class="role">${h.role}</div><h3>${h.name}</h3>${lk?`<p class="lock">Locked · unlock in the Ember Forge</p>`:`<p>${h.tag}</p>`}<div class="kit"><span><b>Q</b>${h.q.n}: ${h.q.d}</span><span><b>E</b>${h.e.n}: ${h.e.d}</span><span><b>R</b>${h.r.n}: ${h.r.d}</span></div></button>`;}).join('');
  $('#startEmb').textContent=META.embers;}
 $('#heroes').addEventListener('click',e=>{const b=e.target.closest('.hero');if(!b)return;if(isLocked(HEROES[b.dataset.id])){AU.play('nope');openForge();return;}pick=b.dataset.id;loadHero(pick);renderHeroes();AU.play('ui');const nb=$(`.hero[data-id="${pick}"]`);nb&&nb.focus();});
 function limb(len,rad,c,end){const g=new THREE.Group();g.add(mk(G.y,Tn(c),[rad,len,rad],[0,-len/2,0]));if(end)g.add(mk(G.s,Tn(end[0]),[end[1],end[2],end[3]],[0,-len,end[4]||0]));return g;}
