@@ -106,14 +106,25 @@ body.tuton #banner{top:34%}
 #start h1{font-size:clamp(44px,9vw,84px);color:var(--gold);text-shadow:0 4px 0 #6b2d1d,0 10px 30px rgba(0,0,0,.6)}
 .lead{color:var(--mute);max-width:56ch;margin:12px auto 22px;font-size:16px}
 .heroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.hero{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 14px 18px;text-align:left;transition:transform .2s var(--pop),border-color .15s,box-shadow .15s;display:grid;gap:6px;align-content:start}
-.hero.sel{border-color:var(--ember);transform:translateY(-3px)}
-@media(hover:hover){.hero:hover{border-color:var(--ember);transform:translateY(-3px)}}
-.hero.sel{box-shadow:0 0 0 3px rgba(255,122,69,.25),0 14px 30px rgba(0,0,0,.4)}
-.hero svg,.hero .pt{width:100%;height:120px;border-radius:12px}.hero .pt{object-fit:cover;object-position:50% 22%;display:block;background:#1a1426}
-.hero h3{font-size:22px}.hero .role{color:var(--ember);font-weight:800;font-size:13px}
-.hero p{margin:0;color:var(--mute);font-size:14px}
-.kit{font-size:13px;color:var(--ink);display:grid;gap:2px;margin-top:4px}.kit b{color:var(--gold);display:inline-block;width:16px}
+.hero{--hc:#ff7a45;position:relative;background:#120c1e;border:2px solid rgba(255,210,122,.22);border-radius:18px;padding:0;overflow:hidden;text-align:left;transition:transform .25s var(--pop),border-color .15s,box-shadow .2s;display:flex;flex-direction:column;isolation:isolate}
+.hero .art{position:relative;aspect-ratio:4/5;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,var(--hc),#120c1e 75%)}
+.hero .art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,12,30,0) 48%,rgba(18,12,30,.72) 76%,#120c1e 100%),linear-gradient(0deg,rgba(255,255,255,0) 70%,rgba(255,255,255,.06));pointer-events:none}
+.hero .art::before{content:'';position:absolute;inset:0;z-index:3;border-radius:16px 16px 0 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}
+.hero .pt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .3s}
+.hero .role{position:absolute;top:10px;left:10px;z-index:2;padding:4px 10px 4px 9px;border-radius:999px;background:rgba(12,8,22,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--hc);color:#fff;font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
+.hero .role::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hc);margin-right:6px;vertical-align:1px;box-shadow:0 0 8px var(--hc)}
+.hero .nm{position:absolute;left:12px;right:12px;bottom:10px;z-index:2}
+.hero .nm h3{font-size:24px;line-height:1.05;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5),0 4px 18px rgba(0,0,0,.7);letter-spacing:.01em}
+.hero .nm p{margin:4px 0 0;color:#e9def5;font-size:13px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.hero .tick{position:absolute;top:10px;right:10px;z-index:2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a1208;font-weight:900;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.5);transform:scale(0);transition:transform .25s var(--pop)}
+.hero.sel .tick{transform:scale(1)}
+.hero.sel{border-color:var(--gold);transform:translateY(-4px)}
+.hero.sel .pt{transform:scale(1.05)}
+@media(hover:hover){.hero:hover{border-color:var(--gold);transform:translateY(-4px)}.hero:hover .pt{transform:scale(1.05)}}
+.hero.sel{box-shadow:0 0 0 3px rgba(255,210,122,.22),0 0 28px -4px var(--hc),0 16px 34px rgba(0,0,0,.45)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.kit{font-size:12.5px;color:var(--ink);display:grid;gap:3px;padding:8px 12px 13px;line-height:1.35}.kit b{color:var(--gold);display:inline-block;width:16px}
+#heroKit{display:none}
 .big{margin-top:22px;padding:14px 38px;border-radius:14px;background:linear-gradient(180deg,#ff9a5f,var(--ember));color:#2a1208;font-weight:800;font-size:18px;box-shadow:0 6px 0 #a3401c;min-height:52px}
 .big:active{transform:translateY(3px);box-shadow:0 3px 0 #a3401c}
 .ghost{margin:22px 0 0 10px;padding:13px 24px;border-radius:14px;border:2px solid var(--line);font-weight:800;min-height:52px}
@@ -150,13 +161,13 @@ body.tuton #banner{top:34%}
 .buy:disabled{background:#33284a;color:var(--mute);cursor:default}
 .buy .emb{color:#2a1208;font-size:16px}.buy .emb::before{background:#2a1208;box-shadow:none}.buy:disabled .emb{color:var(--mute)}.buy:disabled .emb::before{background:var(--mute)}
 .fg.bought{animation:ready .45s var(--pop)}
-.hero.locked svg,.hero.locked .pt{filter:grayscale(.85) brightness(.55)}.hero.locked h3,.hero.locked .kit{opacity:.6}
+.hero.locked .pt,.hero.locked svg{filter:grayscale(.9) brightness(.45)}.hero.locked .kit{opacity:.55}.hero.locked .nm p{color:var(--gold)}.hero.locked .art::before{content:'🔒';display:grid;place-items:center;font-size:34px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
 .lock{color:var(--gold);font-weight:800;font-size:13px}
 #endless{display:block;margin:22px auto 0}
-@media(min-width:701px){.heroes.four{grid-template-columns:repeat(4,minmax(0,1fr))}.heroes.four .hero svg,.heroes.four .hero .pt{height:150px}}
+@media(min-width:701px){.heroes.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:9}
 .note{color:var(--mute);font-size:12px;margin-top:14px}
-@media(max-width:700px){.heroes,.ups{grid-template-columns:1fr}.hero{grid-template-columns:96px 1fr;column-gap:12px}.hero svg,.hero .pt{height:96px;grid-row:span 4}.kit{grid-column:1/-1}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.sk{width:58px;height:58px}.sk.ult{width:72px;height:72px}.sk .nm{font-size:9px;padding:0 3px;letter-spacing:-.02em}#hpBox{width:min(260px,62vw);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 88px)}#hpName{font-size:14px}#stats .chip{font-size:13px;padding:4px 8px}.ghost{margin-left:0;margin-top:12px}}
+@media(max-width:700px){.ups{grid-template-columns:1fr}.heroes,.heroes.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hero .kit{display:none}.hero .nm h3{font-size:20px}.hero .nm p{font-size:12px}.hero .role{font-size:10px;padding:3px 8px}#heroKit{display:grid;text-align:left;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}#heroKit .hk{color:var(--gold);font-weight:800;font-size:13px;margin-bottom:2px}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.sk{width:58px;height:58px}.sk.ult{width:72px;height:72px}.sk .nm{font-size:9px;padding:0 3px;letter-spacing:-.02em}#hpBox{width:min(260px,62vw);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 88px)}#hpName{font-size:14px}#stats .chip{font-size:13px;padding:4px 8px}.ghost{margin-left:0;margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -184,7 +195,7 @@ body.tuton #banner{top:34%}
     <div class="eyebrow">Free hero survivors · play in your browser</div>
     <h1>Emberlane</h1>
     <p class="lead">Pick a hero, survive the endless creep tide, level up, then push down the lane. Topple both towers, slay the Warden and break the enemy core.</p>
-    <div class="heroes" id="heroes"></div>
+    <div class="heroes" id="heroes"></div><div class="kit" id="heroKit"></div>
     <button class="big" id="play">Enter the lane</button><button class="ghost" id="forgeBtn">Ember Forge · <span class="emb" id="startEmb">0</span></button><button class="ghost" id="setFromStart">Sound &amp; effects</button>
     <p class="help">Move <kbd>WASD</kbd> or arrows · Skills <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> · Pause <kbd>P</kbd> · On a phone: drag anywhere to move, tap the skill buttons. Attacks aim themselves.</p>
     <p class="note" id="best"></p>
@@ -435,7 +446,8 @@ const ICON={kael:'<path d="M60 18l7 52-7 9-7-9z" fill="#dfe6ee"/><rect x="44" y=
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 let pick='kael';
 function renderHeroes(){if(isLocked(HEROES[pick]))pick='kael';$('#heroes').classList.add('four');
- $('#heroes').innerHTML=Object.values(HEROES).map(h=>{const lk=isLocked(h);return `<button class="hero${h.id===pick?' sel':''}${lk?' locked':''}" data-id="${h.id}" aria-pressed="${h.id===pick}"><img class="pt" src="portraits/${h.id}.jpg" alt="" width="320" height="320" onerror="this.outerHTML='<svg viewBox=&quot;0 0 120 120&quot;><rect width=&quot;120&quot; height=&quot;120&quot; fill=&quot;${hex(h.c1)}&quot;/></svg>'"><div class="role">${h.role}</div><h3>${h.name}</h3>${lk?`<p class="lock">Locked · unlock in the Ember Forge</p>`:`<p>${h.tag}</p>`}<div class="kit"><span><b>Q</b>${h.q.n}: ${h.q.d}</span><span><b>E</b>${h.e.n}: ${h.e.d}</span><span><b>R</b>${h.r.n}: ${h.r.d}</span></div></button>`;}).join('');
+ $('#heroes').innerHTML=Object.values(HEROES).map(h=>{const lk=isLocked(h);return `<button class="hero${h.id===pick?' sel':''}${lk?' locked':''}" data-id="${h.id}" aria-pressed="${h.id===pick}" style="--hc:${hex(h.c1)}"><div class="art"><img class="pt" src="portraits/${h.id}.jpg" alt="" width="660" height="884" decoding="async" onerror="this.remove()"><span class="role">${h.role}</span><span class="tick" aria-hidden="true">✓</span><div class="nm"><h3>${h.name}</h3>${lk?`<p class="lock">Locked · unlock in the Ember Forge</p>`:`<p>${h.tag}</p>`}</div></div><div class="kit"><span><b>Q</b>${h.q.n}: ${h.q.d}</span><span><b>E</b>${h.e.n}: ${h.e.d}</span><span><b>R</b>${h.r.n}: ${h.r.d}</span></div></button>`;}).join('');
+ {const h=HEROES[pick];$('#heroKit').innerHTML=`<div class="hk">${h.name} · skills</div><span><b>Q</b>${h.q.n}: ${h.q.d}</span><span><b>E</b>${h.e.n}: ${h.e.d}</span><span><b>R</b>${h.r.n}: ${h.r.d}</span>`;}
  $('#startEmb').textContent=META.embers;}
 $('#heroes').addEventListener('click',e=>{const b=e.target.closest('.hero');if(!b)return;if(isLocked(HEROES[b.dataset.id])){AU.play('nope');openForge();return;}pick=b.dataset.id;loadHero(pick);renderHeroes();AU.play('ui');const nb=$(`.hero[data-id="${pick}"]`);nb&&nb.focus();});
 function limb(len,rad,c,end){const g=new THREE.Group();g.add(mk(G.y,Tn(c),[rad,len,rad],[0,-len/2,0]));if(end)g.add(mk(G.s,Tn(end[0]),[end[1],end[2],end[3]],[0,-len,end[4]||0]));return g;}
