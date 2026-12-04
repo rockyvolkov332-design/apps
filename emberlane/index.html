@@ -2970,7 +2970,7 @@ var WL=(()=>{
  const M=()=>{META.wl=META.wl||{};const w=META.wl;w.m=w.m||{};w.c=w.c||{};w.done=w.done||{};return w;};
  const cl=(id,t)=>!!(M().m[id]&&M().m[id][t]);
  const mapOpen=i=>i===0||cl(STAGES[i-1].id,0);
- const tierOpen=(i,t)=>t===0||cl(STAGES[i].id,t-1);
+ const tierOpen=(i,t)=>true;
  const save=()=>{try{localStorage.setItem('emberlane-mode',mode);localStorage.setItem('emberlane-wl',JSON.stringify(sel));}catch(e){}};
 
  /* ---- weapons ---- */
@@ -3291,7 +3291,7 @@ var WL=(()=>{
  o.endUI=(win,s,add)=>{const T=TIERS[o.tier],cleared=S.wlStages+(o.won?1:0);
   add(S.kills/8,'kills');add(cleared*25,'stages');if(win)add(60+40*o.tier,'tier clear');add(S.bonusEmbers*(1+.2*rk('trs')),'treasure');if(SI&&cleared)add(cleared*10*SI,'map bonus');
   if(win){const m=M().m[STG.id]=M().m[STG.id]||[0,0,0];const was=m[o.tier];m[o.tier]=1;const c=M().c;c['t'+(o.tier+1)]=(c['t'+(o.tier+1)]||0)+1;c.maps=STAGES.filter(t=>cl(t.id,0)).length;
-   if(!was&&o.tier<2)setTimeout(()=>banner(STG.n+' '+TIERS[o.tier+1].n+' unlocked','Harder foes, more stages, better loot'),1200);}
+   const ni=STAGES.indexOf(STG)+1;if(!was&&o.tier===0&&STAGES[ni])setTimeout(()=>banner(STAGES[ni].n+' unlocked','A new map for the Wilds'),1200);}
   chk();
   $('#endE').textContent=(win?'Victory':'Defeat')+' · '+STG.n+' '+T.n+' · '+H.name;$('#endT').textContent=win?'The last guardian falls':o.swarm?'The Swarm took you':'The wilds took you';
   $('#res').innerHTML=[[fmt(S.wlTotal),'Time'],[S.kills,'Kills'],[S.lvl,'Level'],[cleared+'/'+T.st,'Stages']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
