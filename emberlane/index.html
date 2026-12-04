@@ -443,6 +443,37 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 .hrow em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
 .hrow .tag{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,210,122,.16);color:#ffd27a;margin-left:4px}
 @media(max-width:600px){.hsum{grid-template-columns:repeat(2,1fr)}}
+/* lobby alignment pass: one 16px gutter, header never runs under the buttons, equal skill tiles, side buttons as a top row on phones */
+.ltop{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));align-items:flex-start}
+.ltop .logo{flex:1;min-width:0}.ltop .logo small{line-height:1.3;margin-top:2px}
+.lbtns{flex:none;align-items:center}
+.linfo{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.ldock{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.fcard{margin-left:max(16px,env(safe-area-inset-left));margin-right:max(16px,env(safe-area-inset-right))}
+#start #heroKit.lskills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#start #heroKit .lsk{min-height:50px}
+#start #heroKit .lsk.sc{grid-column:1/-1;min-height:46px}
+.lskd{margin-top:10px}
+.diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.dpill{text-align:center;padding:7px 6px;white-space:nowrap}
+.diffs small{grid-column:1/-1;margin-top:2px}
+@media(max-width:700px){
+ .ltop .logo b{font-size:21px}.ltop .logo small{font-size:10.5px}
+ .lside{position:relative;right:auto;top:auto;z-index:3;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:10px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+ .lside .sbtn{width:auto;padding:6px 0 5px;border-radius:13px}
+ .lside .sbtn i{font-size:18px}.lside .sbtn span{font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .lside .sbtn .dot{top:3px;right:4px;width:8px;height:8px}
+ .lside .sbtn[hidden]{display:none}
+ #start #lName{font-size:clamp(38px,11vw,56px);line-height:1.02}
+ .ltag{font-size:13.5px;margin:4px 0 10px}
+ #start #heroKit .lsk{padding:6px 8px 6px 6px;gap:7px}
+ #start #heroKit .lsk i{width:30px;height:30px;font-size:13px}
+ #start #heroKit .lsk span{font-size:11.5px}
+ .lskd{font-size:12.5px}
+}
+@media(max-width:380px){.lside .sbtn span{font-size:8.5px}}
+@media(min-width:701px){.linfo,.ldock{padding-right:calc(max(12px,env(safe-area-inset-right)) + 80px)}}
+@media(max-width:700px){.linfo{background:linear-gradient(180deg,rgba(13,8,24,0),rgba(13,8,24,.55) 28%,rgba(13,8,24,.7));padding-top:18px}.ltag{text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.9)}}
 </style>
 </head>
 <body>
