@@ -2231,7 +2231,7 @@ $('#reroll').onclick=()=>{if(!S||!S.rerolls)return;S.rerolls--;AU.play('ui');rol
 $('#ups').addEventListener('click',e=>{const b=e.target.closest('.up');if(!b)return;const u=offer[+b.dataset.i];
  NET.pickOut(u);if(u.evo){$('#lvl').hidden=true;grantEvo(u.evo);}else{u.f();S.taken[u.id]=(S.taken[u.id]||0)+1;AU.play('ui');$('#lvl').hidden=true;}
  WL.picked();S.pend--;if(S.pend>0)openLevel();else{S.paused=false;AU.duck(false);}});
-function gainXp(v){if(NET.vis)return;v*=P.xpMul*(1+Math.min(.5,(S.streak||0)/200));S.xp+=v;let up=false;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round((4+S.lvl*3)*(S.fresh&&S.lvl<3?.6:1));S.pend++;up=true;}
+function gainXp(v){if(NET.vis)return;v*=P.xpMul*(1+Math.min(.5,(S.streak||0)/200));S.xp+=v;let up=false;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round((WL.on?(5+S.lvl*5)*(S.lvl>=20?1.2:1):(4+S.lvl*3)*1.25)*(S.fresh&&S.lvl<3?.6:1));S.pend++;up=true;}
  if(up&&!S.lvTracked){S.lvTracked=1;track('FirstLevelUp',{hero:H.id,secs:Math.round(S.t)});}
  if(up&&!NET.isR()){AU.play('level');ring(P.x,P.z,4,0x3fe0d0,.5);sparks(P.x,P.z,0x3fe0d0,16,{sp:4,up:[5,10]});const x=$('#xp');x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');}
  if(S.pend&&!S.paused)setTimeout(()=>{if(S&&S.pend&&!S.paused&&!S.over)openLevel();},up?260:0);}
