@@ -400,6 +400,19 @@ body:has(#tut:not([hidden])) #streak{display:none}
 #endPR{display:grid;gap:10px;max-width:520px;margin:12px auto 0;text-align:left}
 /* desktop: make the skill key letters easy to see */
 body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:7px;color:#ffe2a8}
+
+/* skill swap offers */
+#swp h2{font-size:clamp(28px,5.5vw,42px);color:var(--gold)}
+#swp .lead{max-width:520px;margin:6px auto 0;color:var(--mute);font-size:14px}
+.swc{position:relative;border-color:color-mix(in srgb,var(--sc) 55%,transparent);padding:14px 12px 14px;justify-items:center;text-align:center;gap:6px}
+.swc img{width:72px;height:96px;object-fit:cover;border-radius:12px;border:2px solid var(--sc)}
+.swc .swk{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sc);color:#120c1e;font-weight:900}
+.swc small{color:var(--mute);font-weight:800;font-size:12px}.swc b{color:var(--sc)!important}.swc em{font-style:normal;font-size:12px;color:var(--ink);opacity:.8}
+.swc:hover,.swc:focus-visible{border-color:var(--sc)}
+#swKeep{margin:16px auto 0;display:block}
+.sk.swp{box-shadow:0 0 0 2px var(--sc),0 0 14px var(--sc)}
+.sk.swpop{animation:swPop .6s var(--pop)}@keyframes swPop{from{transform:scale(1.5)}}
+@media(max-width:700px){.swc{grid-template-columns:72px 1fr;justify-items:start;text-align:left;min-height:0;align-items:center}.swc img{grid-row:span 4;width:64px;height:84px}.swc .swk{top:8px;left:auto;right:8px}}
 </style>
 </head>
 <body>
@@ -451,6 +464,10 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 <div id="toast" role="status"></div>
 <section class="screen" id="lvl" hidden>
   <div class="card"><div class="eyebrow" id="lvlE">Level up</div><h2>Choose a boon</h2><div class="ups" id="ups"></div><button class="ghost" id="reroll" hidden>Reroll</button></div>
+</section>
+
+<section class="screen" id="swp" hidden>
+  <div class="card"><div class="eyebrow">Tower down · Arena offer</div><h2>Borrow a skill</h2><p class="lead">Swap one of your skills for another hero's. Your skill ranks carry over.</p><div class="ups" id="swps"></div><button class="ghost" id="swKeep">Keep my skills (+1 reroll)</button></div>
 </section>
 
 <section class="screen" id="pause" hidden>
@@ -1055,7 +1072,7 @@ function newGame(id){window.__joyRel&&__joyRel();if(!BOARD||BOARD.userData.id!==
  $('#skills').innerHTML=['q','e','r'].map(k=>`<button class="sk${k==='r'?' ult':''}" data-k="${k}" aria-label="${H[k].n}"><span class="key">${k.toUpperCase()}</span><span class="nm">${H[k].n}</span><i class="ov"></i><b class="cd"></b></button>`).join('');
  skPrev={};
  ['#top','#hpBox','#skills'].forEach(s=>$(s).hidden=false);
- ['#start','#end','#pause','#lvl','#settings','#forge','#qp','#gs'].forEach(s=>$(s).hidden=true);
+ ['#start','#end','#pause','#lvl','#settings','#forge','#qp','#gs','#swp'].forEach(s=>$(s).hidden=true);
  camBase.set(P.x,camH,P.z+camZ);cam.position.copy(camBase);
  AU.duck(false);
  tutHide();if(SI>0||!tutOn())banner(STG.n,STG.tag);
@@ -1320,7 +1337,7 @@ function kill(e){if(e.dead)return;e.dead=true;
   if(e.type==='boss'){S.bossKilled=true;for(let i=0;i<6;i++)drop(e.x+rnd(-3,3),e.z+rnd(-3,3),10);banner(e.king?'The Ember King falls':'Warden slain',e.king?'The citadel is yours.':S.endless?'Another one will come.':'Nothing guards the core now.');feedback('large');AU.play('boom');sparks(e.x,e.z,0xff3355,40,{sp:9,up:[5,12],sz:.25});ring(e.x,e.z,9,0xff3355,.7);if(e.king&&!S.endless){$('#g1').classList.add('done');end(true);}}return;}
  world.remove(e.mesh);world.remove(e.bar);if(e.ringM)world.remove(e.ringM);ring(e.x,e.z,7,0xff7a45,.8);ring(e.x,e.z,11,0xffd27a,1.1);sparks(e.x,e.z,0xff7a45,30,{sp:9,up:[5,13],sz:.24});sparks(e.x,e.z,0x5a5370,14,{sp:6,up:[3,8],sz:.35});feedback('large');AU.play('boom');
  for(let i=0;i<6;i++)drop(e.x+rnd(-2.5,2.5),e.z+rnd(-2.5,2.5),10);
- if(e.kind==='tower'){S.towers++;track('TowerDown',{n:S.towers,hero:H.id,secs:Math.round(S.t)});$('#'+e.gid).classList.add('done');const left=S.structs.filter(s=>s.kind==='tower'&&!s.dead).length;
+ if(e.kind==='tower'){S.towers++;SW.queue();track('TowerDown',{n:S.towers,hero:H.id,secs:Math.round(S.t)});$('#'+e.gid).classList.add('done');const left=S.structs.filter(s=>s.kind==='tower'&&!s.dead).length;
   if(!left)dropShield();
   else banner(STG.goal==='pylons'?'Pylon shattered':'Tower destroyed',left+(STG.goal==='pylons'?' pylon':' tower')+' left');}
  else if(e.kind==='nexus'){$('#gC').classList.add('done');end(true);}}
@@ -1478,8 +1495,8 @@ const SK={
   e(){const[dx,dz]=dirOr();brannTrap(P.x,P.z);P.dash={t:.18,vx:dx*34,vz:dz*34,hit:new Set,d:0};P.inv=.3;P.buff.haste=2.5;ghost(0xffd27a,.35);},
   r(){P.buff.mark=6;pillar(P.x,P.z,1,6,0xffd27a,.6);}}
 };
-const cdOf=k=>H[k].cd*P.cdr*(k==='r'?Math.pow(.85,P.rank.r-1):1);
-function cast(k){if(!S||S.paused||S.over||P.cd[k]>0)return;SK[H.id][k]();P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){ultCut();S.ults=(S.ults||0)+1;GR.vib([30,40,50]);}else castFx(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;if(k==='q')S.usedQ=1;if(k==='e')S.usedE=1;
+const cdOf=k=>((P.sw&&P.sw[k])?HEROES[P.sw[k]]:H)[k].cd*P.cdr*(k==='r'?Math.pow(.85,P.rank.r-1):1);
+function cast(k){if(!S||S.paused||S.over||P.cd[k]>0)return;SK[(P.sw&&P.sw[k])||H.id][k]();P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){ultCut();S.ults=(S.ults||0)+1;GR.vib([30,40,50]);}else castFx(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;if(k==='q')S.usedQ=1;if(k==='e')S.usedE=1;
  if(P.evo.over&&k!=='r'&&Math.random()<.3){P.cd[k]=.4;sparks(P.x,P.z,0x3fe0d0,10,{sp:3,up:[5,9],sz:.12});AU.play('ready');}
  if(k==='r'){AU.play('ult');feedback('small');addTrauma(.2);squash(1.35,.7,.3);ring(P.x,P.z,5,HEROES[H.id].aura,.5);}
  else{AU.play('skill',k);squash(k==='e'?.8:1.25,k==='e'?1.25:.78,.2);if(k==='q')addTrauma(.15);}}
@@ -1496,8 +1513,8 @@ const UPS=[
  {id:'multi',n:'Multiplicity',d:()=>H.multi,f:()=>P.multi++,max:4},
  {id:'ls',n:'Bloodthirst',d:'Heal 5% of damage you deal',f:()=>P.ls+=.05,max:3},
  {id:'mag',n:'Lodestone',d:'+75% pickup range',f:()=>P.mag*=1.75,max:3},
- {id:'q',n:()=>H.q.n+' rank up',d:()=>'+50% '+H.q.n+' power',f:()=>P.rank.q++,max:4},
- {id:'e',n:()=>H.e.n+' rank up',d:()=>'+50% '+H.e.n+' power, 15% faster recharge',f:()=>{P.rank.e++;P.cdr*=.95;},max:3},
+ {id:'q',n:()=>SW.cur('q').n+' rank up',d:()=>'+50% '+SW.cur('q').n+' power',f:()=>P.rank.q++,max:4},
+ {id:'e',n:()=>SW.cur('e').n+' rank up',d:()=>'+50% '+SW.cur('e').n+' power, 15% faster recharge',f:()=>{P.rank.e++;P.cdr*=.95;},max:3},
  {id:'r',n:()=>H.r.n+' rank up',d:'+50% ultimate power, recharges 15% faster',f:()=>P.rank.r++,max:3}
 ];
 const val=v=>typeof v==='function'?v():v;
@@ -1679,7 +1696,7 @@ function drawHeroBar(){_v.set(P.x,2.75,P.z).project(cam);if(_v.z>1)return;const 
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(window.__manual){requestAnimationFrame(frame);return;} // debug recorder drives frames itself
- if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);GR.tick(dt);}
+ if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);GR.tick(dt);SW.tick();}
  if(S&&S.over&&hero&&hero.rig.mix)hero.rig.mix.update(dt);
  if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;AU.setMood(Math.min(1,S.mobs.length/90),S.mobs.some(m=>m.type==='boss'));}else AU.setMood(0,false);
  if(!S){const a=now/5000;cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);allyC.rotation.y+=dt;AMB.tick(dt,0,10,now/1000);}else{camera(dt);AMB.tick(dt,P.x,P.z,S.t);}
@@ -1989,6 +2006,29 @@ const GR=(()=>{
 {const ms=$('#midStack');['#tut','#toast','#streak'].forEach(q=>{const e=$(q);if(e)ms.appendChild(e);});}
 renderHeroes();showBest();function prLine(id){const r=(META.pr&&META.pr[id])||{},f=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),a=[];if(r.t)a.push('Best win '+f(r.t));if(r.k)a.push(r.k+' kills');return a.join(' · ');}
 /* ---- progression (Yura round): difficulty, personal records, battle history, achievements, account rank ---- */
+/* ---- skill swap (LoL Arena / Swarm style): each fallen tower offers other heroes' skills ---- */
+const SW=(()=>{
+ let offer=[];const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const cur=k=>((P.sw&&P.sw[k])?HEROES[P.sw[k]]:H)[k];
+ function refresh(){document.querySelectorAll('#skills .sk').forEach(b=>{const k=b.dataset.k,s=cur(k),o=P.sw&&P.sw[k];b.querySelector('.nm').textContent=s.n;b.setAttribute('aria-label',s.n);b.classList.toggle('swp',!!o);b.style.setProperty('--sc',o?'#'+HEROES[o].aura.toString(16).padStart(6,'0'):'');});}
+ function queue(){if(!S||S.endless)return;S.swq=(S.swq||0)+1;}
+ function tick(){if(S&&S.swq&&!S.paused&&!S.over&&!S.pend)open();}
+ function open(){S.swq--;S.paused=true;window.__joyRel&&__joyRel();AU.duck(true);GR.vib(20);
+  const pool=[];for(const id in HEROES){if(id===H.id)continue;for(const k of ['q','e']){if(P.sw&&P.sw[k]===id)continue;pool.push({id,k});}}
+  pool.sort(()=>Math.random()-.5);const pick=[];const want=['q','e',Math.random()<.5?'q':'e'];
+  for(const k of want){const i=pool.findIndex(o=>o.k===k&&!pick.some(p=>p.id===o.id));if(i>=0)pick.push(pool.splice(i,1)[0]);}
+  offer=pick;
+  $('#swps').innerHTML=offer.map((o,i)=>{const h=HEROES[o.id],s=h[o.k];return `<button class="up swc" data-i="${i}" style="--sc:#${h.aura.toString(16).padStart(6,'0')}"><img src="portraits/${o.id}.jpg" alt="" loading="lazy"><span class="swk">${o.k.toUpperCase()}</span><small>${esc(h.name)}'s skill</small><b>${esc(s.n)}</b><span>${esc(s.d)}</span><em>Replaces your ${o.k.toUpperCase()}: ${esc(cur(o.k).n)}</em></button>`;}).join('');
+  $('#swp').hidden=false;setTimeout(()=>{const b=$('#swps .up');b&&b.focus();},50);track('SwapOffer',{hero:H.id,tower:S.towers});}
+ function close(){$('#swp').hidden=true;S.paused=false;AU.duck(false);if(S.pend&&!S.over)setTimeout(()=>{if(S&&S.pend&&!S.paused&&!S.over)openLevel();},120);}
+ function take(o){P.sw=P.sw||{};P.sw[o.k]=o.id===H.id?undefined:o.id;P.cd[o.k]=0;S.swaps=(S.swaps||0)+1;refresh();AU.play('evo');feedback('medium');
+  const c=HEROES[o.id].aura;ring(P.x,P.z,5,c,.5);sparks(P.x,P.z,c,22,{sp:5,up:[5,10]});banner('New skill: '+HEROES[o.id][o.k].n,HEROES[o.id].name+'\'s power is now your '+o.k.toUpperCase());
+  const b=document.querySelector('.sk[data-k="'+o.k+'"]');if(b){b.classList.remove('swpop');void b.offsetWidth;b.classList.add('swpop');}track('SkillSwap',{hero:H.id,from:o.id,slot:o.k});close();}
+ function boot(){$('#swps').addEventListener('click',e=>{const b=e.target.closest('.swc');if(b)take(offer[+b.dataset.i]);});
+  $('#swKeep').addEventListener('click',()=>{S.rerolls=(S.rerolls||0)+1;AU.play('ui');banner('Kept your skills','+1 boon reroll');track('SwapKeep',{hero:H.id});close();});}
+ return{boot,queue,tick,refresh,cur};
+})();
+
 const PR=(()=>{
  const DIFF={normal:{n:'Normal',hp:1,dmg:1,spm:1,em:1,d:'The standard challenge.'},hard:{n:'Hard',hp:1.35,dmg:1.35,spm:1.12,em:1.5,d:'Tougher, denser hordes. ×1.5 embers and rank XP.'},extreme:{n:'Extreme',hp:1.8,dmg:1.75,spm:1.25,em:2.2,d:'For veterans only. ×2.2 embers and rank XP.'}};
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2012,6 +2052,7 @@ const PR=(()=>{
   {id:'boss',n:'Wardenbane',d:'Slay a Warden or the Ember King',e:25,f:r=>r.boss},
   {id:'fast',n:'Swift victory',d:'Win in under 6 minutes',e:30,f:r=>r.win&&r.t<360},
   {id:'nosw',n:'Untouchable',d:'Win without using Second Wind',e:30,f:r=>r.win&&!r.sw},
+  {id:'swap',n:'Borrowed power',d:'Win after swapping in another hero\'s skill',e:30,f:r=>r.win&&r.swp>0},
   {id:'evo',n:'Evolution',d:'Evolve a boon',e:20,f:r=>r.evo>0},
   {id:'ult10',n:'Ultimate power',d:'Cast 10 ultimates in one battle',e:25,f:r=>r.ult>=10},
   {id:'shr3',n:'Shrine seeker',d:'Use 3 shrines in one battle',e:15,f:r=>r.shr>=3},
@@ -2034,7 +2075,7 @@ const PR=(()=>{
  function onStart(){if(!S)return;const dc=!!S.dc;const d=dc?'normal':diff();S.diffK=d;const D=DIFF[d];S.dm=D.hp;S.dd=D.dmg;S.spm=(S.spm||1)*D.spm;}
  let last=null;
  function onEnd(win,secs){init();const d=S.diffK||'normal',D=DIFF[d];const endS=S.endless?secs-S.endStart:0;
-  const r={win:win&&!S.endless,k:S.kills,t:secs,st:S.maxStreak||0,gob:!!S.gobGot,boss:!!S.bossKilled,sw:!!S.sw,evo:(S.evos||[]).length,ult:S.ults||0,shr:S.shrU||0,diff:d,s:STG.id,h:H.id,end:endS,tw:S.towers||0,lv:S.lvl};
+  const r={win:win&&!S.endless,k:S.kills,t:secs,st:S.maxStreak||0,gob:!!S.gobGot,boss:!!S.bossKilled,sw:!!S.sw,evo:(S.evos||[]).length,ult:S.ults||0,shr:S.shrU||0,diff:d,s:STG.id,h:H.id,end:endS,tw:S.towers||0,lv:S.lvl,swp:S.swaps||0};
   /* rank XP */
   const objs=(S.towers||0)+((S.altars||[]).filter(a=>a.done).length);
   let xp=r.k+objs*25+(r.boss?60:0)+(r.win?200+SI*60:0)+Math.floor(r.st/10)+Math.floor(endS/6);xp=Math.round(xp*D.em*(S.dc?1.2:1));
@@ -2089,8 +2130,8 @@ const PR=(()=>{
  return{boot,menu,onStart,onEnd,profile,stageLine,rankOf,DIFF,ACH};
 })();
 
-GR.boot();PR.boot();
-if(location.hash==='#debug')window.EB={GR,PR,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
+GR.boot();PR.boot();SW.boot();
+if(location.hash==='#debug')window.EB={GR,PR,SW,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
 })();
 </script>
 </body>
