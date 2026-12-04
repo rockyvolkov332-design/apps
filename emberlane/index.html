@@ -919,7 +919,7 @@ function newGame(id){window.__joyRel&&__joyRel();if(!BOARD||BOARD.userData.id!==
  P={x:0,z:48,hp:H.hp,maxHp:H.hp,regen:.6,spd:H.spd,dmg:1,as:H.as,area:1,cdr:1,multi:0,ls:0,mag:4.5,face:PI,mdir:[0,-1],atkT:0,inv:0,buff:{},cd:{q:0,e:0,r:0},rank:{q:1,e:1,r:1},dash:null,stormT:0,spin:0,sqT:0,sq:[1.25,.75],evo:{},xpMul:1,echoT:0,novaT:3.5,tempT:0};
  // Ember Forge bonuses
  P.maxHp+=12*rk('vit');P.hp=P.maxHp;P.dmg*=1+.06*rk('mig');P.spd*=1+.04*rk('swi');P.xpMul=1+.1*rk('ins');P.mag*=1+.15*rk('mag');P.regen+=.5*rk('grt');
- S={t:0,kills:0,lvl:1,xp:0,need:6,pend:0,mobs:[],shots:[],eshots:[],orbs:[],fx:[],spk:[],nums:[],structs:[],tg:[],taken:{},towers:0,spawnAcc:0,waveT:10,trauma:0,shT:0,hurt:0,flash:0,flashes:[],hpLag:1,lagHold:0,dmgAcc:0,dmgT:0,beatT:0,over:false,paused:false,
+ S={t:0,kills:0,lvl:1,xp:0,need:META.runs<3?4:6,pend:0,mobs:[],shots:[],eshots:[],orbs:[],fx:[],spk:[],nums:[],structs:[],tg:[],taken:{},fresh:META.runs<3,sw:0,towers:0,spawnAcc:0,waveT:10,trauma:0,shT:0,hurt:0,flash:0,flashes:[],hpLag:1,lagHold:0,dmgAcc:0,dmgT:0,beatT:0,over:false,paused:false,
   rerolls:rk('rer'),chests:[],eliteT:75,endless:false,endStart:0,bossT:0,killsAtEnd:0,bossKilled:false,bonusEmbers:0,siphon:0,evos:[],allies:[],skulls:[],gold:0,corpses:[],beast:0,dying:[]};humanG=null;
  $('#hpName').textContent=H.name+' · '+H.role;
  stageSetup();
@@ -969,13 +969,13 @@ function makeAltar(x,z,gid){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a5058),
  const rm=new THREE.MeshBasicMaterial({color:0x7affb0,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false});const rg=mk(ringG,rm,[4,4,1],[x,.05,z],[-PI/2,0,0]);world.add(rg);
  const dm=new THREE.MeshBasicMaterial({color:0x7affb0,transparent:true,opacity:.22,depthWrite:false});const disc=mk(G.ci,dm,[.01,.01,1],[x,.045,z],[-PI/2,0,0]);world.add(disc);
  S.altars.push({x,z,gid,p:0,done:false,g,fl,fm,gl,rg,rm,disc,dm,told:false});}
-const SHR={fury:{n:'Shrine of Fury',d:'+50% damage for 12 seconds',c:0xff4d6d},swift:{n:'Swiftwind Shrine',d:'+35% move and +30% attack speed for 10 seconds',c:0x7affd0},vac:{n:'Gem Storm Shrine',d:'Every gem on the field flies to you',c:0x9fe8ff},mend:{n:'Mending Shrine',d:'Heal 35% of your health',c:0x8fff8a}};
+const SHR={fury:{n:'Shrine of Fury',d:'+60% damage for 16 seconds',c:0xff4d6d},swift:{n:'Swiftwind Shrine',d:'+35% move and +30% attack speed for 14 seconds',c:0x7affd0},vac:{n:'Gem Storm Shrine',d:'Every gem on the field flies to you',c:0x9fe8ff},mend:{n:'Mending Shrine',d:'Heal 50% of your health',c:0x8fff8a}};
 function makeShrine(x,z,type){const c=SHR[type].c,g=new THREE.Group();g.add(mk(G.y,Tn(0x4a4560),[1.1,.35,1.1],[0,.18,0]));g.add(mk(G.y,Tn(0x5a5370),[.5,1,.5],[0,.85,0]));
  const cm=new THREE.MeshBasicMaterial({color:c});const cr=mk(G.o,cm,[.4,.6,.4],[0,2.1,0]);g.add(cr);outline(g,.05);const gl=glow(c,2.6,.65);gl.position.y=2.1;g.add(gl);g.position.set(x,0,z);world.add(g);
  const rm=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});const rg=mk(ringG,rm,[2.2,2.2,1],[x,.05,z],[-PI/2,0,0]);world.add(rg);
  S.shrines.push({x,z,type,cd:0,p:0,g,cr,cm,gl,rg,rm});}
 function useShrine(s){const T=SHR[s.type];s.cd=50;s.p=0;AU.play('evo');feedback('medium');ring(s.x,s.z,4,T.c,.6);ring(P.x,P.z,3,T.c,.45);sparks(s.x,s.z,T.c,22,{sp:5,up:[5,10],sz:.2});banner(T.n,T.d);
- if(s.type==='fury')P.buff.fury=12;else if(s.type==='swift')P.buff.swift=10;else if(s.type==='vac'){for(const o of S.orbs)o.pull=1;}else{P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.35);addNum(P.x,2.7,P.z,P.maxHp*.35,'#8fff8a',24,true);}
+ if(s.type==='fury')P.buff.fury=16;else if(s.type==='swift')P.buff.swift=14;else if(s.type==='vac'){for(const o of S.orbs)o.pull=1;}else{P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.5);addNum(P.x,2.7,P.z,P.maxHp*.5,'#8fff8a',24,true);}
  track('Shrine',{type:s.type,stage:STG.id});}
 function dropShield(){const n=S.structs.find(s=>s.kind==='nexus');if(!n||!n.shield)return;n.shield=false;n.shieldM.visible=false;const gc=$('#gC');gc.textContent=STG.id==='crypt'?'Phylactery':'Core';gc.classList.add('live');spawnMob('boss',0,n.z+8);banner('The Warden awakens','The shield is down. Break the '+(STG.id==='crypt'?'phylactery.':'core.'));AU.play('horn');}
 /* hazards: a ring telegraphs where it lands, then it hits whatever is inside, the horde included */
@@ -1150,12 +1150,12 @@ function banner(t,s){$('#bt').textContent=t;$('#bs').textContent=s||'';const b=$
 
 /* combat */
 const attackable=s=>!s.dead&&(s.kind==='tower'||(s.kind==='nexus'&&!s.shield));
-const pw=k=>P.dmg*(1+.4*(P.rank[k]-1));
+const pw=k=>P.dmg*(1+.5*(P.rank[k]-1));
 function nearest(x,z,range){let best=null,bd=range;for(const e of S.tg){if(e.dead)continue;const d=Math.hypot(e.x-x,e.z-z)-e.r;if(d<bd){bd=d;best=e;}}return best;}
 function nearestN(n,range){return S.tg.filter(e=>!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)-e.r<range).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,n);}
 function aoe(x,z,rad,d,fn){for(const e of S.tg)if(!e.dead&&Math.hypot(e.x-x,e.z-z)<rad+e.r){damage(e,d);fn&&fn(e);}}
 const angDiff=(a,b)=>{let d=a-b;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return Math.abs(d);};
-function damage(e,d){if(e.dead||(e.kind==='nexus'&&e.shield))return;if(P.buff.fury)d*=1.5;e.hp-=d;e.hit=.12;if(P.buff.beast)P.hp=Math.min(P.maxHp,P.hp+d*.1);if(P.ls)P.hp=Math.min(P.maxHp,P.hp+d*P.ls*(e.kind==='mob'?1:.3));
+function damage(e,d){if(e.dead||(e.kind==='nexus'&&e.shield))return;if(P.buff.fury)d*=1.6;e.hp-=d;e.hit=.12;if(P.buff.beast)P.hp=Math.min(P.maxHp,P.hp+d*.1);if(P.ls)P.hp=Math.min(P.maxHp,P.hp+d*P.ls*(e.kind==='mob'?1:.3));
  const heavy=e.kind!=='mob'||e.type==='boss';e.numAcc=(e.numAcc||0)+d; // merge rapid hits into one number per target
  if(!(e.numT>S.t)||e.hp<=0){e.numT=S.t+(heavy?.15:.35);addNum(e.x,e.numY,e.z,e.numAcc,heavy?'#ffd27a':'#fff6ea',heavy?26:19,heavy);e.numAcc=0;}
  if(heavy){AU.play('big');addTrauma(.05);}else AU.play('hit');
@@ -1174,9 +1174,10 @@ function dropChest(x,z){const g=new THREE.Group();g.add(mk(G.b,L(0x7a4a22),[1.1,
 function openChest(c){c.open=true;world.remove(c.mesh);sparks(c.x,c.z,0xffd27a,30,{sp:6,up:[6,12],sz:.2});ring(c.x,c.z,4,0xffd27a,.6);AU.play('chest');feedback('medium');
  const ev=EVOS.find(v=>!P.evo[v.id]&&v.req());
  if(ev){grantEvo(ev);}else{const pool=UPS.filter(u=>!u.max||(S.taken[u.id]||0)<u.max);const u=pool[Math.floor(Math.random()*pool.length)];u.f();S.taken[u.id]=(S.taken[u.id]||0)+1;S.bonusEmbers+=15;banner('Treasure: '+val(u.n),val(u.d)+' · +15 embers');}}
-function hurtP(d,discrete){if(P.inv>0||S.over)return;if(P.buff.beast)d*=.65;P.hp-=d;S.dmgAcc+=d;S.lagHold=.45;S.hurt=Math.min(.35,S.hurt+(discrete?.08+d/60:d/80));
+function hurtP(d,discrete){if(P.inv>0||S.over)return;if(P.buff.beast)d*=.65;if(SI===0&&S.t<180)d*=.8;if(S.fresh)d*=.85;P.hp-=d;S.dmgAcc+=d;S.lagHold=.45;S.hurt=Math.min(.35,S.hurt+(discrete?.08+d/60:d/80));
  if(discrete){AU.play('hurt');addTrauma(.3);hitStop(.05);hero.body.scale.set(1.4,.94,1.4);P.sqT=.18;P.sq=[1.2,.8];}else AU.play('scrape');
- if(P.hp<=0){P.hp=0;end(false);}}
+ if(P.hp<=0){if(!S.sw){secondWind();return;}P.hp=0;end(false);}}
+function secondWind(){S.sw=1;P.hp=P.maxHp*.5;P.inv=3;addNum(P.x,2.7,P.z,P.maxHp*.5,'#8fff8a',26,true);for(const m of S.mobs){if(m.type==='boss'||m.dead)continue;const dx=m.x-P.x,dz=m.z-P.z,dd=Math.hypot(dx,dz)||1;if(dd<7){m.x+=dx/dd*(7-dd);m.z+=dz/dd*(7-dd);m.slow=Math.max(m.slow||0,2);}}ring(P.x,P.z,7,0x8fff8a,.6);sparks(P.x,P.z,0xffe08a,30,{sp:6,up:[6,12]});feedback('large');AU.play('evo');banner('Second Wind!','Back on your feet with half health. Once per run.');track('SecondWind',{stage:STG.id,t:Math.round(S.t),run:META.runs});}
 function drop(x,z,v){const big=v>=10,list=S.orbs,capN=big?200:400,same=list.filter(o=>o.big===big);if(same.length>=capN){same[Math.floor(Math.random()*same.length)].v+=v;return;}list.push({x,z,v,big,ph:rnd(0,6)});}
 function kill(e){if(e.dead)return;e.dead=true;
  if(e.kind==='mob'){S.kills++;streakAdd();if(e.gob)gobDown(e);if(STG.id==='crypt'&&!e.risen&&!e.gob&&(e.type==='grunt'||e.type==='runner'||e.type==='brute')&&Math.random()<.22&&S.rise.length<24)S.rise.push({x:e.x,z:e.z,t:1.4,type:e.type});drop(e.x,e.z,e.xp);S.corpses.push([e.x,e.z]);if(S.corpses.length>14)S.corpses.shift();
@@ -1355,19 +1356,19 @@ function cast(k){if(!S||S.paused||S.over||P.cd[k]>0)return;SK[H.id][k]();P.cd[k]
 
 /* upgrades */
 const UPS=[
- {id:'dmg',n:'Sharpened Will',d:'+20% damage',f:()=>P.dmg*=1.2},
- {id:'as',n:'Quickened Hands',d:'+15% attack speed',f:()=>P.as*=1.15},
+ {id:'dmg',n:'Sharpened Will',d:'+25% damage',f:()=>P.dmg*=1.25},
+ {id:'as',n:'Quickened Hands',d:'+19% attack speed',f:()=>P.as*=1.19},
  {id:'spd',n:'Windstep',d:'+10% move speed',f:()=>P.spd*=1.1,max:4},
- {id:'hp',n:'Iron Heart',d:'+30 max health and heal 30',f:()=>{P.maxHp+=30;P.hp=Math.min(P.maxHp,P.hp+30);}},
- {id:'reg',n:'Second Wind',d:'+1.5 health per second',f:()=>P.regen+=1.5},
- {id:'area',n:'Wide Reach',d:'+20% size of attacks and skills',f:()=>P.area*=1.2,max:5},
- {id:'cdr',n:'Focus',d:'Skills recharge 15% faster',f:()=>P.cdr*=.85,max:4},
+ {id:'hp',n:'Iron Heart',d:'+40 max health and heal 40',f:()=>{P.maxHp+=40;P.hp=Math.min(P.maxHp,P.hp+40);}},
+ {id:'reg',n:'Renewal',d:'+2 health per second',f:()=>P.regen+=2},
+ {id:'area',n:'Wide Reach',d:'+25% size of attacks and skills',f:()=>P.area*=1.25,max:5},
+ {id:'cdr',n:'Focus',d:'Skills recharge 18% faster',f:()=>P.cdr*=.82,max:4},
  {id:'multi',n:'Multiplicity',d:()=>H.multi,f:()=>P.multi++,max:4},
- {id:'ls',n:'Bloodthirst',d:'Heal 4% of damage you deal',f:()=>P.ls+=.04,max:3},
- {id:'mag',n:'Lodestone',d:'+60% pickup range',f:()=>P.mag*=1.6,max:3},
- {id:'q',n:()=>H.q.n+' rank up',d:()=>'+40% '+H.q.n+' power',f:()=>P.rank.q++,max:4},
- {id:'e',n:()=>H.e.n+' rank up',d:()=>'+40% '+H.e.n+' power, 15% faster recharge',f:()=>{P.rank.e++;P.cdr*=.95;},max:3},
- {id:'r',n:()=>H.r.n+' rank up',d:'+40% ultimate power, recharges 15% faster',f:()=>P.rank.r++,max:3}
+ {id:'ls',n:'Bloodthirst',d:'Heal 5% of damage you deal',f:()=>P.ls+=.05,max:3},
+ {id:'mag',n:'Lodestone',d:'+75% pickup range',f:()=>P.mag*=1.75,max:3},
+ {id:'q',n:()=>H.q.n+' rank up',d:()=>'+50% '+H.q.n+' power',f:()=>P.rank.q++,max:4},
+ {id:'e',n:()=>H.e.n+' rank up',d:()=>'+50% '+H.e.n+' power, 15% faster recharge',f:()=>{P.rank.e++;P.cdr*=.95;},max:3},
+ {id:'r',n:()=>H.r.n+' rank up',d:'+50% ultimate power, recharges 15% faster',f:()=>P.rank.r++,max:3}
 ];
 const val=v=>typeof v==='function'?v():v;
 /* evolutions: two related boons combine into a stronger one (offered in gold, or from an elite's chest) */
@@ -1388,7 +1389,7 @@ $('#reroll').onclick=()=>{if(!S||!S.rerolls)return;S.rerolls--;AU.play('ui');rol
 $('#ups').addEventListener('click',e=>{const b=e.target.closest('.up');if(!b)return;const u=offer[+b.dataset.i];
  if(u.evo){$('#lvl').hidden=true;grantEvo(u.evo);}else{u.f();S.taken[u.id]=(S.taken[u.id]||0)+1;AU.play('ui');$('#lvl').hidden=true;}
  S.pend--;if(S.pend>0)openLevel();else{S.paused=false;AU.duck(false);}});
-function gainXp(v){v*=P.xpMul*(1+Math.min(.5,(S.streak||0)/200));S.xp+=v;let up=false;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round(4+S.lvl*3);S.pend++;up=true;}
+function gainXp(v){v*=P.xpMul*(1+Math.min(.5,(S.streak||0)/200));S.xp+=v;let up=false;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round((4+S.lvl*3)*(S.fresh&&S.lvl<3?.6:1));S.pend++;up=true;}
  if(up&&!S.lvTracked){S.lvTracked=1;track('FirstLevelUp',{hero:H.id,secs:Math.round(S.t)});}
  if(up){AU.play('level');ring(P.x,P.z,4,0x3fe0d0,.5);sparks(P.x,P.z,0x3fe0d0,16,{sp:4,up:[5,10]});const x=$('#xp');x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');}
  if(S.pend&&!S.paused)setTimeout(()=>{if(S&&S.pend&&!S.paused&&!S.over)openLevel();},up?260:0);}
@@ -1505,13 +1506,13 @@ function update(dt){
  stageTick(dt);
  // spawning: the endless tide plus marching creep waves
  const capT=S.endless?150:110;
- const tt=S.t+SI*18;S.spawnAcc+=dt*Math.min(S.endless?10:7,.9+(S.t+SI*12)/22);
+ const tt=S.t+SI*18;S.spawnAcc+=dt*Math.min(S.endless?10:7,.9+(S.t+SI*12)/22)*(SI===0?.85:1);
  let guard=0;while(S.spawnAcc>=1&&guard++<12){S.spawnAcc-=1;if(S.mobs.length>=capT)continue;const a=rnd(0,2*PI),dd=rnd(19,25),x=clamp(P.x+Math.sin(a)*dd,B0.x0,B0.x1),z=clamp(P.z+Math.cos(a)*dd,B0.z0,B0.z1);if(Math.hypot(x-P.x,z-P.z)<12)continue;const r=Math.random();
   spawnMob(tt>100&&r<.1?'brute':tt>90&&r<.18?'bomber':tt>70&&r<.28?'archer':tt>40&&r<.5?'runner':'grunt',x,z);}
  S.spawnAcc=Math.min(S.spawnAcc,2);
  S.eliteT-=dt;if(S.eliteT<=0){S.eliteT=S.endless?60:90;spawnNear('elite',17);banner('An elite approaches','Gold horns. Slay it for a chest.');AU.play('horn');addTrauma(.2);}
  if(S.endless){S.bossT-=dt;if(S.bossT<=0){S.bossT=120;spawnNear('boss',16);banner('The Warden returns','Stronger every time.');AU.play('horn');addTrauma(.4);}setT('gE','Endless '+fmt(S.t-S.endStart));}
- S.waveT-=dt;if(S.waveT<=0&&!S.endless){S.waveT=28;const n=6+Math.floor(S.t/20);for(let i=0;i<n&&S.mobs.length<160;i++)spawnMob(i%5===4&&S.t>60?'brute':'grunt',rnd(-5,5),-60+rnd(-3,3));banner('Creep wave','Marching down the lane from the enemy core');AU.play('horn');}
+ S.waveT-=dt;if(S.waveT<=0&&!S.endless){S.waveT=28;const n=Math.round((6+Math.floor(S.t/20))*(SI===0?.85:1));for(let i=0;i<n&&S.mobs.length<160;i++)spawnMob(i%5===4&&S.t>60?'brute':'grunt',rnd(-5,5),-60+rnd(-3,3));banner('Creep wave','Marching down the lane from the enemy core');AU.play('horn');}
  allyC.rotation.y+=dt;
  drawPools();
 }
