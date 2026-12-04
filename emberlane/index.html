@@ -745,9 +745,9 @@ const olSkin=new THREE.MeshBasicMaterial({color:0x1a1024,side:THREE.BackSide,ski
 olSkin.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*OLW;').replace('void main() {','uniform float OLW;\nvoid main() {');sh.uniforms.OLW=olSkin.userData.w;};
 olSkin.userData.w={value:1};
 function glbHero(h){const G0=HM[h.id],g=new THREE.Group(),b=new THREE.Group();g.add(b);g.add(shadow(.8));g.body=b;
- const m=G0.scene;m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(1);m.updateMatrixWorld(true);
- const he=m.getObjectByName('head_end')||m.getObjectByName('Head'),hp=new THREE.Vector3();he.getWorldPosition(hp);
- m.scale.setScalar((h.ht||1.9)/hp.y);b.add(m);let skinned=null;
+ const m=G0.scene;m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(1);
+ if(!G0.hsc){m.updateMatrixWorld(true);const he=m.getObjectByName('head_end')||m.getObjectByName('Head'),hp=new THREE.Vector3();he.getWorldPosition(hp);G0.hsc=(h.ht||1.9)/hp.y;}
+ m.scale.setScalar(G0.hsc);b.add(m);let skinned=null;
  m.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol){skinned=o;o.frustumCulled=false;const old=o.material;const map=old.map;if(map){map.encoding=THREE.LinearEncoding;map.anisotropy=4;}
    o.material=new THREE.MeshToonMaterial({map,color:0xffffff,gradientMap:gradTex,skinning:true});
    const bb=o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox);olSkin.userData.w.value=(bb.max.y-bb.min.y)*.0075;
