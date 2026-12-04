@@ -359,6 +359,47 @@ body.tuton #banner{top:34%}
 #toast{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 104px);transform:translate(-50%,-8px);z-index:4;padding:8px 16px;border-radius:999px;background:rgba(60,14,24,.9);border:1px solid #ff6b80;color:#ffd6dc;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.lside{gap:7px}.sbtn{width:56px}.sbtn i{font-size:19px}}
+
+/* one top-centre stack under the HUD row: goal line, tutorial card, warnings and streak never overlap */
+#midStack{display:grid;justify-items:center;gap:6px;pointer-events:none}
+#midStack>#tut,#midStack>#toast,#midStack>#streak{position:static;left:auto;top:auto;transform:none}
+#midStack>#tut{margin:0}
+#midStack>#tut.pop{animation:tutPop2 .4s var(--pop)}
+@keyframes tutPop2{from{transform:scale(.9);opacity:.3}to{transform:none;opacity:1}}
+#midStack>#toast:not(.show){display:none}
+#midStack>#toast.show{animation:tIn .25s ease-out}
+@keyframes tIn{from{opacity:0;transform:translateY(-6px)}}
+body:has(#tut:not([hidden])) #streak{display:none}
+#goalNow{justify-self:center}
+#banner h2,#banner p{display:table;margin-left:auto;margin-right:auto;max-width:92vw}
+
+/* progression: difficulty pills, rank, records, achievements, history */
+.diffs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.dpill{pointer-events:auto;padding:6px 14px;border-radius:999px;background:rgba(12,8,22,.6);border:1px solid var(--line);color:var(--mute);font:800 13px 'Nunito Sans',sans-serif;cursor:pointer}
+.dpill.on{color:#1a0f08;background:linear-gradient(180deg,#ffd27a,#ff9a5f);border-color:transparent}
+.diffs small{flex-basis:100%;text-align:center;color:var(--mute);font-size:11.5px;font-weight:700}
+#rankBtn i{font-style:normal}#rankBtn span{color:var(--rc,#ffd27a)}
+.prk .rkrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.prk .rkrow b{font:800 20px Cinzel,serif}.prk .rkrow span{color:var(--ink);font-size:13px;font-weight:700}
+.rkb{display:block;height:8px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden}.rkb>i{display:block;height:100%;border-radius:4px;transition:width .8s}
+.rkup{font-style:normal;color:#8fff8a;font-weight:800;font-size:14px}.rkn{color:var(--mute);font-size:12px;font-weight:700}
+.prl{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}.prl li.nw{color:var(--gold);font-weight:800;list-style:none;margin-left:-18px}
+.ach{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);text-align:left}
+.ach>i{font-style:normal;font-size:20px;opacity:.5}.ach.on>i{opacity:1}.ach>div{flex:1;display:grid;gap:1px}.ach b{font-size:14px}.ach span{color:var(--mute);font-size:12px}.ach em{font-style:normal;font-weight:800;font-size:13px}
+.ach:not(.on) b{color:var(--mute)}
+.achs,.recs,.hist{display:grid;gap:7px;text-align:left;margin-top:10px}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}
+.ptab{padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--mute);font:800 12.5px 'Nunito Sans',sans-serif;cursor:pointer}.ptab.on{color:var(--gold);border-color:var(--gold)}
+.rkbig{display:grid;gap:8px;margin-top:10px;padding:14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--rc)}.rkbig b{font:800 30px Cinzel,serif;color:var(--rc)}.rkbig span{color:var(--mute);font-size:13px;font-weight:700}
+.ladder{display:flex;gap:4px;margin:10px 0;flex-wrap:wrap;justify-content:center}.ladder span{font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}.ladder span.on{color:#120c1e;background:var(--rc);border-color:transparent}
+.pst{grid-template-columns:repeat(4,1fr)!important}.lead.sm{font-size:12.5px;margin-top:10px}
+.rec,.hrow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.rec img{width:72px;height:48px;object-fit:cover;border-radius:8px;flex:none}.rec>div,.hrow>div{flex:1;display:grid;gap:2px;min-width:0}.rec b,.hrow b{font-size:14px}.rec span,.hrow span{color:var(--mute);font-size:12px}.rec.lk{opacity:.6}
+.hrow img{width:38px;height:50px;object-fit:cover;border-radius:8px;flex:none}.hrow small{color:var(--mute);font-size:11px;white-space:nowrap}
+.hrow.w{border-color:rgba(143,255,138,.45)}.hrow.w b{color:#8fff8a}.hrow.l b{color:#ffb3bf}
+.stg .sbest{display:block;padding:0 10px;font-style:normal;color:var(--gold);font-size:11px;font-weight:800}
+#endPR{display:grid;gap:10px;max-width:520px;margin:12px auto 0;text-align:left}
+/* desktop: make the skill key letters easy to see */
+body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:7px;color:#ffe2a8}
 </style>
 </head>
 <body>
@@ -375,6 +416,7 @@ body.tuton #banner{top:34%}
     <div id="stats"><span class="chip"><small>Lv</small><span id="lv">1</span></span><span class="chip"><small>Time</small><span id="tm">0:00</span></span><span class="chip"><small>Kills</small><span id="kl">0</span></span><button id="pauseBtn" aria-label="Pause">II</button></div>
   </div>
   <div id="goalNow" hidden></div>
+  <div id="midStack"></div>
 </div>
 <div id="streak" hidden><b id="stN">×0</b><span>streak</span><i><i id="stB"></i></i></div>
 <div class="hud" id="hpBox" hidden><div id="hpName">Hero</div><div id="hp"><div id="hpl"></div><div id="hpf"></div><div id="hpt"></div></div></div>
@@ -386,7 +428,7 @@ body.tuton #banner{top:34%}
  <div class="lobby" id="lobby">
   <div class="lart" id="lart"><img id="lartImg" alt="" decoding="async"></div>
   <header class="ltop"><div class="logo"><b>Emberlane</b><small>Anime hero survivors · free in your browser</small></div><div class="lbtns"><button class="pill" id="forgeBtn" aria-label="Ember Forge">⚒ Forge <span class="emb" id="startEmb">0</span></button><button class="ico" id="setFromStart" aria-label="Sound &amp; effects">⚙</button></div></header>
-  <div class="lside" id="lside"><button class="sbtn" id="dailyBtn" aria-label="Daily reward"><i>🎁</i><span>Daily</span><b class="dot" hidden></b></button><button class="sbtn" id="questBtn" aria-label="Daily quests"><i>📜</i><span id="questLbl">Quests</span><b class="dot" hidden></b></button><button class="sbtn" id="dcBtn" aria-label="Daily Challenge"><i>⚡</i><span>Challenge</span><b class="dot" hidden></b></button><button class="sbtn" id="instBtn" aria-label="Install the game" hidden><i>📲</i><span>Install</span></button></div>
+  <div class="lside" id="lside"><button class="sbtn" id="dailyBtn" aria-label="Daily reward"><i>🎁</i><span>Daily</span><b class="dot" hidden></b></button><button class="sbtn" id="questBtn" aria-label="Daily quests"><i>📜</i><span id="questLbl">Quests</span><b class="dot" hidden></b></button><button class="sbtn" id="rankBtn" aria-label="Profile and rank"><i>🏅</i><span>Bronze III</span></button><button class="sbtn" id="dcBtn" aria-label="Daily Challenge"><i>⚡</i><span>Challenge</span><b class="dot" hidden></b></button><button class="sbtn" id="instBtn" aria-label="Install the game" hidden><i>📲</i><span>Install</span></button></div>
   <div class="lspace"></div>
   <div class="linfo" id="linfo"><span class="lrole" id="lRole"></span><h1 id="lName"></h1><p class="ltag" id="lTag"></p>
    <div class="lskills" id="heroKit"></div><p class="lskd" id="lSkD"></p></div>
@@ -395,6 +437,7 @@ body.tuton #banner{top:34%}
    <div class="lhd"><span>Heroes</span><small id="lCount"></small></div>
    <div class="heroes strip" id="heroes"></div>
    <div class="lgo"><button class="stgchip" id="stageBtn" aria-haspopup="dialog"></button><button class="big battle" id="play">Battle</button></div>
+   <div class="diffs" id="diffs" role="group" aria-label="Difficulty"></div>
    <p class="help">Move <kbd>WASD</kbd> · Skills <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> · Pause <kbd>P</kbd> · Phone: drag to move, tap skills. Attacks aim themselves.</p>
    <p class="note" id="best"></p>
   </div>
@@ -989,6 +1032,7 @@ const TUT=[
  {t:'Move',h:TOUCH?'Push the joystick at the bottom left to walk.':'Use WASD or the arrow keys to walk.',done:()=>T.mv>1.2,p:()=>T.mv/1.2},
  {t:'Fight',h:'Your hero attacks the nearest creep on their own. Get 5 kills.',done:()=>S.kills-T.k0>=5,p:()=>(S.kills-T.k0)/5},
  {t:'Grab the gems',h:'Walk over the gems creeps drop. Fill the bar to level up and pick a boon.',done:()=>S.lvl>=2&&!S.pend&&!S.paused,p:()=>S.lvl>=2?1:S.xp/S.need},
+ {t:'Use your skills',h:TOUCH?'Tap the Q and E buttons at the bottom right. Each has its own cooldown.':'Press Q and E (or 1 and 2). Each skill has its own cooldown.',done:()=>S.usedQ&&S.usedE,p:()=>((S.usedQ?1:0)+(S.usedE?1:0))/2,on:()=>{P.cd.q=0;P.cd.e=0;S.usedQ=0;S.usedE=0;document.querySelectorAll('.sk[data-k="q"],.sk[data-k="e"]').forEach(b=>b.classList.add('hint'));},off:()=>document.querySelectorAll('.sk.hint').forEach(b=>b.classList.remove('hint'))},
  {t:'Unleash your ultimate',h:TOUCH?'Tap the big R button.':'Press R, or click the big button.',done:()=>S.usedR,p:()=>0,on:()=>{P.cd.r=0;const b=document.querySelector('.sk[data-k="r"]');b&&b.classList.add('hint');},off:()=>document.querySelectorAll('.sk.hint').forEach(b=>b.classList.remove('hint'))},
  {t:'Push the lane',h:'Head up the lane and topple Tower I. Good luck!',done:()=>T.st>6,p:()=>T.st/6}];
 let T=null;
@@ -1016,7 +1060,7 @@ function newGame(id){window.__joyRel&&__joyRel();if(!BOARD||BOARD.userData.id!==
  AU.duck(false);
  tutHide();if(SI>0||!tutOn())banner(STG.n,STG.tag);
  TRK.play();TRK.stage(STG.id,0);track('GameStart',{hero:id,run:META.runs+1,stage:STG.id});if(META.runs>=1)track('RepeatRun',{hero:id,run:META.runs+1});
- GR.onStart();
+ GR.onStart();PR.onStart();
 }
 function makeTower(z,hp,gid){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a4560),[1.9,.6,1.9],[0,.3,0]));g.add(mk(G.y,Tn(0x5a5370),[1.45,3.1,1.45],[0,1.9,0]));g.add(mk(G.y,Tn(0x3b3550),[1.95,.45,1.95],[0,3.55,0]));for(let i=0;i<8;i++){const a=i/8*2*PI;g.add(mk(G.b,Tn(0x3b3550),[.42,.4,.42],[Math.sin(a)*1.7,4,Math.cos(a)*1.7],[0,a,0]));}g.add(mk(G.b,Tn(0x8a2a3a),[.9,1.3,.06],[0,2.2,1.46]));const cr=mk(G.o,Bm(STG.tc||0xff4d6d),[.7,1.1,.7],[0,4.9,0]);g.add(cr);outline(g,.05);{const gl=glow(0xff4d6d,3.2,.6);gl.position.y=4.9;g.add(gl);}g.add(shadow(2.2));g.position.set(0,0,z);world.add(g);
  const rm=new THREE.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.3,depthWrite:false});const rg=mk(new THREE.RingGeometry(10.7,11,56),rm,null,[0,.04,z],[-PI/2,0,0]);world.add(rg);
@@ -1024,7 +1068,7 @@ function makeTower(z,hp,gid){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a4560)
 function makeNexus(z){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a3f5e),[3.4,.7,3.4],[0,.35,0]));g.add(mk(G.y,Tn(0x5a4f70),[2.8,.6,2.8],[0,1,0]));for(const[a,b]of[[-2,-2],[2,-2],[-2,2],[2,2]]){g.add(mk(G.y,Tn(0x5a5370),[.4,3.2,.4],[a,2.4,b]));g.add(mk(G.c,Tn(0x3b3550),[.55,.9,.55],[a,4.4,b]));}const cr=mk(G.o,Bm(0xff3355),[1.6,2.6,1.6],[0,4.2,0]);g.add(cr);outline(g,.04);{const gl=glow(0xff3355,6,.55);gl.position.y=4.2;g.add(gl);}
  const sh=mk(G.s,new THREE.MeshBasicMaterial({color:0x9ad7ff,transparent:true,opacity:.2,depthWrite:false}),[4.6,4.6,4.6],[0,2.4,0]);g.add(sh);g.add(shadow(3.6));g.position.set(0,0,z);world.add(g);
  const s={kind:'nexus',x:0,z,r:3.2,hp:2800*STG.diff,maxHp:2800*STG.diff,shield:true,shieldM:sh,mesh:g,crystal:cr,shotT:1,hit:0,bar:bar(5,0xff3355),numY:9};s.bar.position.set(0,8.6,z);S.structs.push(s);}
-function spawnMob(k,x,z){const d=MOB[k],sc=(k==='boss'?1:1+S.t/75)*STG.diff;const m={kind:'mob',type:k,x,z,r:.55*d.size,hp:d.hp*sc,maxHp:d.hp*sc,spd:d.spd*rnd(.92,1.08),dmg:d.dmg*(1+S.t/240)*(1+(STG.diff-1)*.6),xp:d.xp,slow:0,hit:0,ph:rnd(0,6),age:0,rot:0,numY:1.5*d.size};
+function spawnMob(k,x,z){const d=MOB[k],sc=(k==='boss'?1:1+S.t/75)*STG.diff;const m={kind:'mob',type:k,x,z,r:.55*d.size,hp:d.hp*sc*(S.dm||1),maxHp:d.hp*sc*(S.dm||1),spd:d.spd*rnd(.92,1.08),dmg:d.dmg*(1+S.t/240)*(1+(STG.diff-1)*.6)*(S.dd||1),xp:d.xp,slow:0,hit:0,ph:rnd(0,6),age:0,rot:0,numY:1.5*d.size};
  if(BIG[k]){m.mesh=MBIG[k]&&THREE.SkeletonUtils?bigGlb(k):BIG[k].clone();m.feet=m.mesh.mix?null:[m.mesh.getObjectByName('fl'),m.mesh.getObjectByName('fr')];m.mesh.position.set(x,0,z);world.add(m.mesh);m.bar=bar(k==='boss'?4:3,k==='boss'?0xff3355:0xffd27a);m.slamT=k==='boss'?3:2.5;m.numY=k==='boss'?6.4:4.6;m.barY=k==='boss'?5.6:4;}
  if(k==='boss'&&S.endless){const g=1+(S.t-S.endStart)/150;m.hp*=g;m.maxHp*=g;}
  if(k==='archer')m.shotT=rnd(1,2.2);
@@ -1232,7 +1276,7 @@ function slam(x,z,r){const mt=new THREE.MeshBasicMaterial({color:0xff3355,transp
 function meteor(delay){const m=mk(G.s,Bm(0xffa53d),[.6,.6,.6]);m.visible=false;world.add(m);let tx=0,tz=0,set=false;const rad=3*P.area,d=70*pw('r');
  fxAdd({dur:delay+.45,mesh:m,up(f){if(f.t<delay)return;if(!set){set=true;const c=S.mobs.filter(e=>!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<16);const e=c.length?c[Math.floor(Math.random()*c.length)]:null;tx=e?e.x:P.x+rnd(-8,8);tz=e?e.z:P.z+rnd(-8,8);m.visible=true;ring(tx,tz,rad,0xffa53d,.45);}const k=Math.min(1,(f.t-delay)/.45);m.position.set(tx+4*(1-k),14*(1-k)+.3,tz-4*(1-k));},end(){if(!set)return;aoe(tx,tz,rad,d);sparks(tx,tz,0xffa53d,10,{sp:6});ring(tx,tz,rad*1.2,0xffd27a,.3);AU.play('meteor');addTrauma(.14);}});}
 let bannerT=0;
-function banner(t,s){$('#bt').textContent=t;$('#bs').textContent=s||'';const b=$('#banner');b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('show'),2300);}
+function banner(t,s){$('#bt').textContent=t;$('#bs').textContent=s||'';const b=$('#banner');{const ms=$('#midStack'),st=$('#top');const sb=(st&&!st.hidden&&ms)?ms.getBoundingClientRect().bottom:0;const base=innerHeight*(innerWidth<=700?.34:.22);b.style.top=Math.round(Math.max(base,sb+14))+'px';}b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('show'),2300);}
 
 /* combat */
 const attackable=s=>!s.dead&&(s.kind==='tower'||(s.kind==='nexus'&&!s.shield));
@@ -1435,7 +1479,7 @@ const SK={
   r(){P.buff.mark=6;pillar(P.x,P.z,1,6,0xffd27a,.6);}}
 };
 const cdOf=k=>H[k].cd*P.cdr*(k==='r'?Math.pow(.85,P.rank.r-1):1);
-function cast(k){if(!S||S.paused||S.over||P.cd[k]>0)return;SK[H.id][k]();P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){ultCut();S.ults=(S.ults||0)+1;GR.vib([30,40,50]);}else castFx(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;
+function cast(k){if(!S||S.paused||S.over||P.cd[k]>0)return;SK[H.id][k]();P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){ultCut();S.ults=(S.ults||0)+1;GR.vib([30,40,50]);}else castFx(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;if(k==='q')S.usedQ=1;if(k==='e')S.usedE=1;
  if(P.evo.over&&k!=='r'&&Math.random()<.3){P.cd[k]=.4;sparks(P.x,P.z,0x3fe0d0,10,{sp:3,up:[5,9],sz:.12});AU.play('ready');}
  if(k==='r'){AU.play('ult');feedback('small');addTrauma(.2);squash(1.35,.7,.3);ring(P.x,P.z,5,HEROES[H.id].aura,.5);}
  else{AU.play('skill',k);squash(k==='e'?.8:1.25,k==='e'?1.25:.78,.2);if(k==='q')addTrauma(.15);}}
@@ -1659,17 +1703,17 @@ function end(win){if(S.beast){S.beast=0;delete P.buff.beast;setForm(false);}tutH
   $('#endE').textContent=(win?'Victory':'Defeat')+' · '+STG.n+' · '+H.name;$('#endT').textContent=win?(STG.goal==='king'?'The Ember King is dethroned':STG.id==='crypt'?'The phylactery shatters':'The core shatters'):'The tide took you';
   $('#res').innerHTML=[[tm,'Time'],[S.kills,'Kills'],[S.lvl,'Level'],[S.maxStreak,'Best streak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');}
  track(win?'Win':'Defeat',{hero:H.id,secs:s,kills:S.kills,endless:S.endless?1:0,stage:STG.id});if(win&&!S.endless)TRK.stage(STG.id,1);
- S.bonusEmbers=0;META.embers+=gain;META.runs++;saveMeta();
+ S.bonusEmbers=0;{const dk=(S&&S.diffK)||'normal';if(dk!=='normal'&&gain>0){const g2=Math.round(gain*PR.DIFF[dk].em);why.push(PR.DIFF[dk].n+' bonus '+(g2-gain));gain=g2;}}META.embers+=gain;META.runs++;saveMeta();
  $('#embGain').textContent='+0 embers';$('#embWhy').textContent=(why.join(' · ')||'Kill creeps and topple towers to earn embers')+(S.evos.length?' · Evolved: '+S.evos.join(', '):'');
  $('#endless').hidden=!(win&&!S.endless);if(S.endless)$('#endStars').innerHTML='';{const nx=win&&!S.endless&&SI<STAGES.length-1;$('#next').hidden=!nx;if(nx)$('#next').textContent='Next: '+STAGES[SI+1].n+' →';}
- GR.onEnd(win,s);
+ GR.onEnd(win,s);PR.onEnd(win,s);
  setTimeout(()=>{$('#end').hidden=false;($(win&&!S.endless?(SI<STAGES.length-1?'#next':'#endless'):'#again')).focus();
   const t0=performance.now();const tick=()=>{const k=Math.min(1,(performance.now()-t0)/900);{const n=Math.round(gain*easeOut(k));$('#embGain').textContent='+'+n+(n===1?' ember':' embers');}if(k<1)requestAnimationFrame(tick);else if(gain)AU.play('buy');};tick();},win?900:600);}
 function startEndless(){if(!S)return;S.over=false;S.endless=true;S.endStart=S.t;S.killsAtEnd=S.kills;S.bossT=60;S.eliteT=30;
  ['#top','#hpBox','#skills'].forEach(s=>$(s).hidden=false);$('#end').hidden=true;$('#goals').innerHTML='<span class="chip g live" id="gE">Endless</span>';$('#streak').hidden=true;
  track('EndlessStart',{hero:H.id});AU.duck(false);banner('Endless mode','The tide never stops. How long can you last?');}
 function pause(on){if(!S||S.over)return;if(!$('#lvl').hidden||!$('#settings').hidden)return;S.paused=on;if(on&&window.__joyRel)__joyRel();$('#pause').hidden=!on;AU.duck(on);if(on)$('#resume').focus();}
-function toMenu(){tutHide();GR.leave();S=null;P=null;TS=1;while(world.children.length)world.remove(world.children[0]);clearPools();nctx.clearRect(0,0,numC.width,numC.height);['#top','#hpBox','#skills','#end','#pause','#lvl','#settings','#forge'].forEach(s=>$(s).hidden=true);$('#start').hidden=false;$('#hurt').style.opacity=0;$('#flash').style.opacity=0;AU.duck(false);renderHeroes();showBest();GR.menu();$('#play').focus();}
+function toMenu(){tutHide();GR.leave();S=null;P=null;TS=1;while(world.children.length)world.remove(world.children[0]);clearPools();nctx.clearRect(0,0,numC.width,numC.height);['#top','#hpBox','#skills','#end','#pause','#lvl','#settings','#forge'].forEach(s=>$(s).hidden=true);$('#start').hidden=false;$('#hurt').style.opacity=0;$('#flash').style.opacity=0;AU.duck(false);renderHeroes();showBest();GR.menu();PR.menu();$('#play').focus();}
 function showBest(){const t=[];try{for(const id in HEROES){const v=+localStorage.getItem('emberlane-best-'+id),e=+localStorage.getItem('emberlane-endless-'+id);if(v||e)t.push(HEROES[id].name+(v?' win '+fmt(v):'')+(e?' · endless '+fmt(e):''));}}catch(err){}$('#best').textContent=t.length?'Records: '+t.join(' · '):'Free to play. No download, no sign-up.';}
 /* Ember Forge */
 function renderForge(){$('#forgeEmb').textContent=META.embers;$('#startEmb').textContent=META.embers;
@@ -1691,16 +1735,18 @@ $('#sFl').addEventListener('change',e=>{SET.flash=e.target.checked;saveSet();});
 $('#setFromStart').onclick=()=>openSettings('start');$('#setFromPause').onclick=()=>openSettings('pause');$('#setBack').onclick=closeSettings;
 $('#play').onclick=()=>{AU.init();AU.play('ui');newGame(pick);};$('#next').onclick=()=>{AU.play('ui');SI=Math.min(STAGES.length-1,SI+1);STG=STAGES[SI];newGame(H.id);};
 function renderStages(){if(!unlocked(SI)){SI=0;STG=STAGES[0];if(BOARD&&BOARD.userData.id!==STG.id)buildBoard(STG);}
- $('#stages').innerHTML=STAGES.map((t,i)=>{const lk=!unlocked(i),r=stageRec(t.id);return `<button class="stg${i===SI?' sel':''}${lk?' locked':''}" data-i="${i}" aria-pressed="${i===SI}"><div class="sa"><img src="stages/${t.id}.jpg" alt="" width="480" height="320" decoding="async" onerror="this.remove()"><span class="sn">${i+1}</span>${lk?'<span class="lk">🔒</span>':''}</div><b>${t.n}</b><small>${lk?'Clear '+STAGES[i-1].n+' to unlock':t.tag}</small><span class="ss">${starStr(r.s)}</span></button>`;}).join('');
+ $('#stages').innerHTML=STAGES.map((t,i)=>{const lk=!unlocked(i),r=stageRec(t.id);return `<button class="stg${i===SI?' sel':''}${lk?' locked':''}" data-i="${i}" aria-pressed="${i===SI}"><div class="sa"><img src="stages/${t.id}.jpg" alt="" width="480" height="320" decoding="async" onerror="this.remove()"><span class="sn">${i+1}</span>${lk?'<span class="lk">🔒</span>':''}</div><b>${t.n}</b><small>${lk?'Clear '+STAGES[i-1].n+' to unlock':t.tag}</small><span class="ss">${starStr(r.s)}</span>${!lk&&prLine(t.id)?`<em class="sbest">${prLine(t.id)}</em>`:''}</button>`;}).join('');
  {const r=stageRec(STG.id);$('#stageBtn').innerHTML=`<img src="stages/${STG.id}.jpg" alt=""><span><small>Stage ${SI+1}</small><b>${STG.n}</b></span><em>${starStr(r.s)}</em><i>▾</i>`;}$('#play').textContent='Battle';}
 $('#stages').addEventListener('click',e=>{const b=e.target.closest('.stg');if(!b)return;const i=+b.dataset.i;if(!unlocked(i)){AU.play('nope');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return;}if(i!==SI){SI=i;STG=STAGES[i];buildBoard(STG);try{localStorage.setItem('emberlane-stage',SI);}catch(err){}}renderStages();AU.play('ui');});$('#again').onclick=()=>GR.again();$('#change').onclick=toMenu;$('#quit').onclick=toMenu;$('#resume').onclick=()=>pause(false);$('#pauseBtn').onclick=()=>pause(true);
 $('#skills').addEventListener('pointerdown',e=>{const b=e.target.closest('.sk');if(!b)return;e.preventDefault();e.stopPropagation();cast(b.dataset.k);});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k.startsWith('arrow')&&S&&!S.paused)e.preventDefault();if(k===' '&&S&&!S.paused)e.preventDefault();keys[k]=true;
+/* read the physical key (e.code) so WASD/QER work on any keyboard layout (Russian, AZERTY...) */
+const keyOf=e=>{const c=e.code||'';if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();if(/^Digit\d$/.test(c))return c.slice(5);if(/^Numpad\d$/.test(c))return c.slice(6);if(c==='Space')return ' ';if(c.startsWith('Arrow'))return c.toLowerCase();if(c==='Escape')return 'escape';return (e.key||'').toLowerCase();};
+addEventListener('keydown',e=>{const k=keyOf(e);if(k.startsWith('arrow')&&S&&!S.paused)e.preventDefault();if(k===' '&&S&&!S.paused)e.preventDefault();keys[k]=true;
  if(!$('#settings').hidden){if(k==='escape')closeSettings();return;}
  if(!$('#forge').hidden){if(k==='escape')closeForge();return;}
  if(!S)return;
  if(k==='q'||k==='1')cast('q');if(k==='e'||k==='2'||k===' ')cast('e');if(k==='r'||k==='3')cast('r');if(k==='p'||k==='escape')pause(!S.paused);});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+addEventListener('keyup',e=>{keys[keyOf(e)]=false;keys[(e.key||'').toLowerCase()]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.paused)pause(true);});
 // MOBA-style joystick: fixed home bottom-left, always visible on touch. A touch on the left side of the screen grabs it;
@@ -1940,8 +1986,111 @@ const GR=(()=>{
  return{boot,menu,tick,onStart,onEnd,again,leave,lp,vib,toast,unlock:openUnlock,syncSet,share,dcToday,openDC,openDaily,openQuests,get lastRun(){return lastRun},get card(){return card},setLow};
 })();
 
-renderHeroes();showBest();GR.boot();
-if(location.hash==='#debug')window.EB={GR,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
+{const ms=$('#midStack');['#tut','#toast','#streak'].forEach(q=>{const e=$(q);if(e)ms.appendChild(e);});}
+renderHeroes();showBest();function prLine(id){const r=(META.pr&&META.pr[id])||{},f=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),a=[];if(r.t)a.push('Best win '+f(r.t));if(r.k)a.push(r.k+' kills');return a.join(' · ');}
+/* ---- progression (Yura round): difficulty, personal records, battle history, achievements, account rank ---- */
+const PR=(()=>{
+ const DIFF={normal:{n:'Normal',hp:1,dmg:1,spm:1,em:1,d:'The standard challenge.'},hard:{n:'Hard',hp:1.35,dmg:1.35,spm:1.12,em:1.5,d:'Tougher, denser hordes. ×1.5 embers and rank XP.'},extreme:{n:'Extreme',hp:1.8,dmg:1.75,spm:1.25,em:2.2,d:'For veterans only. ×2.2 embers and rank XP.'}};
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const diff=()=>DIFF[META.diff]?META.diff:'normal';
+ /* account rank: 5 tiers x 3 divisions, then Master */
+ const TIERS=[['Bronze','#c98a5a'],['Silver','#cfd8e6'],['Gold','#ffd27a'],['Platinum','#7fe6d0'],['Diamond','#9fc8ff']],ROM=['III','II','I'];
+ const need=n=>400*n+80*n*n; /* total XP to reach division n */
+ function rankOf(x){let n=0;while(n<15&&x>=need(n+1))n++;const cur=need(n),nx=n<15?need(n+1):cur;
+  const name=n>=15?'Master':TIERS[Math.floor(n/3)][0]+' '+ROM[n%3],col=n>=15?'#ff8ad8':TIERS[Math.floor(n/3)][1];
+  return{n,name,col,p:n>=15?1:(x-cur)/(nx-cur),toNext:nx-x,next:n>=15?null:(n+1>=15?'Master':TIERS[Math.floor((n+1)/3)][0]+' '+ROM[(n+1)%3])};}
+ function init(){if(META.rx==null){let st=0;try{st=starsAll();}catch(e){}META.rx=(META.runs||0)*150+st*120;}META.pr=META.pr||{};META.hist=META.hist||[];META.ach=META.ach||{};META.tot=META.tot||{b:META.runs||0,w:0,k:0,t:0};META.wh=META.wh||{};}
+ /* achievements: r = this run, M = META after the run */
+ const ACH=[
+  {id:'win1',n:'First victory',d:'Win a battle',e:20,f:r=>r.win},
+  {id:'k100',n:'Centurion',d:'100 kills in one battle',e:15,f:r=>r.k>=100},
+  {id:'k300',n:'Tide breaker',d:'300 kills in one battle',e:30,f:r=>r.k>=300},
+  {id:'k600',n:'Horde ender',d:'600 kills in one battle',e:60,f:r=>r.k>=600},
+  {id:'st100',n:'Unbroken',d:'Reach a 100 kill streak',e:25,f:r=>r.st>=100},
+  {id:'st300',n:'Legendary streak',d:'Reach a 300 kill streak',e:60,f:r=>r.st>=300},
+  {id:'gob',n:'Goblin hunter',d:'Catch the Golden Goblin',e:20,f:r=>r.gob},
+  {id:'boss',n:'Wardenbane',d:'Slay a Warden or the Ember King',e:25,f:r=>r.boss},
+  {id:'fast',n:'Swift victory',d:'Win in under 6 minutes',e:30,f:r=>r.win&&r.t<360},
+  {id:'nosw',n:'Untouchable',d:'Win without using Second Wind',e:30,f:r=>r.win&&!r.sw},
+  {id:'evo',n:'Evolution',d:'Evolve a boon',e:20,f:r=>r.evo>0},
+  {id:'ult10',n:'Ultimate power',d:'Cast 10 ultimates in one battle',e:25,f:r=>r.ult>=10},
+  {id:'shr3',n:'Shrine seeker',d:'Use 3 shrines in one battle',e:15,f:r=>r.shr>=3},
+  {id:'hard',n:'Hardened',d:'Win on Hard or Extreme',e:50,f:r=>r.win&&r.diff!=='normal'},
+  {id:'ext',n:'Extreme legend',d:'Win on Extreme',e:120,f:r=>r.win&&r.diff==='extreme'},
+  {id:'frost',n:'Through the pass',d:'Clear Frostfang Pass',e:30,f:r=>r.win&&r.s==='frost'},
+  {id:'ash',n:'Fireproof',d:'Clear Ashen Caldera',e:40,f:r=>r.win&&r.s==='ash'},
+  {id:'crypt',n:'Gravekeeper',d:'Clear Hollow Crypt',e:50,f:r=>r.win&&r.s==='crypt'},
+  {id:'king',n:'Kingslayer',d:'Dethrone the Ember King',e:80,f:r=>r.win&&r.s==='sky'},
+  {id:'h4',n:'Versatile',d:'Win with 4 different heroes',e:40,f:(r,M)=>Object.keys(M.wh).length>=4},
+  {id:'h8',n:'Master of all',d:'Win with all 8 heroes',e:100,f:(r,M)=>Object.keys(M.wh).length>=8},
+  {id:'end5',n:'Endless will',d:'Last 5 minutes in endless mode',e:40,f:r=>r.end>=300},
+  {id:'b25',n:'Veteran',d:'Play 25 battles',e:40,f:(r,M)=>M.tot.b>=25},
+  {id:'k5000',n:'Five thousand',d:'5,000 kills in total',e:50,f:(r,M)=>M.tot.k>=5000},
+  {id:'gold',n:'Golden rank',d:'Reach Gold III',e:50,f:(r,M)=>rankOf(M.rx).n>=6}];
+ /* records per stage: fastest win, most kills, best streak, longest endless */
+ const recOf=id=>(META.pr&&META.pr[id])||{};
+ function stageLine(id){const r=recOf(id);const a=[];if(r.t)a.push('Best win '+fmt(r.t));if(r.k)a.push(r.k+' kills');return a.join(' · ');}
+ /* ---- run hooks ---- */
+ function onStart(){if(!S)return;const dc=!!S.dc;const d=dc?'normal':diff();S.diffK=d;const D=DIFF[d];S.dm=D.hp;S.dd=D.dmg;S.spm=(S.spm||1)*D.spm;}
+ let last=null;
+ function onEnd(win,secs){init();const d=S.diffK||'normal',D=DIFF[d];const endS=S.endless?secs-S.endStart:0;
+  const r={win:win&&!S.endless,k:S.kills,t:secs,st:S.maxStreak||0,gob:!!S.gobGot,boss:!!S.bossKilled,sw:!!S.sw,evo:(S.evos||[]).length,ult:S.ults||0,shr:S.shrU||0,diff:d,s:STG.id,h:H.id,end:endS,tw:S.towers||0,lv:S.lvl};
+  /* rank XP */
+  const objs=(S.towers||0)+((S.altars||[]).filter(a=>a.done).length);
+  let xp=r.k+objs*25+(r.boss?60:0)+(r.win?200+SI*60:0)+Math.floor(r.st/10)+Math.floor(endS/6);xp=Math.round(xp*D.em*(S.dc?1.2:1));
+  const before=rankOf(META.rx);META.rx+=xp;const after=rankOf(META.rx);
+  /* totals + history */
+  META.tot.b++;META.tot.k+=r.k;META.tot.t+=secs;if(r.win){META.tot.w++;META.wh[H.id]=1;}
+  META.hist.unshift({d:Date.now(),h:H.id,s:STG.id,w:r.win?1:0,x:S.endless?1:0,t:S.endless?endS:secs,k:r.k,lv:r.lv,st:r.st,df:d,dc:S.dc?1:0});if(META.hist.length>30)META.hist.length=30;
+  /* records */
+  const rec=Object.assign({},recOf(STG.id)),news=[],nw={};
+  if(r.win&&(!rec.t||secs<rec.t)){if(rec.t)news.push('Fastest win '+fmt(secs)+' (was '+fmt(rec.t)+')');else news.push('First clear in '+fmt(secs));rec.t=secs;rec.th=H.id;nw.t=1;}
+  if(r.k>(rec.k||0)){nw.k=1;if(rec.k)news.push('Most kills '+r.k+' (was '+rec.k+')');rec.k=r.k;rec.kh=H.id;}
+  if(r.st>(rec.st||0)){if(rec.st)news.push('Best streak '+r.st+' (was '+rec.st+')');rec.st=r.st;}
+  if(endS>(rec.e||0)){if(rec.e)news.push('Longest endless '+fmt(endS));rec.e=endS;}
+  META.pr[STG.id]=rec;
+  /* achievements */
+  const got=[];for(const a of ACH){if(META.ach[a.id])continue;let ok=false;try{ok=a.f(r,META);}catch(e){}if(ok){META.ach[a.id]=Date.now();META.embers+=a.e;got.push(a);}}
+  saveMeta();last={xp,before,after,news,got,r,rec,nw};
+  try{track('RunRank',{xp,rank:after.name,diff:d});if(after.n>before.n)track('RankUp',{rank:after.name});got.forEach(a=>track('Achievement',{id:a.id}));}catch(e){}
+  render(win);if(got.length||after.n>before.n){setTimeout(()=>{try{AU.play('evo');}catch(e){}},1200);}}
+ function render(win){const el=$('#endPR');if(!el||!last)return;const {xp,before,after,news,got,r,rec,nw}=last;const parts=[];
+  /* rank bar */
+  parts.push(`<div class="gsec prk"><small>Account rank</small><div class="rkrow"><b style="color:${after.col}">${after.name}</b><span>+${xp} rank XP${r.diff!=='normal'?' · '+DIFF[r.diff].n:''}</span></div><i class="rkb"><i style="width:${Math.round(after.p*100)}%;background:${after.col}"></i></i>${after.n>before.n?`<em class="rkup">Promoted to ${after.name}!</em>`:after.next?`<span class="rkn">${after.toNext} XP to ${after.next}</span>`:''}</div>`);
+  /* records and targets */
+  {const L=[];news.forEach(n=>L.push(`<li class="nw">★ New record: ${esc(n)}</li>`));
+   if(!S.endless){if(!r.win){const nx=SI<STAGES.length-1?STAGES[SI+1]:null;L.push(`<li>${STG.goal==='king'?'Defeat the Ember King':'Break the '+(STG.id==='crypt'?'phylactery':'core')} to clear ${esc(STG.n)}${nx&&!unlocked(SI+1)?' and unlock Stage '+(SI+2)+': '+esc(nx.n):''}.</li>`);}
+    else if(SI<STAGES.length-1&&stageRec(STG.id).c===1)L.push(`<li class="nw">🔓 Stage ${SI+2} unlocked: ${esc(STAGES[SI+1].n)}</li>`);
+    if(rec.t&&!nw.t)L.push(`<li>Target: win here under ${fmt(rec.t)}</li>`);
+    if(rec.k&&!nw.k)L.push(`<li>Target: beat ${rec.k} kills</li>`);}
+   if(L.length)parts.push(`<div class="gsec"><small>Records · ${esc(STG.n)}</small><ul class="prl">${L.join('')}</ul></div>`);}
+  if(got.length)parts.push(`<div class="gsec nh"><small>Achievement${got.length>1?'s':''} unlocked</small>${got.map(a=>`<div class="ach on"><i>🏆</i><div><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div><em class="emb">${a.e}</em></div>`).join('')}</div>`);
+  el.innerHTML=parts.join('');}
+ /* ---- lobby: difficulty pills + profile button ---- */
+ function renderDiff(){const el=$('#diffs');if(!el)return;const d=diff();el.innerHTML=Object.keys(DIFF).map(k=>`<button class="dpill${k===d?' on':''}" data-d="${k}" aria-pressed="${k===d}">${DIFF[k].n}</button>`).join('')+`<small>${esc(DIFF[d].d)}</small>`;}
+ function menu(){init();renderDiff();const rk=rankOf(META.rx),b=$('#rankBtn');if(b){b.querySelector('span').textContent=rk.name;b.style.setProperty('--rc',rk.col);}}
+ function ago(t){const m=Math.floor((Date.now()-t)/60000);if(m<1)return 'just now';if(m<60)return m+'m ago';const h=Math.floor(m/60);if(h<24)return h+'h ago';return Math.floor(h/24)+'d ago';}
+ function profile(tab){init();tab=tab||'rank';const rk=rankOf(META.rx),T=META.tot,nA=Object.keys(META.ach).length;
+  const tabs=[['rank','Rank'],['ach','Achievements '+nA+'/'+ACH.length],['rec','Records'],['hist','History']].map(([k,l])=>`<button class="ptab${k===tab?' on':''}" data-pt="${k}">${l}</button>`).join('');
+  let body='';
+  if(tab==='rank'){const ladder=[];for(let n=0;n<=15;n+=3){const q=rankOf(need(n));ladder.push(`<span class="${rk.n>=n?'on':''}" style="--rc:${q.col}">${n>=15?'Master':TIERS[n/3][0]}</span>`);}
+   body=`<div class="rkbig" style="--rc:${rk.col}"><b>${rk.name}</b><i class="rkb"><i style="width:${Math.round(rk.p*100)}%;background:${rk.col}"></i></i><span>${rk.next?rk.toNext+' XP to '+rk.next:'Top rank reached'}</span></div><div class="ladder">${ladder.join('')}</div>
+   <div class="res two pst"><div><b>${T.b}</b><span>Battles</span></div><div><b>${T.w}</b><span>Wins</span></div><div><b>${T.k.toLocaleString()}</b><span>Kills</span></div><div><b>${fmt(T.t)}</b><span>Time played</span></div></div>
+   <p class="lead sm">Rank XP comes from kills, towers and altars, bosses and wins. Harder stages, Hard and Extreme give more.</p>`;}
+  if(tab==='ach')body=`<div class="achs">${ACH.map(a=>{const on=META.ach[a.id];return `<div class="ach${on?' on':''}"><i>${on?'🏆':'🔒'}</i><div><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div><em class="emb">${a.e}</em></div>`;}).join('')}</div>`;
+  if(tab==='rec')body=`<div class="recs">${STAGES.map((t,i)=>{const r=recOf(t.id),lk=!unlocked(i);return `<div class="rec${lk?' lk':''}"><img src="stages/${t.id}.jpg" alt=""><div><b>${i+1}. ${esc(t.n)}</b>${lk?`<span>🔒 Clear ${esc(STAGES[i-1].n)} to unlock</span>`:`<span>Fastest win: ${r.t?fmt(r.t)+' · '+esc(HEROES[r.th]?HEROES[r.th].name:''):'not cleared yet'}</span><span>Most kills: ${r.k||0} · Best streak: ${r.st||0}${r.e?' · Endless '+fmt(r.e):''}</span>`}</div></div>`;}).join('')}</div>`;
+  if(tab==='hist')body=META.hist.length?`<div class="hist">${META.hist.slice(0,20).map(x=>{const hh=HEROES[x.h],st=STAGES.find(t=>t.id===x.s);return `<div class="hrow ${x.w?'w':x.x?'x':'l'}"><img src="portraits/${esc(x.h)}.jpg" alt=""><div><b>${x.x?'Endless':x.w?'Victory':'Defeat'} · ${esc(st?st.n:x.s)}</b><span>${esc(hh?hh.name:x.h)} · ${fmt(x.t)} · ${x.k} kills · Lv ${x.lv}${x.df&&x.df!=='normal'?' · '+DIFF[x.df].n:''}${x.dc?' · Daily':''}</span></div><small>${ago(x.d)}</small></div>`;}).join('')}</div>`:'<p class="lead">Your battles will show up here.</p>';
+  $('#gsB').innerHTML=`<h2>Profile</h2><div class="ptabs">${tabs}</div>${body}`;$('#gs').hidden=false;}
+ function boot(){init();const eg=$('#endGrow'),d=document.createElement('div');d.id='endPR';if(eg)eg.before(d);
+  $('#diffs').addEventListener('click',e=>{const b=e.target.closest('.dpill');if(!b)return;META.diff=b.dataset.d;saveMeta();try{AU.play('ui');}catch(err){}renderDiff();});
+  $('#rankBtn').addEventListener('click',()=>{try{AU.play('ui');}catch(e){}profile('rank');});
+  $('#gsB').addEventListener('click',e=>{const b=e.target.closest('.ptab');if(b)profile(b.dataset.pt);});
+  menu();}
+ return{boot,menu,onStart,onEnd,profile,stageLine,rankOf,DIFF,ACH};
+})();
+
+GR.boot();PR.boot();
+if(location.hash==='#debug')window.EB={GR,PR,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
 })();
 </script>
 </body>
