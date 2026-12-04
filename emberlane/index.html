@@ -384,7 +384,7 @@ body:has(#tut:not([hidden])) #streak{display:none}
 .rkup{font-style:normal;color:#8fff8a;font-weight:800;font-size:14px}.rkn{color:var(--mute);font-size:12px;font-weight:700}
 .prl{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}.prl li.nw{color:var(--gold);font-weight:800;list-style:none;margin-left:-18px}
 .ach{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);text-align:left}
-.ach>i{font-style:normal;font-size:20px;opacity:.5}.ach.on>i{opacity:1}.ach>div{flex:1;display:grid;gap:1px}.ach b{font-size:14px}.ach span{color:var(--mute);font-size:12px}.ach em{font-style:normal;font-weight:800;font-size:13px}
+.ach>i{font-style:normal;font-size:20px;opacity:.5}.ach.on>i{opacity:1}.ach>div{flex:1;display:grid;gap:1px}.ach b{font-size:14px}.ach span{color:var(--mute);font-size:12px}.ach em{font-style:normal;font-weight:800;font-size:13px}.ach .arx{color:#9fc8ff;font-size:11px;font-weight:800;white-space:nowrap}
 .ach:not(.on) b{color:var(--mute)}
 .achs,.recs,.hist{display:grid;gap:7px;text-align:left;margin-top:10px}
 .ptabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}
@@ -413,6 +413,10 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 .sk.swp{box-shadow:0 0 0 2px var(--sc),0 0 14px var(--sc)}
 .sk.swpop{animation:swPop .6s var(--pop)}@keyframes swPop{from{transform:scale(1.5)}}
 @media(max-width:700px){.swc{grid-template-columns:72px 1fr;justify-items:start;text-align:left;min-height:0;align-items:center}.swc img{grid-row:span 4;width:64px;height:84px}.swc .swk{top:8px;left:auto;right:8px}}
+
+/* boon level on level-up cards */
+.up .blv{font-size:11.5px;font-weight:900;letter-spacing:.04em;color:var(--gold);opacity:.9}
+.dpill.lk{opacity:.55}
 </style>
 </head>
 <body>
@@ -1085,7 +1089,7 @@ function makeTower(z,hp,gid){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a4560)
 function makeNexus(z){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a3f5e),[3.4,.7,3.4],[0,.35,0]));g.add(mk(G.y,Tn(0x5a4f70),[2.8,.6,2.8],[0,1,0]));for(const[a,b]of[[-2,-2],[2,-2],[-2,2],[2,2]]){g.add(mk(G.y,Tn(0x5a5370),[.4,3.2,.4],[a,2.4,b]));g.add(mk(G.c,Tn(0x3b3550),[.55,.9,.55],[a,4.4,b]));}const cr=mk(G.o,Bm(0xff3355),[1.6,2.6,1.6],[0,4.2,0]);g.add(cr);outline(g,.04);{const gl=glow(0xff3355,6,.55);gl.position.y=4.2;g.add(gl);}
  const sh=mk(G.s,new THREE.MeshBasicMaterial({color:0x9ad7ff,transparent:true,opacity:.2,depthWrite:false}),[4.6,4.6,4.6],[0,2.4,0]);g.add(sh);g.add(shadow(3.6));g.position.set(0,0,z);world.add(g);
  const s={kind:'nexus',x:0,z,r:3.2,hp:2800*STG.diff,maxHp:2800*STG.diff,shield:true,shieldM:sh,mesh:g,crystal:cr,shotT:1,hit:0,bar:bar(5,0xff3355),numY:9};s.bar.position.set(0,8.6,z);S.structs.push(s);}
-function spawnMob(k,x,z){const d=MOB[k],sc=(k==='boss'?1:1+S.t/75)*STG.diff;const m={kind:'mob',type:k,x,z,r:.55*d.size,hp:d.hp*sc*(S.dm||1),maxHp:d.hp*sc*(S.dm||1),spd:d.spd*rnd(.92,1.08),dmg:d.dmg*(1+S.t/240)*(1+(STG.diff-1)*.6)*(S.dd||1),xp:d.xp,slow:0,hit:0,ph:rnd(0,6),age:0,rot:0,numY:1.5*d.size};
+function spawnMob(k,x,z){const d=MOB[k],sc=(k==='boss'?1:1+S.t/75)*STG.diff;const m={kind:'mob',type:k,x,z,r:.55*d.size,hp:d.hp*sc*(S.dm||1)*BAL.hk(),maxHp:d.hp*sc*(S.dm||1)*BAL.hk(),spd:d.spd*rnd(.92,1.08),dmg:d.dmg*(1+S.t/240)*(1+(STG.diff-1)*.6)*(S.dd||1)*BAL.dk(),xp:d.xp,slow:0,hit:0,ph:rnd(0,6),age:0,rot:0,numY:1.5*d.size};
  if(BIG[k]){m.mesh=MBIG[k]&&THREE.SkeletonUtils?bigGlb(k):BIG[k].clone();m.feet=m.mesh.mix?null:[m.mesh.getObjectByName('fl'),m.mesh.getObjectByName('fr')];m.mesh.position.set(x,0,z);world.add(m.mesh);m.bar=bar(k==='boss'?4:3,k==='boss'?0xff3355:0xffd27a);m.slamT=k==='boss'?3:2.5;m.numY=k==='boss'?6.4:4.6;m.barY=k==='boss'?5.6:4;}
  if(k==='boss'&&S.endless){const g=1+(S.t-S.endStart)/150;m.hp*=g;m.maxHp*=g;}
  if(k==='archer')m.shotT=rnd(1,2.2);
@@ -1302,7 +1306,7 @@ function nearest(x,z,range){let best=null,bd=range;for(const e of S.tg){if(e.dea
 function nearestN(n,range){return S.tg.filter(e=>!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)-e.r<range).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,n);}
 function aoe(x,z,rad,d,fn){for(const e of S.tg)if(!e.dead&&Math.hypot(e.x-x,e.z-z)<rad+e.r){damage(e,d);fn&&fn(e);}}
 const angDiff=(a,b)=>{let d=a-b;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;return Math.abs(d);};
-function damage(e,d){if(e.dead||(e.kind==='nexus'&&e.shield))return;if(P.buff.fury)d*=1.6;e.hp-=d;e.hit=.12;if(P.buff.beast)P.hp=Math.min(P.maxHp,P.hp+d*.1);if(P.ls)P.hp=Math.min(P.maxHp,P.hp+d*P.ls*(e.kind==='mob'?1:.3));
+function damage(e,d){if(e.dead||(e.kind==='nexus'&&e.shield))return;if(P.buff.fury)d*=1.6;e.hp-=d;e.hit=.12;if(P.buff.beast)P.hp=Math.min(P.maxHp,P.hp+d*.1);if(P.ls)BAL.heal(d*P.ls*(e.kind==='mob'?1:.3));
  const heavy=e.kind!=='mob'||e.type==='boss';e.numAcc=(e.numAcc||0)+d; // merge rapid hits into one number per target
  if(!(e.numT>S.t)||e.hp<=0){e.numT=S.t+(heavy?.15:.35);addNum(e.x,e.numY,e.z,e.numAcc,heavy?'#ffd27a':'#fff6ea',heavy?26:19,heavy);e.numAcc=0;}
  if(heavy){AU.play('big');addTrauma(.05);}else AU.play('hit');
@@ -1503,15 +1507,15 @@ function cast(k){if(!S||S.paused||S.over||P.cd[k]>0)return;SK[(P.sw&&P.sw[k])||H
 
 /* upgrades */
 const UPS=[
- {id:'dmg',n:'Sharpened Will',d:'+25% damage',f:()=>P.dmg*=1.25},
- {id:'as',n:'Quickened Hands',d:'+19% attack speed',f:()=>P.as*=1.19},
+ {id:'dmg',n:'Sharpened Will',d:'+20% damage',f:()=>P.dmg+=BAL.b0().dmg*.2,max:5},
+ {id:'as',n:'Quickened Hands',d:'+15% attack speed',f:()=>P.as+=BAL.b0().as*.15,max:5},
  {id:'spd',n:'Windstep',d:'+10% move speed',f:()=>P.spd*=1.1,max:4},
  {id:'hp',n:'Iron Heart',d:'+40 max health and heal 40',f:()=>{P.maxHp+=40;P.hp=Math.min(P.maxHp,P.hp+40);}},
- {id:'reg',n:'Renewal',d:'+2 health per second',f:()=>P.regen+=2},
- {id:'area',n:'Wide Reach',d:'+25% size of attacks and skills',f:()=>P.area*=1.25,max:5},
- {id:'cdr',n:'Focus',d:'Skills recharge 18% faster',f:()=>P.cdr*=.82,max:4},
- {id:'multi',n:'Multiplicity',d:()=>H.multi,f:()=>P.multi++,max:4},
- {id:'ls',n:'Bloodthirst',d:'Heal 5% of damage you deal',f:()=>P.ls+=.05,max:3},
+ {id:'reg',n:'Renewal',d:'+1.5 health per second',f:()=>P.regen+=1.5,max:4},
+ {id:'area',n:'Wide Reach',d:'+20% size of attacks and skills',f:()=>P.area+=BAL.b0().area*.2,max:4},
+ {id:'cdr',n:'Focus',d:'Skills recharge 15% faster',f:()=>P.cdr*=.85,max:3},
+ {id:'multi',n:'Multiplicity',d:()=>H.multi,f:()=>P.multi++,max:3},
+ {id:'ls',n:'Bloodthirst',d:'Heal 4% of damage you deal (up to 6% health a second)',f:()=>P.ls+=.04,max:3},
  {id:'mag',n:'Lodestone',d:'+75% pickup range',f:()=>P.mag*=1.75,max:3},
  {id:'q',n:()=>SW.cur('q').n+' rank up',d:()=>'+50% '+SW.cur('q').n+' power',f:()=>P.rank.q++,max:4},
  {id:'e',n:()=>SW.cur('e').n+' rank up',d:()=>'+50% '+SW.cur('e').n+' power, 15% faster recharge',f:()=>{P.rank.e++;P.cdr*=.95;},max:3},
@@ -1529,7 +1533,7 @@ const EVOS=[
 function grantEvo(v){P.evo[v.id]=true;S.evos.push(v.n);AU.play('evo');feedback('medium');ring(P.x,P.z,6,0xffd27a,.6);sparks(P.x,P.z,0xffd27a,24,{sp:5,up:[6,11]});banner('Evolution: '+v.n,v.d);}
 let offer=[];
 function rollOffer(){const ev=EVOS.find(v=>!P.evo[v.id]&&v.req());const pool=UPS.filter(u=>!u.max||(S.taken[u.id]||0)<u.max).sort(()=>Math.random()-.5);offer=(ev?[{evo:ev}]:[]).concat(pool).slice(0,3);
- $('#ups').innerHTML=offer.map((u,i)=>u.evo?`<button class="up evo" data-i="${i}"><span class="tag">Evolution</span><b>${u.evo.n}</b><span>${u.evo.d}</span><span class="tag" style="color:var(--mute)">${u.evo.need}</span></button>`:`<button class="up" data-i="${i}"><b>${val(u.n)}</b><span>${val(u.d)}</span></button>`).join('');
+ $('#ups').innerHTML=offer.map((u,i)=>u.evo?`<button class="up evo" data-i="${i}"><span class="tag">Evolution</span><b>${u.evo.n}</b><span>${u.evo.d}</span><span class="tag" style="color:var(--mute)">${u.evo.need}</span></button>`:`<button class="up" data-i="${i}">${u.max?`<span class="blv">LV ${(S.taken[u.id]||0)+1} / ${u.max}</span>`:''}<b>${val(u.n)}</b><span>${val(u.d)}</span></button>`).join('');
  const rr=$('#reroll');rr.hidden=!S.rerolls;rr.textContent=`Reroll (${S.rerolls} left)`;setTimeout(()=>{const b=$('#ups .up');b&&b.focus();},50);}
 function openLevel(){S.paused=true;GR.vib(15);window.__joyRel&&__joyRel();AU.duck(true);$('#lvlE').textContent='Level '+S.lvl;rollOffer();$('#lvl').hidden=false;}
 $('#reroll').onclick=()=>{if(!S||!S.rerolls)return;S.rerolls--;AU.play('ui');rollOffer();};
@@ -1650,9 +1654,9 @@ function update(dt){
  // fx
  for(const f of S.fx){f.t+=dt;const k=Math.min(1,f.t/f.dur);f.up&&f.up(f,k,dt);if(f.t>=f.dur){f.end&&f.end();world.remove(f.mesh);if(f.own)f.own.dispose();f.done=1;}}
  S.fx=S.fx.filter(f=>!f.done);
- stageTick(dt);
+ stageTick(dt);BAL.tick(dt);
  // spawning: the endless tide plus marching creep waves
- const capT=S.endless?150:110;
+ const capT=(S.endless?150:110)+BAL.cap();
  const tt=S.t+SI*18;S.spawnAcc+=dt*Math.min(S.endless?10:7,.9+(S.t+SI*12)/22)*(SI===0?.85:1)*(S.spm||1);
  let guard=0;while(S.spawnAcc>=1&&guard++<12){S.spawnAcc-=1;if(S.mobs.length>=capT)continue;const a=rnd(0,2*PI),dd=rnd(19,25),x=clamp(P.x+Math.sin(a)*dd,B0.x0,B0.x1),z=clamp(P.z+Math.cos(a)*dd,B0.z0,B0.z1);if(Math.hypot(x-P.x,z-P.z)<12)continue;const r=Math.random();
   spawnMob(tt>100&&r<.1?'brute':tt>90&&r<.18?'bomber':tt>70&&r<.28?'archer':tt>40&&r<.5?'runner':'grunt',x,z);}
@@ -2007,6 +2011,45 @@ const GR=(()=>{
 renderHeroes();showBest();function prLine(id){const r=(META.pr&&META.pr[id])||{},f=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),a=[];if(r.t)a.push('Best win '+f(r.t));if(r.k)a.push(r.k+' kills');return a.join(' · ');}
 /* ---- progression (Yura round): difficulty, personal records, battle history, achievements, account rank ---- */
 /* ---- skill swap (LoL Arena / Swarm style): each fallen tower offers other heroes' skills ---- */
+/* ---- balance (Swarm-style): capped boons, a horde that grows with you, Ember Strikes punish standing still ---- */
+const BAL=(()=>{
+ const DK=()=>(S&&S.diffK)||'normal';
+ const STR={normal:{lv:10,gap:7,min:4,dmg:.12},hard:{lv:8,gap:6,min:3.2,dmg:.15},extreme:{lv:6,gap:5,min:2.6,dmg:.18}};
+ const b0=()=>P.b0||(P.b0={dmg:P.dmg,as:P.as,area:P.area});
+ /* enemies scale with the hero's level as well as time: power you gather is answered by a tougher horde */
+ const hk=()=>{if(!S)return 1;const l=S.lvl||1;return 1+Math.max(0,l-10)*.05+Math.max(0,l-18)*.04;};
+ const dk=()=>{if(!S)return 1;const l=S.lvl||1;return 1+Math.max(0,l-12)*.03;};
+ const cap=()=>(S&&S.lvl>10)?Math.min(40,(S.lvl-10)*4):0;
+ function heal(v){/* lifesteal: at most 3% max health per second */if(P.lsB==null)P.lsB=P.maxHp*.06;const h=Math.min(v,P.lsB);P.lsB-=h;P.hp=Math.min(P.maxHp,P.hp+h);}
+ function strike(x,z){const r=2.6,c=0xff4a2a;x=clamp(x,B0.x0,B0.x1);z=clamp(z,B0.z0,B0.z1);
+  decal(x,z,r,c,'rune',1.15,{a:.85,spin:3,hold:1,from:.9});ring(x,z,r,0xff7a45,1.15);S.strk=(S.strk||0)+1;
+  fxAdd({dur:1.15,mesh:new THREE.Object3D(),up(){},end(){if(!S||S.over)return;decal(x,z,r*1.1,0xffb36b,'burst',.45,{from:.3});shock(x,z,r*1.3,0xffd27a,.35);sparks(x,z,0xff7a45,14,{sp:6,up:[4,9],sz:.2});AU.play('boom');
+   if(Math.hypot(P.x-x,P.z-z)<r+.35){const T=STR[DK()];hurtP(P.maxHp*T.dmg,true);S.strHit=(S.strHit||0)+1;}else{S.dodged=(S.dodged||0)+1;addTrauma(.08);}}});}
+ function tick(dt){if(!S)return;
+  P.lsB=Math.min(P.maxHp*.06,(P.lsB==null?P.maxHp*.06:P.lsB)+P.maxHp*.06*dt);pods(dt);
+  if(S.endless===undefined)return;const T=STR[DK()];if((S.lvl||1)<T.lv)return;
+  if(S.strT==null){S.strT=2.5;banner('Ember strikes!','The sky targets you now. Keep moving.');AU.play('horn');}
+  S.strT-=dt;if(S.strT>0)return;const over=(S.lvl-T.lv);S.strT=Math.max(T.min,T.gap-over*.18)*(S.endless?.85:1);
+  const n=1+Math.floor(over/5)+(DK()==='extreme'?1:0);strike(P.x,P.z);
+  for(let i=1;i<n;i++){const lead=1.1*P.spd,mv=S.moving?1:0,a=rnd(0,2*PI),d=rnd(2.5,4.5);strike(P.x+P.mdir[0]*lead*mv+Math.sin(a)*d*(i>1?1:.3),P.z+P.mdir[1]*lead*mv+Math.cos(a)*d*(i>1?1:.3));}}
+
+ /* pods (Swarm): crystals around the map; walk into one to crack it */
+ const POD=[{k:'heal',c:0x6dff9e,n:'Healing pod',w:3},{k:'vac',c:0x3fe0d0,n:'Magnet pod',w:3},{k:'bomb',c:0xff7a45,n:'Fire pod',w:3},{k:'emb',c:0xffd27a,n:'Ember pod',w:1}];
+ function podSpawn(){let t=Math.random()*10,o=POD[0];for(const q of POD){t-=q.w;if(t<0){o=q;break;}}
+  for(let tries=0;tries<8;tries++){const a=rnd(0,2*PI),d=rnd(11,19),x=clamp(P.x+Math.sin(a)*d,B0.x0+2,B0.x1-2),z=clamp(P.z+Math.cos(a)*d,B0.z0+2,B0.z1-2);if(Math.hypot(x-P.x,z-P.z)<8)continue;
+   const mt=new THREE.MeshBasicMaterial({color:o.c,transparent:true,opacity:.92});const m=mk(G.o,mt,[.55,.85,.55],[x,1,z]);world.add(m);const rg=decal(x,z,1.1,o.c,'rune',9999,{a:.55,spin:1.5,hold:1,grow:0});
+   S.pods.push({x,z,o,m,rg,t:0});return;}}
+ function podOpen(p){const o=p.o;world.remove(p.m);if(p.rg)p.rg.visible=false;sparks(p.x,p.z,o.c,18,{sp:5,up:[4,9],sz:.18});shock(p.x,p.z,3,o.c,.3);AU.play('buy');S.podN=(S.podN||0)+1;
+  if(o.k==='heal'){const h=Math.round(P.maxHp*.2);P.hp=Math.min(P.maxHp,P.hp+h);addNum(P.x,2.6,P.z,'+'+h,'#8fff8a',1.2);}
+  else if(o.k==='vac'){S.orbs.forEach(q=>q.pull=1);addNum(P.x,2.6,P.z,'Magnet!','#7fe6d0',1.1);}
+  else if(o.k==='bomb'){const r=8*P.area;aoe(p.x,p.z,r,60*(1+S.lvl*.12)*P.dmg,e=>{if(e.kind==='mob')pushOut(e,p.x,p.z,1.5);});decal(p.x,p.z,r,0xff7a45,'burst',.5,{from:.2});shock(p.x,p.z,r*1.1,0xffd27a,.4);addTrauma(.25);AU.play('boom');}
+  else{S.bonusEmbers=(S.bonusEmbers||0)+3;addNum(P.x,2.6,P.z,'+3 embers','#ffd27a',1.1);}}
+ function pods(dt){if(!S.pods)S.pods=[];S.podT=(S.podT==null?14:S.podT)-dt;if(S.podT<=0){S.podT=rnd(16,24);if(S.pods.length<3)podSpawn();}
+  for(const p of S.pods){p.t+=dt;p.m.position.y=1+.25*Math.sin(p.t*3);p.m.rotation.y+=dt*1.6;if(!p.done&&Math.hypot(P.x-p.x,P.z-p.z)<1.4){p.done=1;podOpen(p);}}
+  S.pods=S.pods.filter(p=>!p.done);}
+ return{hk,dk,cap,heal,tick,b0};
+})();
+
 const SW=(()=>{
  let offer=[];const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const cur=k=>((P.sw&&P.sw[k])?HEROES[P.sw[k]]:H)[k];
@@ -2030,9 +2073,10 @@ const SW=(()=>{
 })();
 
 const PR=(()=>{
- const DIFF={normal:{n:'Normal',hp:1,dmg:1,spm:1,em:1,d:'The standard challenge.'},hard:{n:'Hard',hp:1.35,dmg:1.35,spm:1.12,em:1.5,d:'Tougher, denser hordes. ×1.5 embers and rank XP.'},extreme:{n:'Extreme',hp:1.8,dmg:1.75,spm:1.25,em:2.2,d:'For veterans only. ×2.2 embers and rank XP.'}};
+ const DIFF={normal:{n:'Normal',hp:1,dmg:1,spm:1,em:1,d:'The standard challenge.'},hard:{n:'Hard',hp:2.2,dmg:1.6,spm:1.15,em:1.5,d:'Creeps have 2.2× health and hit 1.6× harder. Ember strikes start sooner. ×1.5 embers and rank XP.',lk:'Win any battle to unlock Hard'},extreme:{n:'Extreme',hp:4,dmg:2.3,spm:1.3,em:2.25,d:'4× creep health, 2.3× damage, double ember strikes. ×2.25 embers and rank XP.',lk:'Win a battle on Hard to unlock Extreme'}};
+ const dUnl=k=>k==='normal'||(k==='hard'?((META.tot&&META.tot.w>0)||STAGES.some(t=>stageRec(t.id).c>0)):!!META.hw);
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const diff=()=>DIFF[META.diff]?META.diff:'normal';
+ const diff=()=>DIFF[META.diff]&&dUnl(META.diff)?META.diff:'normal';
  /* account rank: 5 tiers x 3 divisions, then Master */
  const TIERS=[['Bronze','#c98a5a'],['Silver','#cfd8e6'],['Gold','#ffd27a'],['Platinum','#7fe6d0'],['Diamond','#9fc8ff']],ROM=['III','II','I'];
  const need=n=>400*n+80*n*n; /* total XP to reach division n */
@@ -2053,6 +2097,13 @@ const PR=(()=>{
   {id:'fast',n:'Swift victory',d:'Win in under 6 minutes',e:30,f:r=>r.win&&r.t<360},
   {id:'nosw',n:'Untouchable',d:'Win without using Second Wind',e:30,f:r=>r.win&&!r.sw},
   {id:'swap',n:'Borrowed power',d:'Win after swapping in another hero\'s skill',e:30,f:r=>r.win&&r.swp>0},
+  {id:'dodge',n:'Light on your feet',d:'Dodge 20 ember strikes in one battle',e:25,f:r=>r.dg>=20},
+  {id:'lv20',n:'Ascendant',d:'Reach level 20 in one battle',e:30,f:r=>r.lv>=20},
+  {id:'hfrost',n:'Hard: Frostfang',d:'Clear Frostfang Pass on Hard or Extreme',e:50,f:r=>r.win&&r.diff!=='normal'&&r.s==='frost'},
+  {id:'hash',n:'Hard: Caldera',d:'Clear Ashen Caldera on Hard or Extreme',e:60,f:r=>r.win&&r.diff!=='normal'&&r.s==='ash'},
+  {id:'hcrypt',n:'Hard: Crypt',d:'Clear Hollow Crypt on Hard or Extreme',e:70,f:r=>r.win&&r.diff!=='normal'&&r.s==='crypt'},
+  {id:'hking',n:'Hard: Kingslayer',d:'Dethrone the Ember King on Hard or Extreme',e:100,f:r=>r.win&&r.diff!=='normal'&&r.s==='sky'},
+  {id:'xking',n:'Ember Conqueror',d:'Dethrone the Ember King on Extreme',e:200,f:r=>r.win&&r.diff==='extreme'&&r.s==='sky'},
   {id:'evo',n:'Evolution',d:'Evolve a boon',e:20,f:r=>r.evo>0},
   {id:'ult10',n:'Ultimate power',d:'Cast 10 ultimates in one battle',e:25,f:r=>r.ult>=10},
   {id:'shr3',n:'Shrine seeker',d:'Use 3 shrines in one battle',e:15,f:r=>r.shr>=3},
@@ -2075,7 +2126,7 @@ const PR=(()=>{
  function onStart(){if(!S)return;const dc=!!S.dc;const d=dc?'normal':diff();S.diffK=d;const D=DIFF[d];S.dm=D.hp;S.dd=D.dmg;S.spm=(S.spm||1)*D.spm;}
  let last=null;
  function onEnd(win,secs){init();const d=S.diffK||'normal',D=DIFF[d];const endS=S.endless?secs-S.endStart:0;
-  const r={win:win&&!S.endless,k:S.kills,t:secs,st:S.maxStreak||0,gob:!!S.gobGot,boss:!!S.bossKilled,sw:!!S.sw,evo:(S.evos||[]).length,ult:S.ults||0,shr:S.shrU||0,diff:d,s:STG.id,h:H.id,end:endS,tw:S.towers||0,lv:S.lvl,swp:S.swaps||0};
+  const r={win:win&&!S.endless,k:S.kills,t:secs,st:S.maxStreak||0,gob:!!S.gobGot,boss:!!S.bossKilled,sw:!!S.sw,evo:(S.evos||[]).length,ult:S.ults||0,shr:S.shrU||0,diff:d,s:STG.id,h:H.id,end:endS,tw:S.towers||0,lv:S.lvl,swp:S.swaps||0,dg:S.dodged||0};if(r.win&&d!=='normal')META.hw=1;
   /* rank XP */
   const objs=(S.towers||0)+((S.altars||[]).filter(a=>a.done).length);
   let xp=r.k+objs*25+(r.boss?60:0)+(r.win?200+SI*60:0)+Math.floor(r.st/10)+Math.floor(endS/6);xp=Math.round(xp*D.em*(S.dc?1.2:1));
@@ -2092,12 +2143,12 @@ const PR=(()=>{
   META.pr[STG.id]=rec;
   /* achievements */
   const got=[];for(const a of ACH){if(META.ach[a.id])continue;let ok=false;try{ok=a.f(r,META);}catch(e){}if(ok){META.ach[a.id]=Date.now();META.embers+=a.e;got.push(a);}}
-  saveMeta();last={xp,before,after,news,got,r,rec,nw};
-  try{track('RunRank',{xp,rank:after.name,diff:d});if(after.n>before.n)track('RankUp',{rank:after.name});got.forEach(a=>track('Achievement',{id:a.id}));}catch(e){}
-  render(win);if(got.length||after.n>before.n){setTimeout(()=>{try{AU.play('evo');}catch(e){}},1200);}}
+  const achX=got.reduce((a,b)=>a+b.e*6,0);META.rx+=achX;const after2=rankOf(META.rx);saveMeta();last={xp:xp+achX,achX,before,after:after2,news,got,r,rec,nw};
+  try{track('RunRank',{xp:xp+achX,rank:after2.name,diff:d});if(after2.n>before.n)track('RankUp',{rank:after2.name});got.forEach(a=>track('Achievement',{id:a.id}));}catch(e){}
+  render(win);if(got.length||after2.n>before.n){setTimeout(()=>{try{AU.play('evo');}catch(e){}},1200);}}
  function render(win){const el=$('#endPR');if(!el||!last)return;const {xp,before,after,news,got,r,rec,nw}=last;const parts=[];
   /* rank bar */
-  parts.push(`<div class="gsec prk"><small>Account rank</small><div class="rkrow"><b style="color:${after.col}">${after.name}</b><span>+${xp} rank XP${r.diff!=='normal'?' · '+DIFF[r.diff].n:''}</span></div><i class="rkb"><i style="width:${Math.round(after.p*100)}%;background:${after.col}"></i></i>${after.n>before.n?`<em class="rkup">Promoted to ${after.name}!</em>`:after.next?`<span class="rkn">${after.toNext} XP to ${after.next}</span>`:''}</div>`);
+  parts.push(`<div class="gsec prk"><small>Account rank</small><div class="rkrow"><b style="color:${after.col}">${after.name}</b><span>+${xp} rank XP${last.achX?' (incl. '+last.achX+' from achievements)':''}${r.diff!=='normal'?' · '+DIFF[r.diff].n:''}</span></div><i class="rkb"><i style="width:${Math.round(after.p*100)}%;background:${after.col}"></i></i>${after.n>before.n?`<em class="rkup">Promoted to ${after.name}!</em>`:after.next?`<span class="rkn">${after.toNext} XP to ${after.next}</span>`:''}</div>`);
   /* records and targets */
   {const L=[];news.forEach(n=>L.push(`<li class="nw">★ New record: ${esc(n)}</li>`));
    if(!S.endless){if(!r.win){const nx=SI<STAGES.length-1?STAGES[SI+1]:null;L.push(`<li>${STG.goal==='king'?'Defeat the Ember King':'Break the '+(STG.id==='crypt'?'phylactery':'core')} to clear ${esc(STG.n)}${nx&&!unlocked(SI+1)?' and unlock Stage '+(SI+2)+': '+esc(nx.n):''}.</li>`);}
@@ -2105,10 +2156,10 @@ const PR=(()=>{
     if(rec.t&&!nw.t)L.push(`<li>Target: win here under ${fmt(rec.t)}</li>`);
     if(rec.k&&!nw.k)L.push(`<li>Target: beat ${rec.k} kills</li>`);}
    if(L.length)parts.push(`<div class="gsec"><small>Records · ${esc(STG.n)}</small><ul class="prl">${L.join('')}</ul></div>`);}
-  if(got.length)parts.push(`<div class="gsec nh"><small>Achievement${got.length>1?'s':''} unlocked</small>${got.map(a=>`<div class="ach on"><i>🏆</i><div><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div><em class="emb">${a.e}</em></div>`).join('')}</div>`);
+  if(got.length)parts.push(`<div class="gsec nh"><small>Achievement${got.length>1?'s':''} unlocked</small>${got.map(a=>`<div class="ach on"><i>🏆</i><div><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div><em class="emb">${a.e}</em><small class="arx">+${a.e*6} XP</small></div>`).join('')}</div>`);
   el.innerHTML=parts.join('');}
  /* ---- lobby: difficulty pills + profile button ---- */
- function renderDiff(){const el=$('#diffs');if(!el)return;const d=diff();el.innerHTML=Object.keys(DIFF).map(k=>`<button class="dpill${k===d?' on':''}" data-d="${k}" aria-pressed="${k===d}">${DIFF[k].n}</button>`).join('')+`<small>${esc(DIFF[d].d)}</small>`;}
+ function renderDiff(){const el=$('#diffs');if(!el)return;const d=diff();el.innerHTML=Object.keys(DIFF).map(k=>{const u=dUnl(k);return `<button class="dpill${k===d?' on':''}${u?'':' lk'}" data-d="${k}" aria-pressed="${k===d}"${u?'':` title="${DIFF[k].lk}"`}>${u?'':'🔒 '}${DIFF[k].n}</button>`;}).join('')+`<small>${esc(DIFF[d].d)}</small>`;}
  function menu(){init();renderDiff();const rk=rankOf(META.rx),b=$('#rankBtn');if(b){b.querySelector('span').textContent=rk.name;b.style.setProperty('--rc',rk.col);}}
  function ago(t){const m=Math.floor((Date.now()-t)/60000);if(m<1)return 'just now';if(m<60)return m+'m ago';const h=Math.floor(m/60);if(h<24)return h+'h ago';return Math.floor(h/24)+'d ago';}
  function profile(tab){init();tab=tab||'rank';const rk=rankOf(META.rx),T=META.tot,nA=Object.keys(META.ach).length;
@@ -2117,13 +2168,13 @@ const PR=(()=>{
   if(tab==='rank'){const ladder=[];for(let n=0;n<=15;n+=3){const q=rankOf(need(n));ladder.push(`<span class="${rk.n>=n?'on':''}" style="--rc:${q.col}">${n>=15?'Master':TIERS[n/3][0]}</span>`);}
    body=`<div class="rkbig" style="--rc:${rk.col}"><b>${rk.name}</b><i class="rkb"><i style="width:${Math.round(rk.p*100)}%;background:${rk.col}"></i></i><span>${rk.next?rk.toNext+' XP to '+rk.next:'Top rank reached'}</span></div><div class="ladder">${ladder.join('')}</div>
    <div class="res two pst"><div><b>${T.b}</b><span>Battles</span></div><div><b>${T.w}</b><span>Wins</span></div><div><b>${T.k.toLocaleString()}</b><span>Kills</span></div><div><b>${fmt(T.t)}</b><span>Time played</span></div></div>
-   <p class="lead sm">Rank XP comes from kills, towers and altars, bosses and wins. Harder stages, Hard and Extreme give more.</p>`;}
+   <p class="lead sm">Rank XP comes from kills, towers and altars, bosses, wins and achievements. Harder stages, Hard and Extreme give more.</p>`;}
   if(tab==='ach')body=`<div class="achs">${ACH.map(a=>{const on=META.ach[a.id];return `<div class="ach${on?' on':''}"><i>${on?'🏆':'🔒'}</i><div><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div><em class="emb">${a.e}</em></div>`;}).join('')}</div>`;
   if(tab==='rec')body=`<div class="recs">${STAGES.map((t,i)=>{const r=recOf(t.id),lk=!unlocked(i);return `<div class="rec${lk?' lk':''}"><img src="stages/${t.id}.jpg" alt=""><div><b>${i+1}. ${esc(t.n)}</b>${lk?`<span>🔒 Clear ${esc(STAGES[i-1].n)} to unlock</span>`:`<span>Fastest win: ${r.t?fmt(r.t)+' · '+esc(HEROES[r.th]?HEROES[r.th].name:''):'not cleared yet'}</span><span>Most kills: ${r.k||0} · Best streak: ${r.st||0}${r.e?' · Endless '+fmt(r.e):''}</span>`}</div></div>`;}).join('')}</div>`;
   if(tab==='hist')body=META.hist.length?`<div class="hist">${META.hist.slice(0,20).map(x=>{const hh=HEROES[x.h],st=STAGES.find(t=>t.id===x.s);return `<div class="hrow ${x.w?'w':x.x?'x':'l'}"><img src="portraits/${esc(x.h)}.jpg" alt=""><div><b>${x.x?'Endless':x.w?'Victory':'Defeat'} · ${esc(st?st.n:x.s)}</b><span>${esc(hh?hh.name:x.h)} · ${fmt(x.t)} · ${x.k} kills · Lv ${x.lv}${x.df&&x.df!=='normal'?' · '+DIFF[x.df].n:''}${x.dc?' · Daily':''}</span></div><small>${ago(x.d)}</small></div>`;}).join('')}</div>`:'<p class="lead">Your battles will show up here.</p>';
   $('#gsB').innerHTML=`<h2>Profile</h2><div class="ptabs">${tabs}</div>${body}`;$('#gs').hidden=false;}
  function boot(){init();const eg=$('#endGrow'),d=document.createElement('div');d.id='endPR';if(eg)eg.before(d);
-  $('#diffs').addEventListener('click',e=>{const b=e.target.closest('.dpill');if(!b)return;META.diff=b.dataset.d;saveMeta();try{AU.play('ui');}catch(err){}renderDiff();});
+  $('#diffs').addEventListener('click',e=>{const b=e.target.closest('.dpill');if(!b)return;if(!dUnl(b.dataset.d)){try{AU.play('nope');}catch(err){}const sm=$('#diffs small');if(sm)sm.textContent=DIFF[b.dataset.d].lk;return;}META.diff=b.dataset.d;saveMeta();try{AU.play('ui');}catch(err){}renderDiff();});
   $('#rankBtn').addEventListener('click',()=>{try{AU.play('ui');}catch(e){}profile('rank');});
   $('#gsB').addEventListener('click',e=>{const b=e.target.closest('.ptab');if(b)profile(b.dataset.pt);});
   menu();}
@@ -2131,7 +2182,7 @@ const PR=(()=>{
 })();
 
 GR.boot();PR.boot();SW.boot();
-if(location.hash==='#debug')window.EB={GR,PR,SW,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
+if(location.hash==='#debug')window.EB={GR,PR,SW,BAL,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){if(S&&!S.paused&&!S.over){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);if(!window.__norender)renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
 })();
 </script>
 </body>
