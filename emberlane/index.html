@@ -557,6 +557,9 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 #wlToast span{font-size:13px;font-weight:800;color:var(--ink)}
 #wlToast.pop{animation:upIn .4s var(--pop)}
 #start.screen{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#start .lobby{height:auto;min-height:100%}
+.up.banx{border-color:#ff4a6a!important;box-shadow:0 0 0 2px rgba(255,74,106,.35)}
+.up.banx b{color:#ff8a9a}
+#wlBan,#wlSkip{margin-left:8px}
 .up.wup{border-color:#ff9a4a}
 .up.wup b{color:#ffb070}
 .up:disabled{opacity:.55;cursor:not-allowed;transform:none}
@@ -3030,6 +3033,8 @@ var WL=(()=>{
   {id:'c16',n:'Tier III Conqueror',d:'Clear Tier III on any map',k:'c',v:'t3',t:1,rw:['i','tl']},
   {id:'c17',n:'World Walker',d:'Clear Tier I on 3 different maps',k:'c',v:'maps',t:3,rw:['i','vp']},
   {id:'c18',n:'Max Power',d:'Raise a weapon to level 5',k:'r',v:'max',t:1,rw:['e',100]},
+  {id:'c19',n:'Dark Bargain',d:'Use 6 Altars of Ruin',k:'c',v:'curse',t:6,rw:['e',120]},
+  {id:'c20',n:'Trial Master',d:'Win 5 Trials of the Stone',k:'c',v:'trials',t:5,rw:['e',150]},
   {id:'h1',n:"Hunter's Eye",d:'Defeat 40 elites in the Wilds',k:'c',v:'elites',t:40,rw:['h','brann']},
   {id:'h2',n:'Tide Caller',d:'Heal 3,000 health in the Wilds',k:'c',v:'healed',t:3000,rw:['h','seren']},
   {id:'h3',n:'Shadow Dance',d:'Defeat 1,200 enemies in one run',k:'r',v:'kills',t:1200,rw:['h','nyx']},
@@ -3055,16 +3060,16 @@ var WL=(()=>{
  o.bk=()=>o.on?'w':'';
  o.pre=()=>{const lane=mode!=='wild'||NET.on||o.dc||META.runs<1;o.dc=0;o.on=!lane;Object.assign(B0,o.on?{x0:-WB,x1:WB,z0:-WB,z1:WB}:LANE);ally.visible=!o.on;
   if(o.on){SI=sel.map;STG=STAGES[SI];}};
- o.start=()=>{if(!o.on){hudShow(false);return;}
+ o.start=()=>{if(!o.on){hudShow(false);banHide();return;}
   o.stage=0;o.tier=sel.tier;o.clk=0;o.swarm=0;o.dm0=S.dm||1;o.dd0=S.dd||1;o.won=0;
   st={gm:1,lk:0,ex:0,th:0,thA:0,wr:0,si:0,siN:0,big:0,disc:1};
   S.gold=0;S.wp=[];S.wpMax=4;S.items={};S.wlr={kills:0,spent:0,chests:0,ws:0,thorn:0,items:0,wpn:0,max:0,swarm:0,fast:0,clean:0,phx:0,clk:0};S.wlStages=0;S.wlTotal=0;
-  o.hp0=P.hp;o.mh0=P.maxHp;o.price0=14;o.opened=0;
+  o.hp0=P.hp;o.mh0=P.maxHp;o.price0=14;o.opened=0;S.ban={};S.banN=3;S.skipN=3;o.banMode=0;o.pasL=1;o.spm0=S.spm||1;o.tr=null;o.curse=0;
   tutHide();setupStage();hudShow(true);
-  banner(STG.n+' · '+TIERS[o.tier].n,'Find the Guardian Gate. Open chests with gold. '+fmt(STL)+' on the clock.');
+  banner(STG.n+' · '+TIERS[o.tier].n,'Find the Guardian Gate. Open chests with gold. '+fmt(STL)+' on the clock.'+(PAS[H.id]?' Passive: '+PAS[H.id][0]+', grows every level.':''));
   track('WildsStart',{map:STG.id,tier:o.tier+1,hero:H.id});};
  o.setup=()=>{};
- function diff(){const T=TIERS[o.tier];S.dm=o.dm0*T.hp*(1+.35*o.stage);S.dd=o.dd0*T.dd*(1+.2*o.stage);S.capX=0;}
+ function diff(){const T=TIERS[o.tier];S.dm=o.dm0*T.hp*(1+.35*o.stage);S.dd=o.dd0*T.dd*(1+.2*o.stage);S.capX=0;S.spm=o.spm0||S.spm;}
  function setupStage(){diff();o.clk=0;o.swarm=0;o.swT=0;o.warned=0;o.gstart=null;
   P.x=0;P.z=0;camBase.set(P.x,camH,P.z+camZ);cam.position.copy(camBase);
   S.waveT=1e9;S.eliteT=70;S.gobT=rnd(60,120);S.gobGot=false;
@@ -3074,20 +3079,21 @@ var WL=(()=>{
   o.gate=makeGate(...spot(44,60,10));
   o.chests=[];for(let i=0;i<12;i++)o.chests.push(makeChest(...spot(12,62,7)));
   o.ws=[];for(let i=0;i<6;i++)o.ws.push(makeWs(...spot(14,60,9)));
+  o.alt=[];for(let i=0;i<2;i++)o.alt.push(makeAlt(...spot(16,60,9),'curse'));o.alt.push(makeAlt(...spot(16,60,9),'trial'));o.tr=null;
   o.urns=[];for(let i=0;i<46;i++)o.urns.push(makeUrn(...spot(6,63,3)));
   o.ped=makePed(...spot(18,52,10));
   const ty=['fury','swift','vac','mend'].sort(()=>Math.random()-.5);
   for(let i=0;i<4;i++){const [x,z]=spot(16,58,9);makeShrine(x,z,ty[i]);}
   goals();}
  function goals(){const g=o.gate;const t=g.state==='idle'?'Find the Guardian Gate':g.state==='fight'?'Defeat the guardian':'Step into the gate';
-  $('#goals').innerHTML=`<span class="chip g live" id="wg1">Stage ${o.stage+1}/${TIERS[o.tier].st} · ${TIERS[o.tier].n}</span><span class="chip g" id="wg2">${t}</span>`;for(const k in hc)if(k[0]==='w')delete hc[k];}
+  $('#goals').innerHTML=`<span class="chip g live" id="wg1">Stage ${o.stage+1}/${TIERS[o.tier].st} · ${TIERS[o.tier].n}</span><span class="chip g" id="wg2">${t}</span>${o.tr?'<span class="chip g live" id="wg3"></span>':''}`;for(const k in hc)if(k[0]==='w')delete hc[k];}
  function clearStage(){
   let xp=0;for(const q of S.orbs)xp+=q.v;S.orbs=[];if(xp)gainXp(xp);
   for(const m of S.mobs){if(m.mesh&&m.mesh.parent)world.remove(m.mesh);if(m.bar&&m.bar.parent)world.remove(m.bar);m.dead=true;}S.mobs=[];S.tg=[];
   for(const p of S.shots){VX.endFx(p);world.remove(p.mesh);}S.shots=[];for(const p of S.eshots)world.remove(p.mesh);S.eshots=[];
   for(const h of S.hz)world.remove(h.g);S.hz=[];for(const b of S.bul)world.remove(b.mesh);S.bul=[];for(const c of S.chests)world.remove(c.mesh);S.chests=[];
   for(const s of S.shrines){world.remove(s.g);world.remove(s.rg);}S.shrines=[];
-  for(const L of [o.chests,o.ws,o.urns])for(const c of L)if(c.g&&c.g.parent)world.remove(c.g);
+  for(const L of [o.chests,o.ws,o.urns,o.alt||[]])for(const c of L)if(c.g&&c.g.parent)world.remove(c.g);
   if(o.ped&&o.ped.g.parent)world.remove(o.ped.g);if(o.gate)world.remove(o.gate.g);
   for(const w of S.wp)wClear(w);S.king=null;S.gob=null;disposeAll();}
  function nextStage(){o.stage++;S.wlStages++;clearStage();buildBoard(STG);S.t=90*o.stage;
@@ -3114,6 +3120,35 @@ var WL=(()=>{
   const cm=new THREE.MeshBasicMaterial({color:0x5fe9ff});keep({material:cm});const cr=mk(G.o,cm,[.36,.55,.36],[0,3.25,0]);g.add(cr);outline(g,.05);const gl=glowS(0x5fe9ff,2.8,.65);gl.position.y=3.2;g.add(gl);keep(gl);
   const rg=ringMesh(0,0,3,0x5fe9ff,.35);g.add(rg);const dmt=new THREE.MeshBasicMaterial({color:0x5fe9ff,transparent:true,opacity:.25,depthWrite:false});keep({material:dmt});const disc=mk(G.ci,dmt,[.01,.01,1],[0,.045,0],[-PI/2,0,0]);g.add(disc);
   g.position.set(x,0,z);world.add(g);return {x,z,g,cr,cm,gl,rg,disc,p:0,done:false};}
+ function makeAlt(x,z,k){const cu=k==='curse',col=cu?0xff3a5a:0xffb04a,g=new THREE.Group();g.add(mk(G.y,Tn(cu?0x2a1a24:0x4a3a2a),[1.5,.35,1.5],[0,.18,0]));
+  if(cu){g.add(mk(G.o,Tn(0x3a2230),[.7,2.2,.7],[0,1.4,0]));}else{for(const sx of[-1,1])g.add(mk(G.b,Tn(0x6a5a44),[.42,2.1,.42],[sx*.62,1.2,0]));g.add(mk(G.b,Tn(0x6a5a44),[1.7,.32,.5],[0,2.35,0]));}
+  const cm=new THREE.MeshBasicMaterial({color:col});keep({material:cm});const cr=mk(cu?G.o:G.s,cm,cu?[.34,.5,.34]:[.3,.3,.3],[0,cu?2.95:1.5,0]);g.add(cr);outline(g,.05);const gl=glowS(col,2.6,.6);gl.position.y=cu?2.9:1.5;g.add(gl);keep(gl);
+  const rg=ringMesh(0,0,2.6,col,.35);g.add(rg);const dmt=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.25,depthWrite:false});keep({material:dmt});const disc=mk(G.ci,dmt,[.01,.01,1],[0,.045,0],[-PI/2,0,0]);g.add(disc);
+  g.position.set(x,0,z);world.add(g);return {x,z,k,g,cr,cm,gl,rg,disc,p:0,done:false};}
+ function curse(a){o.curse++;S.dm*=1.2;S.dd*=1.12;S.spm=(S.spm||1)*1.15;M().c.curse=(M().c.curse||0)+1;
+  sparks(a.x,a.z,0xff3a5a,30,{sp:6,up:[5,11]});ring(a.x,a.z,5,0xff3a5a,.7);addTrauma(.25);AU.play('horn');
+  giveItem(pickItem(rollR(25+10*o.curse)),'altar');toast('☠️ Altar of Ruin','Foes +20% health, +12% damage this stage');chk();}
+ function trial(a){const ks=['elite','brute','grunt','brute','runner','brute','grunt'],n=14;o.tr={left:0,t:40};
+  for(let i=0;i<n;i++){const an=i/n*2*PI,m=spawnMob(i<2?'elite':ks[i%ks.length],clamp(a.x+Math.sin(an)*10,B0.x0+2,B0.x1-2),clamp(a.z+Math.cos(an)*10,B0.z0+2,B0.z1-2));if(m){m.trial=1;o.tr.left++;}}
+  sparks(a.x,a.z,0xffb04a,30,{sp:6,up:[5,11]});ring(a.x,a.z,10,0xffb04a,.7);AU.play('horn');feedback('large');banner('Trial of the Stone','Defeat all '+o.tr.left+' in 40 seconds for a rare treasure');goals();}
+ function trialWin(){o.tr=null;M().c.trials=(M().c.trials||0)+1;AU.play('evo');ring(P.x,P.z,6,0xffd27a,.7);sparks(P.x,P.z,0xffd27a,30,{sp:6,up:[6,12]});
+  gold(30*(1+o.stage),P.x,P.z);giveItem(pickItem(rollR(45)),'trial');goals();chk();}
+ /* hero passives (Wilds only): one stat that grows every level, up to level 26 */
+ const PAS={kael:['Bulwark','armor',1],lyra:['Arcane Reach','area',2],brann:['Eagle Eye','crit',1],tova:['Crystal Focus','as',1.5],rook:['Feral Hunger','ls',.3],seren:['Tidal Grace','reg',.25],nyx:['Shadow Edge','crit',1.2],morv:['Soul Harvest','ls',.25],ashra:['Phoenix Fire','dmg',2],chrono:['Quickening','spd',1.2],oak:['Ironbark','hp',5]};
+ const PASN={armor:'armor',area:'area',crit:'crit chance',as:'attack speed',ls:'lifesteal',reg:'health a second',dmg:'damage',spd:'move speed',hp:'max health'};
+ function pasTxt(){const q=PAS[H.id];if(!q||!S)return '';const n=Math.min(S.lvl,26)-1,v=Math.round(q[2]*n*10)/10;return q[0]+' +'+v+(q[1]==='reg'||q[1]==='hp'?' ':'% ')+PASN[q[1]];}
+ function pasTick(){const q=PAS[H.id];if(!q)return;let ch=0;while(o.pasL<S.lvl&&o.pasL<26){o.pasL++;ch=1;const v=q[2];
+   switch(q[1]){case'armor':P.armor=(P.armor||0)+v/100;break;case'area':P.area*=1+v/100;break;case'crit':P.crit=(P.crit||0)+v/100;break;case'as':P.as*=1+v/100;break;case'ls':P.ls=(P.ls||0)+v/100;break;case'reg':P.regen=(P.regen||0)+v;break;case'dmg':P.dmg*=1+v/100;break;case'spd':P.spd*=1+v/100;break;case'hp':P.maxHp+=v;P.hp+=v;break;}}if(ch)inv();}
+ /* banish + skip on the level-up screen (Wilds only) */
+ function banHide(){const a=$('#wlBan'),b=$('#wlSkip');if(a)a.hidden=true;if(b)b.hidden=true;}
+ function banUI(){const bb=$('#wlBan'),sk=$('#wlSkip');if(!bb)return;const show=o.on&&!o.modal;bb.hidden=!show||!(S.banN>0);sk.hidden=!show||!(S.skipN>0);
+  bb.textContent=o.banMode?'Cancel':`Banish (${S.banN})`;sk.textContent=`Skip (${S.skipN}) · +🪙`;if(show)$('#lvlH').textContent=o.banMode?'Tap a boon to banish it':'Choose a boon';
+  document.querySelectorAll('#ups .up').forEach(b=>b.classList.toggle('banx',!!o.banMode&&show&&!b.classList.contains('evo')));}
+ function banBind(){const rr=$('#reroll');if(!rr||$('#wlBan'))return;rr.insertAdjacentHTML('afterend','<button class="ghost" id="wlBan" hidden></button><button class="ghost" id="wlSkip" hidden></button>');
+  $('#wlBan').onclick=()=>{if(!S||!(S.banN>0)||o.modal)return;o.banMode=!o.banMode;AU.play('ui');banUI();};
+  $('#wlSkip').onclick=()=>{if(!S||o.modal||!(S.skipN>0))return;S.skipN--;o.banMode=0;gold(8*(1+o.stage));AU.play('ui');$('#lvl').hidden=true;S.pend--;if(S.pend>0)openLevel();else{S.paused=false;AU.duck(false);}};
+  $('#ups').addEventListener('click',e=>{if(!o.on||!o.banMode||o.modal)return;const b=e.target.closest('.up');if(!b)return;e.stopImmediatePropagation();const u=offer[+b.dataset.i];if(!u||u.ev||u.hevo)return;
+   S.ban[u.id]=1;S.banN--;o.banMode=0;AU.play('nope');rollLevel();},true);}
  function makeUrn(x,z){const g=new THREE.Group();const c=[0x8a5a3a,0x7a6a5a,0x6a4a6a][Math.floor(Math.random()*3)];g.add(mk(G.y,L(c),[.42,.55,.42],[0,.3,0]));g.add(mk(G.s,L(c),[.5,.42,.5],[0,.55,0]));g.add(mk(G.y,L(0x3a2a22),[.24,.14,.24],[0,.92,0]));g.position.set(x,0,z);g.scale.setScalar(rnd(.9,1.2));world.add(g);return {x,z,g,done:false};}
  function makePed(x,z){const g=new THREE.Group();g.add(mk(G.c,Tn(0x5a3a7a),[.75,1.7,.75],[0,.85,0]));g.add(mk(G.s,Tn(0xe8c8a8),[.32,.32,.32],[0,1.9,0]));g.add(mk(G.c,Tn(0x3a2a5a),[.48,.7,.48],[0,2.3,0]));
   g.add(mk(G.b,L(0x7a5a3a),[.9,.7,.5],[-.7,.55,-.2]));g.add(mk(G.s,Bm(0xffd27a),[.12,.12,.12],[.45,1.4,.3]));outline(g,.05);const gl=glowS(0xc58aff,3,.55);gl.position.y=1.4;g.add(gl);keep(gl);g.add(shadow(.8));
@@ -3196,27 +3231,28 @@ var WL=(()=>{
   const pool=[];for(const w of S.wp)if(w.lv<5)pool.push({w,id:'w:'+w.id,wt:3,f:()=>{w.lv++;if(w.lv>=5){S.wlr.max=1;}inv();chk();}});
   if(S.wp.length<S.wpMax)for(const id of Object.keys(WP))if(wOpen(id)&&!S.wp.find(w=>w.id===id))pool.push({nw:id,id:'w:'+id,wt:S.wp.length<2?4:2.2,f:()=>addWeapon(id)});
   for(const U of UPS)if(!U.max||tkn(U.id)<U.max)pool.push({u:U,id:U.id,wt:1,f:U.f});
+  for(let k=pool.length-1;k>=0;k--)if(S.ban&&S.ban[pool[k].id])pool.splice(k,1);
   const out=ev.slice(0,2);while(out.length<3&&pool.length){let r=Math.random()*pool.reduce((a,b)=>a+b.wt,0),k=0;for(;k<pool.length-1;k++){if(r<pool[k].wt)break;r-=pool[k].wt;}out.push(pool.splice(k,1)[0]);}
   out.forEach((u,i)=>u.i=i);offer=out;$('#lvlH').textContent='Choose a boon';$('#ups').innerHTML=out.map(cardW).join('');
-  const rr=$('#reroll');rr.hidden=!S.rerolls;rr.textContent=`Reroll (${S.rerolls} left)`;setTimeout(()=>{const b=$('#ups .up');b&&b.focus();},50);}
+  const rr=$('#reroll');rr.hidden=!S.rerolls;rr.textContent=`Reroll (${S.rerolls} left)`;if(PAS[H.id])$('#lvlE').textContent='Level '+S.lvl+' · '+pasTxt();banUI();setTimeout(()=>{const b=$('#ups .up');b&&b.focus();},50);}
  function grantFx(n,d){AU.play('evo');feedback('medium');ring(P.x,P.z,6,0xffd27a,.6);sparks(P.x,P.z,0xffd27a,24,{sp:5,up:[6,11]});banner('Evolution: '+n,d);}
  /* waystone and peddler reuse the level-up card screen */
  const WS=[['dmg','Might','+{v}% damage',8,v=>P.dmg*=1+v/100],['as','Haste','+{v}% attack speed',8,v=>P.as*=1+v/100],['area','Reach','+{v}% area',10,v=>P.area*=1+v/100],['hp','Vigor','+{v} max health',30,v=>{P.maxHp+=v;P.hp+=v;}],['spd','Stride','+{v}% move speed',6,v=>P.spd*=1+v/100],['crit','Precision','+{v}% critical chance',5,v=>P.crit=(P.crit||0)+v/100],['gold','Greed','+{v}% gold',15,v=>st.gm+=v/100],['luck','Fortune','+{v} luck',8,v=>st.lk+=v],['xp','Insight','+{v}% XP',10,v=>P.xpMul+=v/100],['reg','Renewal','+{v} health a second',1,v=>P.regen+=v]];
  function rollWs(){const ch=WS.slice().sort(()=>Math.random()-.5).slice(0,3);offer=ch.map((c,i)=>{const r=Math.min(2,rollR()),v=Math.round(c[3]*[1,1.5,2.2][r]*10)/10;return {i,id:'ws:'+c[0],r,v,c,f:()=>c[4](v)};});
-  $('#lvlH').textContent='Waystone blessing';$('#ups').innerHTML=offer.map(u=>`<button class="up" data-i="${u.i}" style="border-color:${RAR[u.r].c}"><span class="blv" style="color:${RAR[u.r].c}">${RAR[u.r].n.toUpperCase()}</span><b>${u.c[1]}</b><span>${u.c[2].replace('{v}',u.v)}</span></button>`).join('');
+  $('#lvlH').textContent='Waystone blessing';banHide();$('#ups').innerHTML=offer.map(u=>`<button class="up" data-i="${u.i}" style="border-color:${RAR[u.r].c}"><span class="blv" style="color:${RAR[u.r].c}">${RAR[u.r].n.toUpperCase()}</span><b>${u.c[1]}</b><span>${u.c[2].replace('{v}',u.v)}</span></button>`).join('');
   const rr=$('#reroll');rr.hidden=!S.rerolls;rr.textContent=`Reroll (${S.rerolls} left)`;}
  function rollShop(){const sc=(1+.3*o.stage)*st.disc,ids=[];for(let k=0;k<3;k++){let id,g=0;do{id=pickItem(rollR(8));}while(ids.includes(id)&&g++<10);ids.push(id);}
   offer=ids.map((id,i)=>{const I=IT[id],cost=Math.round([40,80,140,240][I.r]*sc);return {i,id:'shop:'+id,cost,it:id,f:()=>{if(S.gold<cost)return;spend(cost);M().c.buys=(M().c.buys||0)+1;giveItem(id,'peddler');pedGone();}};});
   offer.push({i:3,id:'shop:leave',f:()=>{}});
-  $('#lvlH').textContent='The Peddler';$('#ups').innerHTML=offer.map(u=>u.it?`<button class="up" data-i="${u.i}" style="border-color:${RAR[IT[u.it].r].c}"${S.gold<u.cost?' disabled':''}><span class="blv" style="color:${RAR[IT[u.it].r].c}">${RAR[IT[u.it].r].n.toUpperCase()}</span><b>${IT[u.it].ic} ${IT[u.it].n}</b><span>${IT[u.it].d}</span><span class="tag" style="color:${S.gold<u.cost?'#ff7a8f':'var(--gold)'}">🪙 ${u.cost}</span></button>`:`<button class="up" data-i="3"><b>Leave</b><span>You have 🪙 ${S.gold}</span></button>`).join('');
+  $('#lvlH').textContent='The Peddler';banHide();$('#ups').innerHTML=offer.map(u=>u.it?`<button class="up" data-i="${u.i}" style="border-color:${RAR[IT[u.it].r].c}"${S.gold<u.cost?' disabled':''}><span class="blv" style="color:${RAR[IT[u.it].r].c}">${RAR[IT[u.it].r].n.toUpperCase()}</span><b>${IT[u.it].ic} ${IT[u.it].n}</b><span>${IT[u.it].d}</span><span class="tag" style="color:${S.gold<u.cost?'#ff7a8f':'var(--gold)'}">🪙 ${u.cost}</span></button>`:`<button class="up" data-i="3"><b>Leave</b><span>You have 🪙 ${S.gold}</span></button>`).join('');
   $('#reroll').hidden=true;}
  o.roll=()=>{if(o.modal==='ws')return rollWs();if(o.modal==='shop')return rollShop();rollLevel();};
  function openPick(kind,title){o.modal=kind;S.paused=true;S.pend++;window.__joyRel&&__joyRel();AU.duck(true);$('#lvlE').textContent=title;o.roll();$('#lvl').hidden=false;}
- o.picked=()=>{o.modal=null;};
+ o.picked=()=>{o.modal=null;o.banMode=0;};
  function pedGone(){const p=o.ped;if(!p||p.used)return;p.used=true;sparks(p.x,p.z,0xc58aff,26,{sp:5,up:[4,9]});ring(p.x,p.z,3,0xc58aff,.5);world.remove(p.g);}
 
  /* ---------------- per-frame ---------------- */
- o.tick=dt=>{if(!o.on||S.over)return;o.clk+=dt;S.wlTotal+=dt;if(o.clk>S.wlr.clk)S.wlr.clk=o.clk;
+ o.tick=dt=>{if(!o.on||S.over)return;o.clk+=dt;pasTick();S.wlTotal+=dt;if(o.clk>S.wlr.clk)S.wlr.clk=o.clk;
   // healing tracker (Tide Caller)
   if(o.hp0!=null){const dh=P.hp-o.hp0-(P.maxHp-o.mh0>0?P.maxHp-o.mh0:0);if(dh>0&&dh<200)M().c.healed=(M().c.healed||0)+dh;}o.hp0=P.hp;o.mh0=P.maxHp;
   for(const w of S.wp)WT[w.id](w,dt);
@@ -3239,6 +3275,10 @@ var WL=(()=>{
   // waystones
   for(const w of o.ws){if(w.done)continue;w.cr.rotation.y+=dt*2;const d=Math.hypot(P.x-w.x,P.z-w.z);if(d<3){w.p=Math.min(1,w.p+dt/3.5);S.spawnAcc+=dt*.8;w.rg.material.opacity=.5+.35*Math.sin(S.t*10);}else w.p=Math.max(0,w.p-dt/20);
    w.disc.scale.set(3*w.p+.01,3*w.p+.01,1);if(w.p>=1){w.done=true;w.cm.color.setHex(0x3a3f4e);w.gl.visible=false;w.rg.visible=false;w.disc.visible=false;S.wlr.ws++;M().c.ws=(M().c.ws||0)+1;sparks(w.x,w.z,0x5fe9ff,26,{sp:5,up:[5,10]});ring(w.x,w.z,4,0x5fe9ff,.6);AU.play('evo');chk();openPick('ws','Waystone charged');return;}}
+  // altars of ruin + trial stones
+  for(const a of o.alt){if(a.done)continue;a.cr.rotation.y+=dt*1.5;const d=Math.hypot(P.x-a.x,P.z-a.z);if(d<2.6)a.p=Math.min(1,a.p+dt/2);else a.p=Math.max(0,a.p-dt/4);
+   a.disc.scale.set(2.6*a.p+.01,2.6*a.p+.01,1);if(a.p>=1){a.done=true;a.cm.color.setHex(0x3a3040);a.gl.visible=false;a.rg.visible=false;a.disc.visible=false;if(a.k==='curse')curse(a);else trial(a);}}
+  if(o.tr){const T=o.tr;T.t-=dt;if(T.left<=0)trialWin();else if(T.t<=0){o.tr=null;for(const m of S.mobs)m.trial=0;banner('Trial failed','Too slow. The stone goes dark.');AU.play('nope');goals();}else setT('wg3','⚔️ Trial · '+T.left+' left · '+Math.ceil(T.t)+'s');}
   // peddler
   const p=o.ped;if(p&&!p.used){p.g.rotation.y=Math.atan2(P.x-p.x,P.z-p.z);const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<2.4){if(p.away){p.away=false;openPick('shop','Wandering Peddler');return;}}else if(d>5)p.away=true;}
   if(Math.floor(o.clk)%2===0&&Math.floor(o.clk)!==o.lastChk){o.lastChk=Math.floor(o.clk);chk();}};
@@ -3248,7 +3288,7 @@ var WL=(()=>{
   if(fin){B.king=1;B.hp*=1.4;B.maxHp=B.hp;B.sz=1.25;B.novaT=4;B.phase=0;if(B.mesh)B.mesh.traverse(q=>{if(q.isMesh&&q.material&&q.material.isMeshToonMaterial){q.material=q.material.clone();q.material.color.setHex(0xffe2a0);}});}
   gateCol(g,0xffb04a);banner(fin?'The Ember Tyrant':'The Warden',fin?'The last guardian of this tier':'Defeat the guardian to open the gate');AU.play('horn');feedback('large');ring(B.x,B.z,8,0xff3355,.8);goals();track('WildsGuardian',{stage:o.stage+1,secs:Math.round(o.clk)});}
  function travel(){if(o.stage>=TIERS[o.tier].st-1)return;nextStage();}
- o.onKill=e=>{if(!o.on)return;S.wlr.kills++;M().c.kills=(M().c.kills||0)+1;if(o.cur==='thorn')S.wlr.thorn++;
+ o.onKill=e=>{if(!o.on)return;if(e.trial&&o.tr)o.tr.left--;S.wlr.kills++;M().c.kills=(M().c.kills||0)+1;if(o.cur==='thorn')S.wlr.thorn++;
   gold(({grunt:.55,runner:.55,archer:1.2,bomber:1.2,brute:3,elite:22,boss:70})[e.type]*(Math.random()<.5?1.4:.6)+(Math.random()<.15?1:0),e.type==='elite'||e.type==='boss'?e.x:null,e.z);
   if(e.type==='elite')M().c.elites=(M().c.elites||0)+1;if(e.gob)M().c.gob=(M().c.gob||0)+1;
   if(st.ex&&!o.inEx&&Math.random()<st.ex){o.inEx=1;const r=2.6*P.area;aoe(e.x,e.z,r,22*P.dmg);shock(e.x,e.z,r,0xff7a3a,.3);sparks(e.x,e.z,0xffb04a,10,{sp:5,up:[3,7]});o.inEx=0;}
@@ -3264,7 +3304,7 @@ var WL=(()=>{
  /* ---------------- HUD: gold, timer, weapons, minimap, labels ---------------- */
  let mapC=null,mctx=null,mapT=0;
  function hudShow(on){const g=$('#wlGold');if(g)g.hidden=!on;const m=$('#wlMap');if(m)m.hidden=!on;const v=$('#wlInv');if(v){v.hidden=!on;if(on)inv();}document.body.classList.toggle('wl',on);}
- function inv(){const v=$('#wlInv');if(!v||!S)return;v.innerHTML=S.wp.map(w=>`<span class="wi${w.evo?' ev':''}" title="${WP[w.id].n}">${WP[w.id].ic}<b>${w.evo?'★':w.lv}</b></span>`).join('')+Array(Math.max(0,S.wpMax-S.wp.length)).fill('<span class="wi em"></span>').join('')+`<span class="wit">${Object.values(S.items).reduce((a,b)=>a+b,0)} items</span>`;}
+ function inv(){const v=$('#wlInv');if(!v||!S)return;v.innerHTML=S.wp.map(w=>`<span class="wi${w.evo?' ev':''}" title="${WP[w.id].n}">${WP[w.id].ic}<b>${w.evo?'★':w.lv}</b></span>`).join('')+Array(Math.max(0,S.wpMax-S.wp.length)).fill('<span class="wi em"></span>').join('')+`<span class="wit">${Object.values(S.items).reduce((a,b)=>a+b,0)} items</span>`+(PAS[H.id]?`<i style="flex-basis:100%;height:0"></i><span class="wit">🌟 ${pasTxt()}</span>`:'');}
  o.hud=dt=>{const left=STL-o.clk;setT('tm',o.swarm?'+'+fmt(o.swT):fmt(left));$('#tm').parentNode.classList.toggle('swarm',!!o.swarm||left<60);setT('wlG',S.gold);
   mapT-=dt;if(mapT<=0){mapT=.15;drawMap();}};
  function drawMap(){if(!mapC){mapC=$('#wlMap');if(!mapC)return;mctx=mapC.getContext('2d');}const W0=mapC.width,s=W0/(2*WB+4),X=x=>(x+WB+2)*s,Z=z=>(z+WB+2)*s,c=mctx;
@@ -3274,6 +3314,7 @@ var WL=(()=>{
   for(const s of S.shrines)dot(s.x,s.z,3,s.cd>0?'#4a4458':'#'+SHR[s.type].c.toString(16).padStart(6,'0'));
   const cost=price();for(const q of o.chests)if(!q.done){c.fillStyle=S.gold>=cost?'#ffd27a':'#8a7448';c.fillRect(X(q.x)-3,Z(q.z)-3,6,6);}
   for(const w of o.ws)if(!w.done)dot(w.x,w.z,3.5,'#5fe9ff');
+  for(const a of o.alt||[])if(!a.done)dot(a.x,a.z,3.5,a.k==='curse'?'#ff4a6a':'#ffb04a');
   if(o.ped&&!o.ped.used){c.fillStyle='#c58aff';c.font='800 11px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('$',X(o.ped.x),Z(o.ped.z));}
   for(const m of S.mobs)if(!m.dead&&(m.type==='elite'||m.type==='boss'||m.gob))dot(m.x,m.z,m.type==='boss'?4.5:3,m.gob?'#ffd27a':m.type==='boss'?'#ff3355':'#ff9a3a');
   const g=o.gate,pu=.6+.4*Math.sin(performance.now()/200);c.save();c.translate(X(g.x),Z(g.z));c.rotate(PI/4);c.fillStyle=g.state==='open'?'#5fd0ff':`rgba(255,51,85,${pu})`;c.fillRect(-5,-5,10,10);c.strokeStyle='#fff';c.lineWidth=1.5;c.strokeRect(-5,-5,10,10);c.restore();
@@ -3282,6 +3323,7 @@ var WL=(()=>{
   const near=(q,r)=>Math.abs(q.x-P.x)<r&&Math.abs(q.z-P.z)<r*.8;
   for(const q of o.chests)if(!q.done&&near(q,18))txt(q.x,1.9,q.z,'🪙 '+cost,S.gold>=cost?'#ffd27a':'#c9a970');
   for(const w of o.ws)if(!w.done&&near(w,18))txt(w.x,4,w.z,w.p>0?Math.floor(w.p*100)+'%':'Waystone','#9ff4ff',12);
+  for(const a of o.alt||[])if(!a.done&&near(a,18))txt(a.x,a.k==='curse'?4.1:3.2,a.z,a.p>0?Math.floor(a.p*100)+'%':a.k==='curse'?'Altar of Ruin':'Trial Stone',a.k==='curse'?'#ff8a9a':'#ffd27a',12);
   if(o.ped&&!o.ped.used&&near(o.ped,18))txt(o.ped.x,3,o.ped.z,'Peddler','#d9b8ff',12);
   const g=o.gate;if(near(g,24))txt(g.x,7.2,g.z,g.state==='idle'?(g.p>0?'Summoning '+Math.floor(g.p*100)+'%':'Guardian Gate · stand here'):g.state==='open'?(g.p>0?'Travelling '+Math.floor(g.p*100)+'%':'Step in to travel'):'',g.state==='open'?'#9fe8ff':'#ff8a9a',13);
   // edge arrow to the gate when it is far away
@@ -3325,7 +3367,7 @@ var WL=(()=>{
   $('#stages').addEventListener('click',e=>{if(mode!=='wild')return;const tb=e.target.closest('.tier'),card=e.target.closest('.wmap');if(!card)return;const i=+card.dataset.i;if(!mapOpen(i)){AU.play('nope');return;}
    let t=tb?+tb.dataset.t:(i===sel.map?sel.tier:0);if(!tierOpen(i,t)){AU.play('nope');tb&&tb.classList.add('shake');return;}sel.map=i;sel.tier=t;save();if(BOARD&&BOARD.userData.id!==STAGES[i].id){SI=i;STG=STAGES[i];buildBoard(STG);}renderStages();AU.play('ui');});
   const cb=$('#chBtn');if(cb)cb.onclick=()=>{AU.play('ui');o.openCh();};}
- o.boot=()=>{bindLobby();if(mode==='wild'&&META.runs>0){SI=sel.map;STG=STAGES[SI];}renderStages();};
+ o.boot=()=>{bindLobby();banBind();if(mode==='wild'&&META.runs>0){SI=sel.map;STG=STAGES[SI];}renderStages();};
  Object.defineProperty(o,"lant",{get:()=>o._l});o.WP=WP;o.IT=IT;o.CH=CH;o.TIERS=TIERS;o.chk=chk;o.price=price;o.setMode=m=>{mode=m;save();};o.getMode=()=>mode;o.sel=sel;o.addWeapon=addWeapon;o.giveItem=giveItem;o.st=()=>st;o.decor=decor;
  /* open-map decoration for buildBoard (fills the same arrays the lane uses) */
  function decor(T,A){const {stones,rocks,tree,bush,bushC,tufts,tuftC,flw,flwC}=A;const lant=o._l=[];
