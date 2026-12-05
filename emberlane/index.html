@@ -574,6 +574,14 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 .chr strong{font-size:11.5px;font-weight:900;color:var(--gold);text-align:right;max-width:120px}
 .chr.done{opacity:.6;border-color:rgba(143,240,164,.4)}
 .chr.done i{color:#8ff0a4}
+.lsk i.si{position:relative;background:#0c0818 center/cover no-repeat;font-size:0;overflow:visible}
+.lsk i.si b{position:absolute;right:-4px;bottom:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;display:grid;place-items:center;font:800 9px/1 Nunito,system-ui,sans-serif;color:#fff;background:rgba(10,6,20,.92);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.lsk.ult i.si b,.lsk.sc i.si b{color:#ffe2a8;box-shadow:0 0 0 1px var(--gold)}
+.sk .ic{position:absolute;inset:0;border-radius:50%;background:center/cover no-repeat;pointer-events:none}
+.sk:has(.ic) .nm{position:absolute;left:0;right:0;bottom:7px;font-size:9px;opacity:0;transition:opacity .2s}
+.sk:has(.ic):hover .nm{opacity:1;text-shadow:0 1px 3px #000}
+.sk:has(.ic){background:#0c0818}
+.sk:has(.ic) .key{top:4px;padding:1px 6px;border-radius:7px;background:rgba(8,5,16,.7);color:#ffe2a8;line-height:1.2}
 </style>
 </head>
 <body>
@@ -704,6 +712,7 @@ const TRK=(()=>{const K='emberlane-trk',today=()=>{const d=new Date();return Mat
   // tier/difficulty/mode tracking: named once-per-device events so Meta counts unique players per tier (it can't break down params)
   tried(kind,val,p){st.tr=st.tr||{};const L=st.tr[kind]=st.tr[kind]||[];if(L.indexOf(val)<0){L.push(val);sv();if(L.length===2)once('Tried2'+kind,p);if(L.length===3)once('Tried3'+kind,p);}},
   once,base};})();
+const skIc=(id,k)=>'skicons/'+id+'-'+k+'.webp';
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const B0={x0:-25,x1:25,z0:-76,z1:62};
 const stage=$('#stage');
@@ -1039,7 +1048,7 @@ function renderHeroes(){if(isLocked(HEROES[pick]))pick='kael';const hs=Object.va
  const h=HEROES[pick],lob=$('#lobby');lob.style.setProperty('--hc',hex(h.c1));lob.style.setProperty('--ha',hex(h.aura));
  const img=$('#lartImg'),src='portraits/'+h.id+'.jpg';if(img.getAttribute('src')!==src){img.src=src;for(const s of['#lart','#linfo']){const el=$(s);el.classList.remove('in');void el.offsetWidth;el.classList.add('in');}}
  $('#lRole').textContent=h.role;$('#lName').textContent=h.name;$('#lTag').textContent=h.tag;$('#lCount').textContent=hs.filter(q=>!isLocked(q)).length+' of '+hs.length+' unlocked';
- $('#heroKit').innerHTML=['q','e','r'].map(k=>`<button class="lsk${k==='r'?' ult':''}${k===lobSk?' on':''}" data-k="${k}"><i>${k.toUpperCase()}</i><span>${h[k].n}</span></button>`).join('')+(SC?SC.kitBtn(h):'');
+ $('#heroKit').innerHTML=['q','e','r'].map(k=>`<button class="lsk${k==='r'?' ult':''}${k===lobSk?' on':''}" data-k="${k}"><i class="si" style="background-image:url(${skIc(h.id,k)})"><b>${k.toUpperCase()}</b></i><span>${h[k].n}</span></button>`).join('')+(SC?SC.kitBtn(h):'');
  $('#lSkD').innerHTML=SC?SC.desc(h):`<b>${h[lobSk].n}${lobSk==='r'?' · Ultimate':''}</b> ${h[lobSk].d}`;
  $('#startEmb').textContent=META.embers;renderStages();}
 $('#heroKit').addEventListener('click',e=>{const b=e.target.closest('.lsk');if(!b)return;lobSk=b.dataset.k;AU.play('ui');renderHeroes();});
@@ -1559,7 +1568,7 @@ function newGame(id){WL.pre();renderer.domElement.style.filter='';window.__joyRe
   rerolls:rk('rer'),chests:[],eliteT:75,endless:false,endStart:0,bossT:0,killsAtEnd:0,bossKilled:false,bonusEmbers:0,siphon:0,evos:[],allies:[],skulls:[],gold:0,corpses:[],beast:0,dying:[]};humanG=null;
  $('#hpName').textContent=H.name+' · '+H.role;
  stageSetup();
- $('#skills').innerHTML=['q','e','r'].map(k=>`<button class="sk${k==='r'?' ult':''}" data-k="${k}" aria-label="${H[k].n}"><span class="key">${k.toUpperCase()}</span><span class="nm">${H[k].n}</span><i class="ov"></i><b class="cd"></b></button>`).join('');
+ $('#skills').innerHTML=['q','e','r'].map(k=>`<button class="sk${k==='r'?' ult':''}" data-k="${k}" aria-label="${H[k].n}"><i class="ic" style="background-image:url(${skIc(H.id,k)})"></i><span class="key">${k.toUpperCase()}</span><span class="nm">${H[k].n}</span><i class="ov"></i><b class="cd"></b></button>`).join('');
  skPrev={};SC.onStart();FG.onStart();
  ['#top','#hpBox','#skills'].forEach(s=>$(s).hidden=false);
  ['#start','#end','#pause','#lvl','#settings','#forge','#qp','#gs','#swp'].forEach(s=>$(s).hidden=true);
@@ -2891,7 +2900,7 @@ const BAL=(()=>{
 const SW=(()=>{
  let offer=[];const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const cur=k=>((P.sw&&P.sw[k])?HEROES[P.sw[k]]:H)[k];
- function refresh(){document.querySelectorAll('#skills .sk').forEach(b=>{const k=b.dataset.k,s=cur(k),o=P.sw&&P.sw[k];b.querySelector('.nm').textContent=s.n;b.setAttribute('aria-label',s.n);b.classList.toggle('swp',!!o);b.style.setProperty('--sc',o?'#'+HEROES[o].aura.toString(16).padStart(6,'0'):'');});}
+ function refresh(){document.querySelectorAll('#skills .sk').forEach(b=>{const k=b.dataset.k,s=cur(k),o=P.sw&&P.sw[k];b.querySelector('.nm').textContent=s.n;b.setAttribute('aria-label',s.n);{const ic=b.querySelector('.ic');if(ic&&k!=='f')ic.style.backgroundImage='url('+skIc((P.sw&&P.sw[k])||H.id,k)+')';}b.classList.toggle('swp',!!o);b.style.setProperty('--sc',o?'#'+HEROES[o].aura.toString(16).padStart(6,'0'):'');});}
  function queue(){if(!S||S.endless)return;S.swq=(S.swq||0)+1;}
  function tick(){if(S&&S.swq&&!S.paused&&!S.over&&!S.pend)open();}
  function open(){S.swq--;S.paused=true;window.__joyRel&&__joyRel();AU.duck(true);GR.vib(20);
@@ -3065,10 +3074,10 @@ var SC=(()=>{
   const seq=[[0,'q'],[.35,'e'],[.7,'q'],[1.05,'r'],[1.75,'fin']];let i=0;
   fxAdd({dur:1.8,mesh:new THREE.Object3D(),up(f){while(i<seq.length&&f.t>=seq[i][0]){const s=seq[i++][1];if(s==='fin')finisher();else step(s);}},end(){while(i<seq.length){const s=seq[i++][1];if(s==='fin')finisher();else step(s);}}});}
  function onStart(){P.cd.f=CD;if(!own(H.id))return;const b=document.createElement('button');b.className='sk sc';b.dataset.k='f';b.setAttribute('aria-label',H.f.n);
-  b.innerHTML=`<span class="key">F</span><span class="nm">${H.f.n}</span><i class="ov"></i><b class="cd"></b>`;$('#skills').prepend(b);}
+  b.innerHTML=`<i class="ic" style="background-image:url(${skIc(H.id,'f')})"></i><span class="key">F</span><span class="nm">${H.f.n}</span><i class="ov"></i><b class="cd"></b>`;$('#skills').prepend(b);}
  /* lobby: the 4th kit button + buy */
  let cf=null;
- function kitBtn(h){const lk=!own(h.id);return `<button class="lsk sc${lk?' lk':''}${lobSk==='f'?' on':''}" data-k="f"><i>F</i><span>${h.f.n} · Super combo</span>${lk?`<em class="emb">${PRICE}</em>`:''}</button>`;}
+ function kitBtn(h){const lk=!own(h.id);return `<button class="lsk sc${lk?' lk':''}${lobSk==='f'?' on':''}" data-k="f"><i class="si" style="background-image:url(${skIc(h.id,'f')})"><b>F</b></i><span>${h.f.n} · Super combo</span>${lk?`<em class="emb">${PRICE}</em>`:''}</button>`;}
  function desc(h){if(lobSk!=='f')return `<b>${h[lobSk].n}${lobSk==='r'?' · Ultimate':''}</b> ${h[lobSk].d}`;
   let s=`<b>${h.f.n} · Super combo</b> ${h.f.d}`;
   if(own(h.id))s+=`<br><span class="scown">✓ Owned. Press F or tap the gold button in battle.</span>`;
