@@ -664,7 +664,7 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
    <div class="mpms"><button class="mpm" data-m="coop"><em>🛡️</em><b>Co-op</b><span>Clear stages side by side. Creeps are tougher, heals and shields reach your friend, and you can pull each other up.</span></button>
    <button class="mpm" data-m="duel"><em>⚔️</em><b>1v1 Duel</b><span>Start at opposite ends. Farm creeps to level up fast, then hunt each other. A burning ring closes in after 2:30.</span></button></div>
    <div id="mpInv" hidden><small>Your invite code</small><div id="mpCode"></div><span id="mpLink"></span><div class="mprow"><button class="ghost" id="mpCopy">Copy link</button><button class="ghost" id="mpShare">📤 Share</button></div></div>
-   <p id="mpStat"></p>
+   <p id="mpStat"></p><small id="mpVer" style="display:block;text-align:center;opacity:.45;font-size:11px;margin-top:6px"></small>
    <div class="mprow"><button class="big" id="mpGo">Create invite</button><button class="ghost" id="mpClose">Back</button></div>
    <div id="mpJoinBox"><p>Got a code from a friend?</p><div class="mprow"><input id="mpIn" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Invite code"><button class="ghost" id="mpJoin">Join</button></div></div>
   </div>
@@ -689,7 +689,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-05-coop2',NETV=2;
+const BUILD='2026-12-05-nopause3',NETV=3;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1374,7 +1374,7 @@ var NET=(()=>{
   else if(N.st==='wait')b.innerHTML=`<i>⏳</i><span><b>Invite code ${N.code}</b><small>Waiting for your friend to join</small></span><button class="ghost" id="mpLeave">Cancel</button>`;
   const pl=$('#play');if(pl&&!S){if(on&&!N.host){pl.textContent='Waiting for your friend to start';pl.disabled=true;}else{pl.disabled=false;pl.textContent=on?(N.mode==='duel'?'Start the duel':'Start co-op'):'Battle';}}
   const lv=$('#mpLeave');if(lv)lv.onclick=()=>{AU.play('ui');leave();ui();};}
- function ui(){const m=$('#mp');if(!m)return;const on=connected();
+ function ui(){const m=$('#mp');if(!m)return;const vv=$('#mpVer');if(vv)vv.textContent='Version '+BUILD.slice(11)+' · both players need the same version';const on=connected();
   m.querySelectorAll('.mpm').forEach(b=>b.classList.toggle('on',b.dataset.m===N.mode));
   const link=location.origin+location.pathname+'?join='+N.code;
   $('#mpInv').hidden=!(N.host&&N.code&&N.peer);$('#mpCode').textContent=N.code;$('#mpLink').textContent=link.replace(/^https?:\/\//,'');
@@ -1394,7 +1394,7 @@ var NET=(()=>{
  function boot(){init();lobby();}
  // ---------- messages ----------
  function onMsg(m){if(!m||!m.t)return;const t=m.t;
-  if(t==='hi'&&(m.v||1)!==NETV){const old=(m.v||1)<NETV;status(old?'Your friend has an older version of the game. Ask them to close the page and open the invite link again.':'You have an older version of the game. Close this page and open the link again.','err');track('MpVersionMismatch',{mine:NETV,theirs:m.v||1});}
+  if(t==='hi'&&(m.v||1)!==NETV){const old=(m.v||1)<NETV;status(old?'Your friend has an older version of the game. Ask them to close the page and open the invite link again.':'You have an older version of the game. Close this page and open the link again.','err');track('MpVersionMismatch',{mine:NETV,theirs:m.v||1});try{banner(old?'Friend has an old version':'Your game is out of date',old?'Ask them to close the page and reopen the invite link':'Close this page and open the link again');}catch(e){}}
   if(t==='hi'||t==='hero'){N.fHero=HEROES[m.hero]?m.hero:'kael';N.fUp=m.up||{};N.fSc=m.sc||{};loadHero(N.fHero);if(t==='hi'&&!N.host&&m.mode)N.mode=m.mode;lobby();ui();return;}
   if(t==='mode'){N.mode=m.mode;lobby();ui();return;}
   if(t==='start'){if(!N.host)startGuest(m);return;}
@@ -1451,7 +1451,7 @@ var NET=(()=>{
   banner(N.duel?'Duel!':'Co-op: '+STG.n,N.duel?'Farm the creeps on your side, then hunt your friend':'Creeps are tougher. Heal and shield each other');}
  function mkP(){return{x:0,z:48,hp:H.hp,maxHp:H.hp+12*rk('vit'),regen:.6+.5*rk('grt'),spd:H.spd*(1+.04*rk('swi')),dmg:1+.06*rk('mig'),as:H.as,area:1,cdr:1,multi:0,ls:0,mag:4.5*(1+.15*rk('mag')),face:PI,mdir:[0,-1],atkT:0,inv:0,buff:{},cd:{q:0,e:0,r:0,f:60},rank:{q:1,e:1,r:1},dash:null,stormT:0,spin:0,sqT:0,sq:[1.25,.75],evo:{},xpMul:1+.1*rk('ins'),echoT:0,novaT:3.5,tempT:0};}
  // ---------- per frame ----------
- function remoteTick(dt){if(!N.on)return;const r=N.R;use(r);if(N.host&&!N.duel&&(N.rLv>0||N.rSw>0||r.s.pend>0))P.inv=Math.max(P.inv||0,.6);
+ function remoteTick(dt){if(!N.on)return;const r=N.R;use(r);if(N.host&&(N.rLv>0||N.rSw>0||r.s.pend>0))P.inv=Math.max(P.inv||0,.6);
   if(!P.down){const k=1-Math.exp(-dt*(N.vis?12:18)),ox=P.x,oz=P.z;S.moving=!!r.mv;if(r.mdir)P.mdir=r.mdir;
    pTick(dt,0,0,true);
    P.x=ox+(r.tx-ox)*k;P.z=oz+(r.tz-oz)*k;P.vx=(P.x-ox)/Math.max(dt,1e-3);P.vz=(P.z-oz)/Math.max(dt,1e-3);hero.position.set(P.x,0,P.z);
@@ -1475,9 +1475,9 @@ var NET=(()=>{
  function post(){if(!N.on||!N.pendEnd||N.vis)return;const w=N.pendEnd==='win';N.pendEnd=null;use(N.L);end(w);}
  function endGuard(win){if(!N.on)return false;if(N.vis)return !N.allowEnd;if(N.cur!==N.L){N.pendEnd=win?'win':'lose';return true;}
   send({t:'end',win:N.duel?!win:win});if(N.R&&N.R.ring){world.remove(N.R.ring);N.R.ring=null;}return false;}
- function hold(){if(!N.on)return false;if(N.host)return N.duel?(N.rLv>0||N.rSw>0):false;return !!N.hostHold;}
+ function hold(){if(!N.on)return false;if(N.host)return false;return !!N.hostHold;}
  // co-op: the host is on a boon / swap / chest pick screen, but the match keeps running for the friend
- function coopPick(){return !!(N.on&&!N.duel&&N.host&&S&&S.paused&&!S.over&&(!$('#lvl').hidden||!$('#swp').hidden)&&$('#pause').hidden&&$('#settings').hidden);}
+ function coopPick(){return !!(N.on&&N.host&&S&&S.paused&&!S.over&&(!$('#lvl').hidden||!$('#swp').hidden)&&$('#pause').hidden&&$('#settings').hidden);}
  function orbs(dt){let gl=0,gr=0,big=false;const L_=N.L.P,R_=N.R.P;
   for(const o of S.orbs){const dl=L_.down?1e9:Math.hypot(L_.x-o.x,L_.z-o.z),dr=R_.down?1e9:Math.hypot(R_.x-o.x,R_.z-o.z),toL=dl<=dr,T=toL?L_:R_,d=toL?dl:dr,mag=T.mag;
    if(d<mag||o.pull){o.pull=1;const dx=T.x-o.x,dz=T.z-o.z,sp=(16+(o.pt=(o.pt||0)+dt)*30)*dt;o.x+=dx/(d||1)*Math.min(sp,d);o.z+=dz/(d||1)*Math.min(sp,d);}
