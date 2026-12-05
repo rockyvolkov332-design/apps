@@ -1326,20 +1326,39 @@ var NET=(()=>{
  const code5=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s;};
  const pid=c=>'emberlane-v1-'+c.toLowerCase();
  function status(t,cls){N.st=cls||N.st;const el=$('#mpStat');if(el){el.textContent=t;el.dataset.s=cls||'';}lobby();}
- async function host(mode){leave(true);N.mode=mode;N.host=true;N.code=code5();status('Opening a room…','busy');ui();
-  try{await loadLib();}catch(e){status('Could not load the online module. Check your connection.','err');return;}
-  const p=new Peer(pid(N.code),{config:ICE,debug:0});N.peer=p;
-  p.on('open',()=>{status('Waiting for your friend to join…','wait');ui();});
+ const NETERR={'network':1,'server-error':1,'socket-error':1,'socket-closed':1,'disconnected':1};
+ function hostPeer(mode,tries){const code=N.code;const p=new Peer(pid(code),{config:ICE,debug:0});N.peer=p;
+  p.on('open',()=>{N.hTries=0;if(!connected())status('Waiting for your friend to join…','wait');ui();});
   p.on('connection',c=>{if(N.conn&&N.conn.open){c.close();return;}wire(c);});
-  p.on('error',e=>{if(e.type==='unavailable-id'){N.code=code5();leave(true);host(mode);return;}status('Connection problem ('+e.type+'). Try again.','err');});}
+  // phones drop the signalling socket when the page goes to the background (e.g. tapping Share): reconnect and keep the same code
+  p.on('disconnected',()=>{if(N.peer!==p||p.destroyed)return;setTimeout(()=>{if(N.peer===p&&!p.destroyed&&p.disconnected){try{p.reconnect();}catch(e){}}},800);});
+  p.on('error',e=>{if(N.peer!==p)return;
+   if(e.type==='unavailable-id'){ // our old id is still held by the server after a drop: retry the same code a few times, then a new one
+    if((tries||0)<6){try{p.destroy();}catch(_){}N.peer=null;status('Reconnecting your room…','busy');setTimeout(()=>{if(!N.peer&&N.host&&N.code===code)hostPeer(mode,(tries||0)+1);},2500);return;}
+    N.code=code5();leave(true);host(mode);return;}
+   if(NETERR[e.type]){N.hTries=(N.hTries||0)+1;if(N.hTries<=8){status('Reconnecting your room…','busy');setTimeout(()=>{if(N.peer!==p)return;if(p.destroyed){N.peer=null;hostPeer(mode,0);}else if(p.disconnected){try{p.reconnect();}catch(_){}}},1500*Math.min(N.hTries,4));return;}}
+   status('Connection problem ('+e.type+'). Try again.','err');});}
+ async function host(mode){leave(true);N.mode=mode;N.host=true;N.code=code5();N.hTries=0;status('Opening a room…','busy');ui();
+  try{await loadLib();}catch(e){status('Could not load the online module. Check your connection.','err');return;}
+  hostPeer(mode,0);}
+ // back from the share sheet / another app: revive the room straight away
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const p=N.peer;if(!p)return;
+  if(p.destroyed){if(N.host&&N.code&&!connected()){N.peer=null;hostPeer(N.mode,0);}else if(!N.host&&N.code&&!connected())join(N.code);}
+  else if(p.disconnected){try{p.reconnect();}catch(e){}}});
  async function join(code){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){status('Type the 5 letter code from your friend.','err');return;}
   leave(true);N.host=false;N.code=code;status('Joining '+code+'…','busy');ui();
   try{await loadLib();}catch(e){status('Could not load the online module. Check your connection.','err');return;}
-  const p=new Peer({config:ICE,debug:0});N.peer=p;
-  p.on('open',()=>{const c=p.connect(pid(code),{reliable:true});wire(c);setTimeout(()=>{if(!N.conn||!N.conn.open)status('No room with that code. Check it and try again.','err');},9000);});
-  p.on('error',e=>status(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem ('+e.type+'). Try again.','err'));}
- function wire(c){c.on('open',()=>{N.conn=c;status('Connected','ok');send({t:'hi',hero:pick,up:META.up,sc:META.sc||{},mode:N.mode});N.sent='';AU.play('evo');ui();track('MpConnect',{host:N.host?1:0,mode:N.mode});});
-  c.on('data',onMsg);c.on('close',()=>{N.conn=null;if(N.on&&S&&!S.over){banner('Your friend left','The battle continues on your own');solo();}status(N.host?'Your friend left. Waiting for them to rejoin…':'Disconnected.',N.host?'wait':'err');ui();});
+  const p=new Peer({config:ICE,debug:0});N.peer=p;const t0=Date.now();let tries=0;
+  // the host may be reconnecting (their phone was in WhatsApp): keep knocking for ~40 s before giving up
+  const knock=()=>{if(N.peer!==p||p.destroyed||connected())return;tries++;const c=p.connect(pid(code),{reliable:true});wire(c);
+   setTimeout(()=>{if(N.peer!==p||connected())return;if(Date.now()-t0<40000){status(tries>1?'Waiting for your friend\'s room… (make sure their game is open)':'Joining '+code+'…','busy');knock();}else status('No room with that code. Ask your friend to open the game and try again.','err');},6000);};
+  p.on('open',knock);
+  p.on('disconnected',()=>{setTimeout(()=>{if(N.peer===p&&!p.destroyed&&p.disconnected){try{p.reconnect();}catch(e){}}},800);});
+  p.on('error',e=>{if(N.peer!==p)return;if(e.type==='peer-unavailable'){if(Date.now()-t0<40000){status('Waiting for your friend\'s room… (make sure their game is open)','busy');return;}status('No room with that code. Ask your friend to open the game and try again.','err');return;}
+   if(NETERR[e.type]&&Date.now()-t0<40000){status('Reconnecting…','busy');setTimeout(()=>{if(N.peer===p&&!connected()){if(p.destroyed)join(code);else if(p.disconnected){try{p.reconnect();}catch(_){}}}},2000);return;}
+   status('Connection problem ('+e.type+'). Try again.','err');});}
+ function wire(c){c.on('open',()=>{c._was=1;N.conn=c;status('Connected','ok');send({t:'hi',hero:pick,up:META.up,sc:META.sc||{},mode:N.mode});N.sent='';AU.play('evo');ui();track('MpConnect',{host:N.host?1:0,mode:N.mode});});
+  c.on('data',onMsg);c.on('close',()=>{if(N.conn&&N.conn!==c)return;if(!N.conn&&!c._was)return;N.conn=null;if(N.on&&S&&!S.over){banner('Your friend left','The battle continues on your own');solo();}status(N.host?'Your friend left. Waiting for them to rejoin…':'Disconnected.',N.host?'wait':'err');ui();});
   c.on('error',()=>{});}
  function send(o){if(N.conn&&N.conn.open){try{N.conn.send(o);}catch(e){}}}
  function leave(keep){try{N.conn&&N.conn.close();}catch(e){}try{N.peer&&N.peer.destroy();}catch(e){}N.conn=null;N.peer=null;if(!keep){N.code='';N.st='idle';N.fHero=null;}if(N.on)solo();lobby();}
