@@ -7,7 +7,7 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(n => { const c = n.clone(); caches.open(C).then(x => x.put('./', c)); return n; })
+    e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(n => { const c = n.clone(); caches.open(C).then(x => x.put('./', c)); return n; })
       .catch(() => caches.match('./')));
     return;
   }

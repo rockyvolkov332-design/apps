@@ -689,6 +689,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
+const BUILD='2026-12-05-coop2',NETV=2;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1358,7 +1359,7 @@ var NET=(()=>{
   p.on('error',e=>{if(N.peer!==p)return;if(e.type==='peer-unavailable'){ua=true;if(Date.now()-t0<40000){status('Waiting for your friend\'s room… (make sure their game is open)','busy');return;}status('No room with that code. Ask your friend to open the game and try again.','err');return;}
    if(NETERR[e.type]&&Date.now()-t0<40000){status('Reconnecting…','busy');setTimeout(()=>{if(N.peer===p&&!connected()){if(p.destroyed)join(code);else if(p.disconnected){try{p.reconnect();}catch(_){}}}},2000);return;}
    status('Connection problem ('+e.type+'). Try again.','err');});}
- function wire(c){c.on('open',()=>{c._was=1;N.conn=c;status('Connected','ok');send({t:'hi',hero:pick,up:META.up,sc:META.sc||{},mode:N.mode});N.sent='';AU.play('evo');ui();track('MpConnect',{host:N.host?1:0,mode:N.mode});});
+ function wire(c){c.on('open',()=>{c._was=1;N.conn=c;status('Connected','ok');send({t:'hi',hero:pick,up:META.up,sc:META.sc||{},mode:N.mode,v:NETV});N.sent='';AU.play('evo');ui();track('MpConnect',{host:N.host?1:0,mode:N.mode});});
   c.on('data',onMsg);c.on('close',()=>{if(N.conn&&N.conn!==c)return;if(!N.conn&&!c._was)return;N.conn=null;if(N.on&&S&&!S.over){banner('Your friend left','The battle continues on your own');solo();}status(N.host?'Your friend left. Waiting for them to rejoin…':'Disconnected.',N.host?'wait':'err');ui();});
   c.on('error',()=>{});}
  function send(o){if(N.conn&&N.conn.open){try{N.conn.send(o);}catch(e){}}}
@@ -1393,6 +1394,7 @@ var NET=(()=>{
  function boot(){init();lobby();}
  // ---------- messages ----------
  function onMsg(m){if(!m||!m.t)return;const t=m.t;
+  if(t==='hi'&&(m.v||1)!==NETV){const old=(m.v||1)<NETV;status(old?'Your friend has an older version of the game. Ask them to close the page and open the invite link again.':'You have an older version of the game. Close this page and open the link again.','err');track('MpVersionMismatch',{mine:NETV,theirs:m.v||1});}
   if(t==='hi'||t==='hero'){N.fHero=HEROES[m.hero]?m.hero:'kael';N.fUp=m.up||{};N.fSc=m.sc||{};loadHero(N.fHero);if(t==='hi'&&!N.host&&m.mode)N.mode=m.mode;lobby();ui();return;}
   if(t==='mode'){N.mode=m.mode;lobby();ui();return;}
   if(t==='start'){if(!N.host)startGuest(m);return;}
@@ -2761,6 +2763,8 @@ const GR=(()=>{
  addEventListener('appinstalled',()=>{track('AppInstalled',{});bip=null;menu();});
  if(standalone&&!IS_APP)TRK.once('PlayFromHomeScreen');
  if(!IS_APP&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+ // phones can hold a 10-minute-old copy of the page: if a newer build is live, reload into it before playing
+ if(!IS_APP&&location.protocol==='https:')addEventListener('load',()=>{fetch(location.pathname+'?bv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||S||NET.connected())return;const u=new URL(location.href);if(u.searchParams.get('b')===m[1])return;u.searchParams.set('b',m[1]);track('StaleReload',{from:BUILD,to:m[1]});location.replace(u.toString());}).catch(()=>{});});
  const canInstall=()=>!IS_APP&&!standalone&&META.runs>=1&&(bip||isIOS);
  function doInstall(){track('InstallTap',{ios:isIOS?1:0});
   if(bip){bip.prompt();bip.userChoice.then(c=>{track('InstallChoice',{outcome:c.outcome});bip=null;menu();}).catch(()=>{});return;}
