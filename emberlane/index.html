@@ -1449,7 +1449,7 @@ var NET=(()=>{
   banner(N.duel?'Duel!':'Co-op: '+STG.n,N.duel?'Farm the creeps on your side, then hunt your friend':'Creeps are tougher. Heal and shield each other');}
  function mkP(){return{x:0,z:48,hp:H.hp,maxHp:H.hp+12*rk('vit'),regen:.6+.5*rk('grt'),spd:H.spd*(1+.04*rk('swi')),dmg:1+.06*rk('mig'),as:H.as,area:1,cdr:1,multi:0,ls:0,mag:4.5*(1+.15*rk('mag')),face:PI,mdir:[0,-1],atkT:0,inv:0,buff:{},cd:{q:0,e:0,r:0,f:60},rank:{q:1,e:1,r:1},dash:null,stormT:0,spin:0,sqT:0,sq:[1.25,.75],evo:{},xpMul:1+.1*rk('ins'),echoT:0,novaT:3.5,tempT:0};}
  // ---------- per frame ----------
- function remoteTick(dt){if(!N.on)return;const r=N.R;use(r);
+ function remoteTick(dt){if(!N.on)return;const r=N.R;use(r);if(N.host&&!N.duel&&(N.rLv>0||N.rSw>0||r.s.pend>0))P.inv=Math.max(P.inv||0,.6);
   if(!P.down){const k=1-Math.exp(-dt*(N.vis?12:18)),ox=P.x,oz=P.z;S.moving=!!r.mv;if(r.mdir)P.mdir=r.mdir;
    pTick(dt,0,0,true);
    P.x=ox+(r.tx-ox)*k;P.z=oz+(r.tz-oz)*k;P.vx=(P.x-ox)/Math.max(dt,1e-3);P.vz=(P.z-oz)/Math.max(dt,1e-3);hero.position.set(P.x,0,P.z);
@@ -1473,7 +1473,9 @@ var NET=(()=>{
  function post(){if(!N.on||!N.pendEnd||N.vis)return;const w=N.pendEnd==='win';N.pendEnd=null;use(N.L);end(w);}
  function endGuard(win){if(!N.on)return false;if(N.vis)return !N.allowEnd;if(N.cur!==N.L){N.pendEnd=win?'win':'lose';return true;}
   send({t:'end',win:N.duel?!win:win});if(N.R&&N.R.ring){world.remove(N.R.ring);N.R.ring=null;}return false;}
- function hold(){if(!N.on)return false;if(N.host)return N.rLv>0||N.rSw>0;return !!N.hostHold;}
+ function hold(){if(!N.on)return false;if(N.host)return N.duel?(N.rLv>0||N.rSw>0):false;return !!N.hostHold;}
+ // co-op: the host is on a boon / swap / chest pick screen, but the match keeps running for the friend
+ function coopPick(){return !!(N.on&&!N.duel&&N.host&&S&&S.paused&&!S.over&&(!$('#lvl').hidden||!$('#swp').hidden)&&$('#pause').hidden&&$('#settings').hidden);}
  function orbs(dt){let gl=0,gr=0,big=false;const L_=N.L.P,R_=N.R.P;
   for(const o of S.orbs){const dl=L_.down?1e9:Math.hypot(L_.x-o.x,L_.z-o.z),dr=R_.down?1e9:Math.hypot(R_.x-o.x,R_.z-o.z),toL=dl<=dr,T=toL?L_:R_,d=toL?dl:dr,mag=T.mag;
    if(d<mag||o.pull){o.pull=1;const dx=T.x-o.x,dz=T.z-o.z,sp=(16+(o.pt=(o.pt||0)+dt)*30)*dt;o.x+=dx/(d||1)*Math.min(sp,d);o.z+=dz/(d||1)*Math.min(sp,d);}
@@ -1492,7 +1494,7 @@ var NET=(()=>{
   for(const s of S.structs)st.push(Math.round(s.hp),s.dead?1:0,s.shield?1:0);
   for(const p of S.eshots)e.push(q(p.x),q(p.y),q(p.z),0);for(const b of S.bul)e.push(q(b.x),12,q(b.z),1);
   for(const ch of S.chests){if(ch.id==null)ch.id=S.cid=(S.cid||0)+1;c.push(ch.id,q(ch.x),q(ch.z));}
-  const msg={t:'s',tm:Math.round(S.t*100)/100,ps:(S.paused||hold())?1:0,
+  const msg={t:'s',tm:Math.round(S.t*100)/100,ps:((S.paused&&!coopPick())||hold())?1:0,
    h:[q(L_.x),q(L_.z),Math.round(L_.face*100),Math.round(L_.hp),Math.round(L_.maxHp),L_.down?1:0,S.lvl,bf(L_),Math.round((L_.rev||0)*10)],
    g:[Math.round(R_.hp),Math.round(R_.maxHp),R_.down?1:0,rs.lvl,Math.round(rs.xp*10)/10,rs.need,rs.kills,rs.streak||0,rs.maxStreak||0,Math.round((R_.chill||0)*10)/10,bf(R_),Math.round(R_.downT||0),Math.round((R_.rev||0)*10),rs.rerolls||0],
    m,st,e,c,sh:S.shrines.map(s=>Math.round(s.cd*10)/10),al:S.altars.map(a=>[Math.round(a.p*100),a.done?1:0]),tw:S.towers,bk:S.bossKilled?1:0,gg:S.gobGot?1:0,gu:S.gust?[Math.round(S.gust*10)/10,S.gustDir]:0,ts:Math.round((S.tstop||0)*10)/10};
@@ -1555,7 +1557,7 @@ var NET=(()=>{
   nctx.font='800 11px "Nunito Sans",system-ui,sans-serif';nctx.textAlign='center';nctx.textBaseline='bottom';nctx.lineWidth=3;nctx.strokeStyle='rgba(20,10,24,.9)';const t=(N.duel?'Rival':'Friend')+' · Lv '+(sv(N.R,'lvl')||1);nctx.strokeText(t,x,y-h/2-3);nctx.fillStyle=N.duel?'#ffb0b8':'#bfe3ff';nctx.fillText(t,x,y-h/2-3);}
  function toMenuHook(){if(N.on){N.on=false;N.vis=false;N.R=null;N.cur=null;N.ring=null;$('#mpHud').hidden=true;$('#mpWait').hidden=true;}lobby();}
  function sendPick(){if(connected()&&N.sent!==pick){N.sent=pick;send({t:'hero',hero:pick,up:META.up,sc:META.sc||{}});}}
- return{get dueling(){return (N.on||N.starting)&&N.mode==='duel'},shr(){return N.starting?N.shr:null},get on(){return N.on},get vis(){return N.vis},get duel(){return N.on&&N.duel},get host(){return N.host},get cur(){return N.cur},get L(){return N.L},get R(){return N.R},isR,within,each,team,ally,teamHeal,teamBuff,hurt,hurtAt,hitAny,near,ctxOf,alt,spawnP,foe,pvp,boot,lobbyPlay,again,next,remoteTick,downTick,died,post,endGuard,hold,orbs,fx,duelTick,mobVis,altVis,frame,bars,toMenuHook,sendPick,pickOut,castOut,swapOut,swq,ev,ban,lobby,leave,connected,_N:N};
+ return{coopPick,get dueling(){return (N.on||N.starting)&&N.mode==='duel'},shr(){return N.starting?N.shr:null},get on(){return N.on},get vis(){return N.vis},get duel(){return N.on&&N.duel},get host(){return N.host},get cur(){return N.cur},get L(){return N.L},get R(){return N.R},isR,within,each,team,ally,teamHeal,teamBuff,hurt,hurtAt,hitAny,near,ctxOf,alt,spawnP,foe,pvp,boot,lobbyPlay,again,next,remoteTick,downTick,died,post,endGuard,hold,orbs,fx,duelTick,mobVis,altVis,frame,bars,toMenuHook,sendPick,pickOut,castOut,swapOut,swq,ev,ban,lobby,leave,connected,_N:N};
 })();
 
 const keys={},joy={x:0,z:0};
@@ -2469,6 +2471,7 @@ function update(dt){
  S.t+=dt;tutTick(dt);TRK.tick(dt);
  let mx=0,mz=0;if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)mz--;if(keys.s||keys.arrowdown)mz++;mx+=joy.x;mz+=joy.z;if(P.root>0){P.root-=dt;mx=mz=0;}
  const ml=Math.hypot(mx,mz);S.moving=ml>.15;if(ml>1){mx/=ml;mz/=ml;}if(S.moving)P.mdir=[mx/ml,mz/ml];
+ if(NET.coopPick()){mx=mz=0;S.moving=false;P.inv=Math.max(P.inv||0,.6);}
  if(P.down){mx=mz=0;S.moving=false;}pTick(dt,mx,mz,false);NET.remoteTick(dt);
  // mobs
  for(const m of S.mobs){if(m.dead)continue;if(NET.vis){NET.mobVis(m,dt);continue;}if(S.tstop>0){m.hit=Math.max(0,m.hit-dt);if(BIG[m.type]&&m.bar)setBar(m.bar,m.hp/m.maxHp);continue;}const TP=NET.on?NET.near(m.x,m.z):P;const dx=TP.x-m.x,dz=TP.z-m.z,d=Math.hypot(dx,dz)||1e-3;m.slow-=dt;m.age+=dt;const sp=m.spd*(m.slow>0?.4:1);
@@ -2563,7 +2566,7 @@ function drawHeroBar(){_v.set(P.x,2.75,P.z).project(cam);if(_v.z>1)return;const 
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(window.__manual){requestAnimationFrame(frame);return;} // debug recorder drives frames itself
- NET.frame(dt);if(S&&!S.paused&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);GR.tick(dt);SW.tick();}
+ NET.frame(dt);if(S&&(!S.paused||NET.coopPick())&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);GR.tick(dt);SW.tick();}
  if(S&&S.over&&hero&&hero.rig.mix)hero.rig.mix.update(dt);
  if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;AU.setMood(Math.min(1,S.mobs.length/90),S.mobs.some(m=>m.type==='boss'));}else AU.setMood(0,false);
  if(!S){const a=now/5000;cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);allyC.rotation.y+=dt;AMB.tick(dt,0,10,now/1000);}else{camera(dt);AMB.tick(dt,P.x,P.z,S.t);}
@@ -3568,7 +3571,7 @@ var FS=(()=>{const o={};let armed=0,tm=null,n=3;
  return o;})();
 
 GR.boot();WL.boot();FS.boot();PR.boot();SW.boot();SC.boot();HIST.boot();renderHeroes();NET.boot();setInterval(()=>{NET.sendPick();if(!S)NET.lobby();},700);
-if(location.hash==='#debug')window.EB={WL,NET,AU,get keys(){return keys},damage:(e,d)=>damage(e,d),GR,PR,SW,BAL,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){NET.frame(dt);if(S&&!S.paused&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);if(!window.__norender)renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
+if(location.hash==='#debug')window.EB={WL,NET,AU,get keys(){return keys},damage:(e,d)=>damage(e,d),GR,PR,SW,BAL,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){NET.frame(dt);if(S&&(!S.paused||NET.coopPick())&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);if(!window.__norender)renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
 })();
 </script>
 </body>
