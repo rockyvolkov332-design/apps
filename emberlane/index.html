@@ -1248,8 +1248,12 @@ function bakeMob(k,g){let sm=null;g.scene.traverse(o=>{if(o.isSkinnedMesh&&!sm)s
  body.userData.u=U;ol.userData.u=U;
  const im=pool(bg,body,CAP),io=pool(bg,ol,CAP);io.instanceMatrix=im.instanceMatrix;colored(im);
  const runRate=1/(run.duration||1);return{im,io,anim,runRate,ht:MHT[k],dbg:[y0,y1,V,sw.array.constructor.name,sw.normalized,si.array.constructor.name]};}
+// first load: the hero model goes first (it used to arrive last on slow phones), with the grunt beside it; the other creeps follow two at a time, early types first
 function loadMobs(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
- for(const k of['grunt','runner','brute','archer','bomber','elite','boss'])L.load('mobs/'+k+'.glb',g=>{try{if(BIG[k])MBIG[k]=g;else{const r=bakeMob(k,g);if(r)MV[k]=r;}}catch(e){console.warn('mob',k,e);}},null,()=>{});}
+ const one=k=>new Promise(res=>L.load('mobs/'+k+'.glb',g=>{try{if(BIG[k])MBIG[k]=g;else{const r=bakeMob(k,g);if(r)MV[k]=r;}}catch(e){console.warn('mob',k,e);}res();},null,()=>res()));
+ const Q=['runner','archer','brute','bomber','elite','boss'];let go=false;const t0=Date.now();one('grunt');
+ const run=async()=>{for(let i=0;i<Q.length;i+=2)await Promise.all(Q.slice(i,i+2).map(one));};
+ (function wait(){if(go)return;if(Object.values(HM).some(h=>h&&!h.loading)||Date.now()-t0>6000){go=true;run();}else setTimeout(wait,120);})();}
 function bigGlb(k){const G0=MBIG[k],g=new THREE.Group(),b=new THREE.Group();g.add(b);g.add(shadow(.6*MOB[k].size));g.body=b;
  const m=THREE.SkeletonUtils.clone(G0.scene);m.updateMatrixWorld(true);const he=m.getObjectByName('head_end')||m.getObjectByName('Head'),hv=new THREE.Vector3();if(he)he.getWorldPosition(hv);m.scale.setScalar(MHT[k]*.86/Math.max(.1,hv.y||MHT[k]));b.add(m);
  m.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol){o.frustumCulled=false;const map=o.material.map;if(map)map.encoding=THREE.LinearEncoding;
