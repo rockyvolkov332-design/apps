@@ -769,7 +769,7 @@ const AU=(()=>{
  let ctx=null,master,sfxBus,musBus,duck,noiseBuf,layers={},nextT=0,step=0,timer=0,intensity=0,boss=false;
  const last={};let voices=0;
  const toGain=v=>v*v; // slider is perceptual: square it, 0 mutes
- function init(){if(ctx){if(ctx.state==='suspended')ctx.resume();return;}
+ function init(){if(ctx){if(ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>{});return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
   master=ctx.createGain();master.gain.value=.8;master.connect(comp);comp.connect(ctx.destination);
@@ -829,7 +829,7 @@ const AU=(()=>{
   const t=ctx.currentTime;layers.hat.gain.setTargetAtTime(intensity>.22||boss?.5:0,t,.8);layers.arp.gain.setTargetAtTime(boss||intensity>.75?.45:0,t,1.2);}
  return{init,vol,play:(n,a)=>{if(ctx&&S[n])S[n](a);},setMood(i,b){intensity=i;boss=b;},duck(on){if(ctx)duck.gain.setTargetAtTime(on?.3:1,ctx.currentTime,.15);},get ctx(){return ctx}};
 })();
-addEventListener('pointerdown',()=>AU.init(),{capture:true});addEventListener('keydown',()=>AU.init(),{capture:true});
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>AU.init(),{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.ctx)AU.init();});
 
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(err){$('#nogl').hidden=false;$('#start').hidden=true;return;}
@@ -3539,7 +3539,7 @@ var FS=(()=>{const o={};let armed=0,tm=null,n=3;
  return o;})();
 
 GR.boot();WL.boot();FS.boot();PR.boot();SW.boot();SC.boot();HIST.boot();renderHeroes();NET.boot();setInterval(()=>{NET.sendPick();if(!S)NET.lobby();},700);
-if(location.hash==='#debug')window.EB={WL,NET,get keys(){return keys},damage:(e,d)=>damage(e,d),GR,PR,SW,BAL,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){NET.frame(dt);if(S&&!S.paused&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);if(!window.__norender)renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
+if(location.hash==='#debug')window.EB={WL,NET,AU,get keys(){return keys},damage:(e,d)=>damage(e,d),GR,PR,SW,BAL,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){NET.frame(dt);if(S&&!S.paused&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);if(!window.__norender)renderer.render(scene,cam);drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
 })();
 </script>
 </body>
