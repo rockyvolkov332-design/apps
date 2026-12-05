@@ -696,11 +696,13 @@ const TRK=(()=>{const K='emberlane-trk',today=()=>{const d=new Date();return Mat
  let sess=0;const MS=[1,3,5,10,20,30,60],hit={};
  return{
   play(){st.runs++;const d=today()-st.f;if(st.pd!==t){st.pd=t;st.pdays++;sv();const p=Object.assign(base(),{bucket:bucket(d)});track('PlayDay',p);
-    if(st.pdays===1)track('NewPlayer',p);else{track('ReturnPlayer',p);if(d===1)track('ReturnD1',p);if(d>=7&&!st.once.r7){st.once.r7=1;track('ReturnD7',p);}}
+    if(st.pdays===1)track('NewPlayer',p);else{track('ReturnPlayer',p);if(d===1)track('ReturnD1',p);once('Return_'+bucket(d),p);if(d>=7&&!st.once.r7){st.once.r7=1;track('ReturnD7',p);}}
     if(st.pdays===2)track('SecondDayPlayer',p);if(st.pdays===5)track('LoyalPlayer5Days',p);}else sv();
    if(st.runs===2)once('PlayedTwice');if(st.runs===5)once('Played5Runs');if(st.runs===20)once('Played20Runs');},
   tick(dt){sess+=dt;for(const m of MS)if(!hit[m]&&sess>=m*60){hit[m]=1;track('PlayTime',Object.assign(base(),{minutes:m}));if(m===5)once('Engaged5Min');if(m===20)once('Engaged20Min');}},
   stage(id,win){if(win)once('Clear_'+id,{stage:id});else once('Reached_'+id,{stage:id});},
+  // tier/difficulty/mode tracking: named once-per-device events so Meta counts unique players per tier (it can't break down params)
+  tried(kind,val,p){st.tr=st.tr||{};const L=st.tr[kind]=st.tr[kind]||[];if(L.indexOf(val)<0){L.push(val);sv();if(L.length===2)once('Tried2'+kind,p);if(L.length===3)once('Tried3'+kind,p);}},
   once,base};})();
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const B0={x0:-25,x1:25,z0:-76,z1:62};
@@ -1564,7 +1566,7 @@ function newGame(id){WL.pre();renderer.domElement.style.filter='';window.__joyRe
  camBase.set(P.x,camH,P.z+camZ);cam.position.copy(camBase);
  AU.duck(false);
  tutHide();if(WL.on||SI>0||!tutOn())banner(STG.n,STG.tag);
- TRK.play();WL.on||TRK.stage(STG.id,0);track('GameStart',{hero:id,run:META.runs+1,stage:STG.id});if(META.runs>=1)track('RepeatRun',{hero:id,run:META.runs+1});
+ TRK.play();WL.on||TRK.stage(STG.id,0);try{if(!WL.on)TRK.once(NET.on?(NET.duel?'Mode_duel':'Mode_coop'):'Mode_lane');}catch(e){}track('GameStart',{hero:id,run:META.runs+1,stage:STG.id});if(META.runs>=1)track('RepeatRun',{hero:id,run:META.runs+1});
  GR.onStart();PR.onStart();WL.start();
 }
 function makeTower(z,hp,gid){const g=new THREE.Group();g.add(mk(G.y,Tn(0x4a4560),[1.9,.6,1.9],[0,.3,0]));g.add(mk(G.y,Tn(0x5a5370),[1.45,3.1,1.45],[0,1.9,0]));g.add(mk(G.y,Tn(0x3b3550),[1.95,.45,1.95],[0,3.55,0]));for(let i=0;i<8;i++){const a=i/8*2*PI;g.add(mk(G.b,Tn(0x3b3550),[.42,.4,.42],[Math.sin(a)*1.7,4,Math.cos(a)*1.7],[0,a,0]));}g.add(mk(G.b,Tn(0x8a2a3a),[.9,1.3,.06],[0,2.2,1.46]));const cr=mk(G.o,Bm(STG.tc||0xff4d6d),[.7,1.1,.7],[0,4.9,0]);g.add(cr);outline(g,.05);{const gl=glow(0xff4d6d,3.2,.6);gl.position.y=4.9;g.add(gl);}g.add(shadow(2.2));g.position.set(0,0,z);world.add(g);
@@ -2959,9 +2961,11 @@ const PR=(()=>{
  const recOf=id=>(META.pr&&META.pr[id])||{};
  function stageLine(id){const r=recOf(id);const a=[];if(r.t)a.push('Best win '+fmt(r.t));if(r.k)a.push(r.k+' kills');return a.join(' · ');}
  /* ---- run hooks ---- */
- function onStart(){if(!S)return;const dc=!!S.dc;const d=dc?'normal':diff();S.diffK=d;const D=DIFF[d];S.dm=D.hp;S.dd=D.dmg;S.spm=(S.spm||1)*D.spm;}
+ function onStart(){if(!S)return;const dc=!!S.dc;const d=dc?'normal':diff();S.diffK=d;const D=DIFF[d];S.dm=D.hp;S.dd=D.dmg;S.spm=(S.spm||1)*D.spm;
+  try{if(!dc){const p={diff:d,stage:STG.id};if(d!=='normal')TRK.once('Diff_'+d+'_Start',p);TRK.tried('Diffs',d,p);}}catch(e){}}
  let last=null;
  function onEnd(win,secs){init();const d=S.diffK||'normal',D=DIFF[d];const endS=S.endless?secs-S.endStart:0;
+  try{if(win&&!S.endless&&d!=='normal')TRK.once('Diff_'+d+'_Win',{diff:d,stage:STG.id});}catch(e){}
   const r={win:win&&!S.endless,k:S.kills,t:secs,st:S.maxStreak||0,gob:!!S.gobGot,boss:!!S.bossKilled,sw:!!S.sw,evo:(S.evos||[]).length,ult:S.ults||0,shr:S.shrU||0,diff:d,s:STG.id,h:H.id,end:endS,tw:S.towers||0,lv:S.lvl,swp:S.swaps||0,dg:S.dodged||0};if(r.win&&d!=='normal')META.hw=1;
   /* rank XP */
   const objs=(S.towers||0)+((S.altars||[]).filter(a=>a.done).length);
@@ -3207,7 +3211,8 @@ var WL=(()=>{
   o.hp0=P.hp;o.mh0=P.maxHp;o.price0=14;o.opened=0;S.ban={};S.banN=3;S.skipN=3;o.banMode=0;o.pasL=1;o.spm0=S.spm||1;o.tr=null;o.curse=0;
   tutHide();setupStage();hudShow(true);
   banner(STG.n+' · '+TIERS[o.tier].n,'Find the Guardian Gate. Open chests with gold. '+fmt(STL)+' on the clock.'+(PAS[H.id]?' Passive: '+PAS[H.id][0]+', grows every level.':''));
-  track('WildsStart',{map:STG.id,tier:o.tier+1,hero:H.id});};
+  track('WildsStart',{map:STG.id,tier:o.tier+1,hero:H.id});
+  try{const tp={map:STG.id,tier:o.tier+1};TRK.once('Mode_wilds');TRK.once('WildsTier'+(o.tier+1)+'_Start',tp);TRK.once('WildsMap_'+STG.id,tp);TRK.tried('Tiers',o.tier+1,tp);TRK.tried('Maps',STG.id,tp);}catch(e){}};
  o.setup=()=>{};
  function diff(){const T=TIERS[o.tier];S.dm=o.dm0*T.hp*(1+.35*o.stage);S.dd=o.dd0*T.dd*(1+.2*o.stage);S.capX=0;S.spm=o.spm0||S.spm;}
  function setupStage(){diff();o.clk=0;o.swarm=0;o.swT=0;o.warned=0;o.gstart=null;
@@ -3239,7 +3244,7 @@ var WL=(()=>{
  function nextStage(){o.stage++;S.wlStages++;clearStage();buildBoard(STG);S.t=90*o.stage;
   P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.3);setupStage();flash(.8);
   banner('Stage '+(o.stage+1)+' of '+TIERS[o.tier].st,'Harder foes. A new gate is out there somewhere.');AU.play('evo');
-  track('WildsStage',{map:STG.id,tier:o.tier+1,stage:o.stage+1});}
+  track('WildsStage',{map:STG.id,tier:o.tier+1,stage:o.stage+1});try{TRK.once('WildsTier'+(o.tier+1)+'_Stage'+(o.stage+1),{map:STG.id});}catch(e){}}
 
  /* ---------------- world objects ---------------- */
  function ringMesh(x,z,r,c,a){const mt=keep({material:new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:a,side:THREE.DoubleSide,depthWrite:false})}).material;const m=mk(ringG,mt,[r,r,1],[x,.05,z],[-PI/2,0,0]);return m;}
@@ -3478,6 +3483,7 @@ var WL=(()=>{
   $('#endE').textContent=(win?'Victory':'Defeat')+' · '+STG.n+' '+T.n+' · '+H.name;$('#endT').textContent=win?'The last guardian falls':o.swarm?'The Swarm took you':'The wilds took you';
   $('#res').innerHTML=[[fmt(S.wlTotal),'Time'],[S.kills,'Kills'],[S.lvl,'Level'],[cleared+'/'+T.st,'Stages']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
   $('#endStars').innerHTML=`<span class="${win?'on':''}">${win?'★':'☆'} Clear ${T.n}</span><span class="on">🪙 ${S.gold} gold left</span><span class="on">${Object.values(S.items).reduce((a,b)=>a+b,0)} items · ${S.wp.length} weapons</span>`;
+  try{if(win)TRK.once('WildsTier'+(o.tier+1)+'_Clear',{map:STG.id,secs:Math.round(S.wlTotal)});}catch(e){}
   track('WildsEnd',{win:win?1:0,map:STG.id,tier:o.tier+1,stages:cleared,secs:Math.round(S.wlTotal),kills:S.kills,hero:H.id});
   for(const w of S.wp)wClear(w);};
 
