@@ -1328,8 +1328,9 @@ var NET=(()=>{
  function status(t,cls){N.st=cls||N.st;const el=$('#mpStat');if(el){el.textContent=t;el.dataset.s=cls||'';}lobby();}
  const NETERR={'network':1,'server-error':1,'socket-error':1,'socket-closed':1,'disconnected':1};
  function hostPeer(mode,tries){const code=N.code;const p=new Peer(pid(code),{config:ICE,debug:0});N.peer=p;
-  p.on('open',()=>{N.hTries=0;if(!connected())status('Waiting for your friend to join…','wait');ui();});
-  p.on('connection',c=>{if(N.conn&&N.conn.open){c.close();return;}wire(c);});
+  p.on('open',()=>{N.hTries=0;if(!connected())status('Waiting for your friend… keep this screen open until they join.','wait');ui();});
+  p.on('connection',c=>{if(N.conn&&N.conn.open){c.close();return;}wire(c);status('Your friend found the room. Connecting…','busy');track('MpReach',{host:1});
+   setTimeout(()=>{if(!c.open&&!connected()){status('Your friend reached the room, but your two networks could not connect. Try both on Wi-Fi.','err');track('MpBlocked',{host:1});}},12000);});
   // phones drop the signalling socket when the page goes to the background (e.g. tapping Share): reconnect and keep the same code
   p.on('disconnected',()=>{if(N.peer!==p||p.destroyed)return;setTimeout(()=>{if(N.peer===p&&!p.destroyed&&p.disconnected){try{p.reconnect();}catch(e){}}},800);});
   p.on('error',e=>{if(N.peer!==p)return;
@@ -1348,13 +1349,13 @@ var NET=(()=>{
  async function join(code){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){status('Type the 5 letter code from your friend.','err');return;}
   leave(true);N.host=false;N.code=code;status('Joining '+code+'…','busy');ui();
   try{await loadLib();}catch(e){status('Could not load the online module. Check your connection.','err');return;}
-  const p=new Peer({config:ICE,debug:0});N.peer=p;const t0=Date.now();let tries=0;
+  const p=new Peer({config:ICE,debug:0});N.peer=p;const t0=Date.now();let tries=0,ua=false;
   // the host may be reconnecting (their phone was in WhatsApp): keep knocking for ~40 s before giving up
-  const knock=()=>{if(N.peer!==p||p.destroyed||connected())return;tries++;const c=p.connect(pid(code),{reliable:true});wire(c);
-   setTimeout(()=>{if(N.peer!==p||connected())return;if(Date.now()-t0<40000){status(tries>1?'Waiting for your friend\'s room… (make sure their game is open)':'Joining '+code+'…','busy');knock();}else status('No room with that code. Ask your friend to open the game and try again.','err');},6000);};
+  const knock=()=>{if(N.peer!==p||p.destroyed||connected())return;tries++;ua=false;const c=p.connect(pid(code),{reliable:true});wire(c);
+   setTimeout(()=>{if(N.peer!==p||connected())return;if(Date.now()-t0<40000){status(ua?'Waiting for your friend\'s room… (their game must be open on screen)':'Found the room. Connecting…','busy');knock();}else{track(ua?'MpNoRoom':'MpBlocked',{host:0});status(ua?'No room with that code. Ask your friend to open the game, keep it on screen, and send a fresh invite.':'Found your friend\'s room, but your two networks could not connect. Try both on Wi-Fi.','err');}},ua?4000:9000);};
   p.on('open',knock);
   p.on('disconnected',()=>{setTimeout(()=>{if(N.peer===p&&!p.destroyed&&p.disconnected){try{p.reconnect();}catch(e){}}},800);});
-  p.on('error',e=>{if(N.peer!==p)return;if(e.type==='peer-unavailable'){if(Date.now()-t0<40000){status('Waiting for your friend\'s room… (make sure their game is open)','busy');return;}status('No room with that code. Ask your friend to open the game and try again.','err');return;}
+  p.on('error',e=>{if(N.peer!==p)return;if(e.type==='peer-unavailable'){ua=true;if(Date.now()-t0<40000){status('Waiting for your friend\'s room… (make sure their game is open)','busy');return;}status('No room with that code. Ask your friend to open the game and try again.','err');return;}
    if(NETERR[e.type]&&Date.now()-t0<40000){status('Reconnecting…','busy');setTimeout(()=>{if(N.peer===p&&!connected()){if(p.destroyed)join(code);else if(p.disconnected){try{p.reconnect();}catch(_){}}}},2000);return;}
    status('Connection problem ('+e.type+'). Try again.','err');});}
  function wire(c){c.on('open',()=>{c._was=1;N.conn=c;status('Connected','ok');send({t:'hi',hero:pick,up:META.up,sc:META.sc||{},mode:N.mode});N.sent='';AU.play('evo');ui();track('MpConnect',{host:N.host?1:0,mode:N.mode});});
