@@ -689,7 +689,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-05-nopause3',NETV=3;
+const BUILD='2026-12-05-mapsync4',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1425,8 +1425,8 @@ var NET=(()=>{
  // ---------- start ----------
  function lobbyPlay(){if(!connected())return false;if(!N.host)return true;if(!N.fHero){banner('Waiting for your friend','They are still picking a hero');return true;}startHost();return true;}
  function startHost(){const shr=['fury','swift','vac','mend'].sort(()=>Math.random()-.5);N.shr=shr;
-  send({t:'start',mode:N.mode,si:SI,hero:pick,up:META.up,sc:META.sc||{},shr});begin(true,pick);track('MpStart',{mode:N.mode,stage:STG.id});}
- function startGuest(m){N.mode=m.mode;N.shr=m.shr;N.fHero=m.hero;N.fUp=m.up||{};N.fSc=m.sc||{};SI=m.si;STG=STAGES[SI];begin(false,pick);}
+  window.__mpDiff=null;const d=PR.diff();send({t:'start',mode:N.mode,si:SI,d,hero:pick,up:META.up,sc:META.sc||{},shr});begin(true,pick);track('MpStart',{mode:N.mode,stage:STG.id});}
+ function startGuest(m){window.__mpDiff=m.d||null;N.mode=m.mode;N.shr=m.shr;N.fHero=m.hero;N.fUp=m.up||{};N.fSc=m.sc||{};SI=m.si;STG=STAGES[SI];begin(false,pick);}
  function again(){if(!N.on&&!connected())return false;if(!connected()){return false;}if(N.host){startHost();}else banner('Waiting for your friend','They start the next battle');return true;}
  function next(){if(!connected())return false;if(N.host){SI=Math.min(STAGES.length-1,SI+1);STG=STAGES[SI];startHost();}return true;}
  function begin(isHost,myHero){AU.init();N.host=isHost;N.vis=!isHost;N.duel=N.mode==='duel';N.on=false;N.R=null;N.rLv=0;N.rSw=0;N.pendEnd=null;N.gm=new Map;N.ge.forEach(o=>world.remove(o.m));N.ge=[];N.gl='';N.snN=0;
@@ -1557,9 +1557,9 @@ var NET=(()=>{
  function bars(){if(!N.on||!N.R||!S||S.over)return;const p=N.R.P;if(p.down&&Math.floor(S.t*4)%2)return;_v.set(p.x,2.75,p.z).project(cam);if(_v.z>1)return;const x=(_v.x+1)/2*VW,y=(1-_v.y)/2*VH,w=TOUCH?56:64,h=7,f=Math.max(0,p.hp/p.maxHp);
   nctx.globalAlpha=1;nctx.fillStyle='rgba(16,10,26,.85)';nctx.fillRect(x-w/2-2,y-h/2-2,w+4,h+4);nctx.fillStyle=N.duel?'#ff5a6e':'#5fb8ff';nctx.fillRect(x-w/2,y-h/2,w*f,h);
   nctx.font='800 11px "Nunito Sans",system-ui,sans-serif';nctx.textAlign='center';nctx.textBaseline='bottom';nctx.lineWidth=3;nctx.strokeStyle='rgba(20,10,24,.9)';const t=(N.duel?'Rival':'Friend')+' · Lv '+(sv(N.R,'lvl')||1);nctx.strokeText(t,x,y-h/2-3);nctx.fillStyle=N.duel?'#ffb0b8':'#bfe3ff';nctx.fillText(t,x,y-h/2-3);}
- function toMenuHook(){if(N.on){N.on=false;N.vis=false;N.R=null;N.cur=null;N.ring=null;$('#mpHud').hidden=true;$('#mpWait').hidden=true;}lobby();}
+ function toMenuHook(){window.__mpDiff=null;if(N.on){N.on=false;N.vis=false;N.R=null;N.cur=null;N.ring=null;$('#mpHud').hidden=true;$('#mpWait').hidden=true;}lobby();}
  function sendPick(){if(connected()&&N.sent!==pick){N.sent=pick;send({t:'hero',hero:pick,up:META.up,sc:META.sc||{}});}}
- return{coopPick,get dueling(){return (N.on||N.starting)&&N.mode==='duel'},shr(){return N.starting?N.shr:null},get on(){return N.on},get vis(){return N.vis},get duel(){return N.on&&N.duel},get host(){return N.host},get cur(){return N.cur},get L(){return N.L},get R(){return N.R},isR,within,each,team,ally,teamHeal,teamBuff,hurt,hurtAt,hitAny,near,ctxOf,alt,spawnP,foe,pvp,boot,lobbyPlay,again,next,remoteTick,downTick,died,post,endGuard,hold,orbs,fx,duelTick,mobVis,altVis,frame,bars,toMenuHook,sendPick,pickOut,castOut,swapOut,swq,ev,ban,lobby,leave,connected,_N:N};
+ return{coopPick,get mp(){return N.on||!!N.starting},get dueling(){return (N.on||N.starting)&&N.mode==='duel'},shr(){return N.starting?N.shr:null},get on(){return N.on},get vis(){return N.vis},get duel(){return N.on&&N.duel},get host(){return N.host},get cur(){return N.cur},get L(){return N.L},get R(){return N.R},isR,within,each,team,ally,teamHeal,teamBuff,hurt,hurtAt,hitAny,near,ctxOf,alt,spawnP,foe,pvp,boot,lobbyPlay,again,next,remoteTick,downTick,died,post,endGuard,hold,orbs,fx,duelTick,mobVis,altVis,frame,bars,toMenuHook,sendPick,pickOut,castOut,swapOut,swq,ev,ban,lobby,leave,connected,_N:N};
 })();
 
 const keys={},joy={x:0,z:0};
@@ -2950,7 +2950,7 @@ const PR=(()=>{
  const DIFF={normal:{n:'Normal',hp:1,dmg:1,spm:1,em:1,d:'The standard challenge.'},hard:{n:'Hard',hp:2.2,dmg:1.6,spm:1.15,em:1.5,d:'Creeps have 2.2× health and hit 1.6× harder. Ember strikes start sooner. ×1.5 embers and rank XP.',lk:'Win any battle to unlock Hard'},extreme:{n:'Extreme',hp:4,dmg:2.3,spm:1.3,em:2.25,d:'4× creep health, 2.3× damage, double ember strikes. ×2.25 embers and rank XP.',lk:'Win a battle on Hard to unlock Extreme'}};
  const dUnl=k=>k==='normal'||(k==='hard'?((META.tot&&META.tot.w>0)||STAGES.some(t=>stageRec(t.id).c>0)):!!META.hw);
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const diff=()=>DIFF[META.diff]&&dUnl(META.diff)?META.diff:'normal';
+ const diff=()=>(window.__mpDiff&&DIFF[window.__mpDiff])?window.__mpDiff:(DIFF[META.diff]&&dUnl(META.diff)?META.diff:'normal');
  /* account rank: 5 tiers x 3 divisions, then Master */
  const TIERS=[['Bronze','#c98a5a'],['Silver','#cfd8e6'],['Gold','#ffd27a'],['Platinum','#7fe6d0'],['Diamond','#9fc8ff']],ROM=['III','II','I'];
  const need=n=>400*n+80*n*n; /* total XP to reach division n */
@@ -3054,7 +3054,7 @@ const PR=(()=>{
   $('#rankBtn').addEventListener('click',()=>{try{AU.play('ui');}catch(e){}profile('rank');});
   $('#gsB').addEventListener('click',e=>{const b=e.target.closest('.ptab');if(b)profile(b.dataset.pt);});
   menu();}
- return{boot,menu,onStart,onEnd,profile,stageLine,rankOf,DIFF,ACH};
+ return{boot,menu,onStart,onEnd,profile,stageLine,rankOf,DIFF,ACH,diff};
 })();
 
 /* ---- super combo: a 4th skill per hero, bought once with embers, ready 1:00 into a battle, then every 60s ---- */
@@ -3238,7 +3238,7 @@ var WL=(()=>{
 
  /* ---------------- run lifecycle ---------------- */
  o.bk=()=>o.on?'w':'';
- o.pre=()=>{const lane=mode!=='wild'||NET.on||o.dc||META.runs<1;o.dc=0;o.on=!lane;Object.assign(B0,o.on?{x0:-WB,x1:WB,z0:-WB,z1:WB}:LANE);ally.visible=!o.on;
+ o.pre=()=>{const lane=mode!=='wild'||NET.on||NET.mp||o.dc||META.runs<1;o.dc=0;o.on=!lane;Object.assign(B0,o.on?{x0:-WB,x1:WB,z0:-WB,z1:WB}:LANE);ally.visible=!o.on;
   if(o.on){SI=sel.map;STG=STAGES[SI];}};
  o.start=()=>{if(!o.on){hudShow(false);banHide();return;}
   o.stage=0;o.tier=sel.tier;o.clk=0;o.swarm=0;o.dm0=S.dm||1;o.dd0=S.dd||1;o.won=0;
