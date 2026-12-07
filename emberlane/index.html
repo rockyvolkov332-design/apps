@@ -2156,7 +2156,7 @@ const BD=(()=>{
    pos.push(Math.cos(a)*r,y-w,Math.sin(a)*r,Math.cos(a)*r*1.06,y+w,Math.sin(a)*r*1.06);uv.push(u,0,u,1);if(i<seg){const b=i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g;}
  function vortex(x,z,c,R,H,dur){hxG=hxG||helix();const grp=new THREE.Group();grp.position.set(x,0,z);const mats=[];
-  [[c,0],[0xffffff,2.1],[c,4.2]].forEach(([cc,a],i)=>{const mt=new THREE.MeshBasicMaterial({color:cc,map:rbT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,opacity:0});mats.push(mt);const m=new THREE.Mesh(hxG,mt);m.rotation.y=a;m.userData.i=i;grp.add(m);});
+  [[c,0],[CIN.on?c:0xffffff,2.1],[c,4.2]].forEach(([cc,a],i)=>{const mt=new THREE.MeshBasicMaterial({color:cc,map:rbT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,opacity:0});mats.push(mt);const m=new THREE.Mesh(hxG,mt);m.rotation.y=a;m.userData.i=i;grp.add(m);});
   world.add(grp);fxAdd({dur,mesh:grp,own:{dispose(){mats.forEach(m=>m.dispose());}},up(f,k,dt){grp.rotation.y+=(11-6*k)*(dt||.016);const s=R*(.55+.7*easeOut(k));grp.scale.set(s,H*(.6+.5*easeOut(k)),s);grp.position.x=P.x;grp.position.z=P.z;
    const o=k<.12?k/.12:k>.55?Math.max(0,1-(k-.55)/.45):1;mats.forEach((m,i)=>m.opacity=o*(i===1?.45:.85));}});}
  /* --- DOM: flash + ultimate title card --- */
@@ -2188,7 +2188,7 @@ const BD=(()=>{
   if(B||r>=3.2){SG.ringC(x,z,r*1.05,c,.42);later(.09,()=>SG.ringC(x,z,r*1.45,0xffffff,.36));debris(x,z,B?18:9,r);crack(x,z,r*(B?.9:.75),c,B?1.9:1.3);scorch(x,z,r*(B?1.25:.95),B?2.8:1.9);embers(x,z,B?14:6,c,r*.6);punch(B?.5:.28);}
   if(B&&!remote())flash(.22);}
  function cast(k,h){if(remote()||!P||!k)return;const hd=HEROES[h]||{},c=hd.aura||0xffffff;
-  if(k==='r'){if(!CIN.on)title(hd);flash(.42);punch(.85);vortex(P.x,P.z,c,2.5*Math.sqrt(P.area||1),3.4,1.15);spray(P.x,.5,P.z,40,c,{sp:[3,9],up:[5,12],g:9});crack(P.x,P.z,2.8,c,1.8);
+  if(k==='r'){if(!CIN.on)title(hd);if(!CIN.on)flash(.42);punch(.85);vortex(P.x,P.z,c,2.5*Math.sqrt(P.area||1),3.4,1.15);spray(P.x,.5,P.z,40,c,{sp:[3,9],up:[5,12],g:9});crack(P.x,P.z,2.8,c,1.8);
    decal(P.x,P.z,4.2,c,'ringsoft',.35,{from:.1,y:.09,a:.55});embers(P.x,P.z,22,c,2.2);debris(P.x,P.z,10,2.2);return;}
   punch(.16);spray(P.x,.7,P.z,12,c,{sp:[4,10],up:[1,4]});decal(P.x,P.z,1.9,c,'ringsoft',.26,{from:.2,y:.09});}
  // sparks thrown off every slash arc (autos get a few, skills a spray)
