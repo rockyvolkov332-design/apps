@@ -680,8 +680,8 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 
 <section class="screen" id="mp" hidden>
   <div class="card"><div class="eyebrow">Online with a friend</div><h2>Play together</h2><p class="lead">Pick a mode, send the invite, and your friend joins from their phone or computer.</p>
-   <div class="mpms"><button class="mpm" data-m="coop"><em>🛡️</em><b>Co-op</b><span>Clear stages side by side. Creeps are tougher, heals and shields reach your friend, and you can pull each other up.</span></button>
-   <button class="mpm" data-m="duel"><em>⚔️</em><b>1v1 Duel</b><span>Start at opposite ends. Farm creeps to level up fast, then hunt each other. A burning ring closes in after 2:30.</span></button></div>
+   <div class="mpms"><button class="mpm" data-m="coop"><em>🛡️</em><b>Co-op</b><span>Clear stages side by side. You share every gem's XP, so you level up together. Creeps are tougher, heals and shields reach your friend, and you can pull each other up.</span></button>
+   <button class="mpm" data-m="duel"><em>⚔️</em><b>1v1 Duel</b><span>Start at opposite ends. Farm creeps to level up fast, then hunt each other. Fall behind and you earn bonus XP to catch up. A burning ring closes in after 2:30.</span></button></div>
    <div id="mpInv" hidden><small>Your invite code</small><div id="mpCode"></div><span id="mpLink"></span><div class="mprow"><button class="ghost" id="mpCopy">Copy link</button><button class="ghost" id="mpShare">📤 Share</button></div></div>
    <p id="mpStat"></p><small id="mpVer" style="display:block;text-align:center;opacity:.45;font-size:11px;margin-top:6px"></small>
    <div class="mprow"><button class="big" id="mpGo">Create invite</button><button class="ghost" id="mpClose">Back</button></div>
@@ -708,7 +708,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-07-boons2',NETV=4;
+const BUILD='2026-12-07-mpxp1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1468,7 +1468,7 @@ var NET=(()=>{
   if(N.host&&!N.duel){S.dm=(S.dm||1)*1.7;S.dd=(S.dd||1)*1.2;S.spm=(S.spm||1)*1.35;S.eliteGap=70;for(const s of S.structs){s.hp*=1.6;s.maxHp*=1.6;}}
   if(N.duel){N.ringT=0;const rm=new THREE.MeshBasicMaterial({color:0xff5a3d,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});N.ring=mk(new THREE.RingGeometry(.985,1,96),rm,[80,80,1],[0,.08,0],[-PI/2,0,0]);world.add(N.ring);}
   $('#mpHud').hidden=false;hudFriend();
-  banner(N.duel?'Duel!':'Co-op: '+STG.n,N.duel?'Farm the creeps on your side, then hunt your friend':'Creeps are tougher. Heal and shield each other');}
+  banner(N.duel?'Duel!':'Co-op: '+STG.n,N.duel?'Farm the creeps on your side, then hunt your friend. Behind in levels? You earn bonus XP':'Shared XP: you level up together. Heal and shield each other');}
  function mkP(){return{x:0,z:48,hp:H.hp,maxHp:H.hp+12*rk('vit'),regen:.6+.5*rk('grt'),spd:H.spd*(1+.04*rk('swi')),dmg:1+.06*rk('mig'),as:H.as,area:1,cdr:1,multi:0,ls:0,mag:4.5*(1+.15*rk('mag')),face:PI,mdir:[0,-1],atkT:0,inv:0,buff:{},cd:{q:0,e:0,r:0,f:60},rank:{q:1,e:1,r:1},dash:null,stormT:0,spin:0,sqT:0,sq:[1.25,.75],evo:{},xpMul:1+.1*rk('ins'),echoT:0,novaT:3.5,tempT:0};}
  // ---------- per frame ----------
  function remoteTick(dt){if(!N.on)return;const r=N.R;use(r);if(N.host&&(N.rLv>0||N.rSw>0||r.s.pend>0))P.inv=Math.max(P.inv||0,.6);
@@ -1499,10 +1499,18 @@ var NET=(()=>{
  // co-op: the host is on a boon / swap / chest pick screen, but the match keeps running for the friend
  function coopPick(){return !!(N.on&&N.host&&S&&S.paused&&!S.over&&(!$('#lvl').hidden||!$('#swp').hidden)&&$('#pause').hidden&&$('#settings').hidden);}
  function orbs(dt){let gl=0,gr=0,big=false;const L_=N.L.P,R_=N.R.P;
-  for(const o of S.orbs){const dl=L_.down?1e9:Math.hypot(L_.x-o.x,L_.z-o.z),dr=R_.down?1e9:Math.hypot(R_.x-o.x,R_.z-o.z),toL=dl<=dr,T=toL?L_:R_,d=toL?dl:dr,mag=T.mag;
+  for(const o of S.orbs){const dl=L_.down?1e9:Math.hypot(L_.x-o.x,L_.z-o.z),dr=R_.down?1e9:Math.hypot(R_.x-o.x,R_.z-o.z),toL=dl<dr||(dl===dr&&Math.random()<.5),T=toL?L_:R_,d=toL?dl:dr,mag=T.mag;
    if(d<mag||o.pull){o.pull=1;const dx=T.x-o.x,dz=T.z-o.z,sp=(16+(o.pt=(o.pt||0)+dt)*30)*dt;o.x+=dx/(d||1)*Math.min(sp,d);o.z+=dz/(d||1)*Math.min(sp,d);}
    if(d<.7){if(toL)gl+=o.v;else gr+=o.v;big=big||o.big;o.v=0;}}
-  S.orbs=S.orbs.filter(o=>o.v>0);if(gl){AU.play('gem',big);gainXp(gl);}if(gr)within(N.R,()=>gainXp(gr));}
+  S.orbs=S.orbs.filter(o=>o.v>0);if(gl)AU.play('gem',big);if(!gl&&!gr)return;
+  /* Dec 7: friends drifted apart (host L7, friend L3), because each player only got the gems they picked up, and Forge Insight/Magnet plus
+     whoever walks more snowball that. Co-op: team XP. Each gem counts with the PICKER's Insight + streak bonus, then the total is split
+     evenly and added raw to both, so you always have the same XP. Duel: you keep your own gems, but whoever is behind gets +40% XP per
+     level behind (up to +100%) to catch up. */
+  const sL=N.cur===N.L?S:N.L.s,sR=N.cur===N.R?S:N.R.s;
+  if(!N.duel){const t=(gl*within(N.L,xpBoost)+gr*within(N.R,xpBoost))/2;within(N.L,()=>gainXp(t,1));within(N.R,()=>gainXp(t,1));return;}
+  else{const cu=g=>1+Math.min(1,.4*Math.max(0,g));const a=sL.lvl,b=sR.lvl;gl*=cu(b-a);gr*=cu(a-b);}
+  if(gl)within(N.L,()=>gainXp(gl));if(gr)within(N.R,()=>gainXp(gr));}
  function fx(f,k,dt,end){const go=()=>end?f.end():f.up(f,k,dt);if(f.cx&&f.cx!==N.cur&&N.on&&(f.cx===N.L||f.cx===N.R))within(f.cx,go);else go();}
  // duel: the ember ring closes after 2:30 and burns anyone outside
  function duelTick(dt){if(!N.duel||!N.ring)return;const t=S.t,R0=80,r=t<150?R0:Math.max(9,R0-(t-150)*(R0-9)/120);N.ring.scale.set(r,r,1);N.ring.material.opacity=t<150?.25:.5+.25*Math.sin(t*6);N.ringR=r;
@@ -2452,7 +2460,8 @@ function openCard(){S.cardIn=0;TS=1;S.paused=true;window.__joyRel&&__joyRel();AU
  if(!NET.on&&META.runs===0&&!S.card1s){S.card1s=1;TRK.once('Run1_Card1_Shown');}}
 $('#reroll').onclick=()=>{if(!S||!S.rerolls)return;S.rerolls--;AU.play('ui');rollOffer();};
 $('#ups').addEventListener('click',e=>{const b=e.target.closest('.up');if(!b)return;pickUp(offer[+b.dataset.i],'tap');});
-function gainXp(v){if(NET.vis)return;v*=P.xpMul*(1+Math.min(.5,(S.streak||0)/200));S.xp+=v;let up=false;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round((WL.on?(5+S.lvl*5)*(S.lvl>=20?1.2:1):(4+S.lvl*3)*1.25)*(S.fresh&&S.lvl<3?.6:1));if(!NET.on&&S.lvl%2===0)S.autoN=(S.autoN||0)+1;else S.pend++;up=true;}
+const xpBoost=()=>P.xpMul*(1+Math.min(.5,(S.streak||0)/200));
+function gainXp(v,raw){if(NET.vis)return;if(!raw)v*=xpBoost();S.xp+=v;let up=false;while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=Math.round((WL.on?(5+S.lvl*5)*(S.lvl>=20?1.2:1):(4+S.lvl*3)*1.25)*(S.fresh&&S.lvl<3?.6:1));if(!NET.on&&S.lvl%2===0)S.autoN=(S.autoN||0)+1;else S.pend++;up=true;}
  if(up&&!S.lvTracked){S.lvTracked=1;track('FirstLevelUp',{hero:H.id,secs:Math.round(S.t)});if(META.runs===0)TRK.once('Run1_LevelUp_'+(S.t<6?'0to5s':S.t<11?'6to10s':S.t<21?'11to20s':'21sPlus'));}
  if(up&&!NET.isR()){AU.play('level');ring(P.x,P.z,4,0x3fe0d0,.5);sparks(P.x,P.z,0x3fe0d0,16,{sp:4,up:[5,10]});const x=$('#xp');x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');}
  if(S.autoN){const n=S.autoN;S.autoN=0;for(let i=0;i<n;i++)autoBoon();}
