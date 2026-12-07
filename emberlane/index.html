@@ -708,7 +708,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-07-samurai1',NETV=4;
+const BUILD='2026-12-07-dev1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -4038,6 +4038,18 @@ var FS=(()=>{const o={};let armed=0,tm=null,n=3;
   addEventListener('pointerdown',()=>{try{AU.init();}catch(e){}},{once:true,capture:true});};
  return o;})();
 
+/* developer unlock (Dec 7): ?dev=<code> once, or 7 taps on the hero count + code. ?dev=off to stop. */
+const DEV=(()=>{const H0=2214316183,K='emberlane-dev',fnv=s=>{let x=0x811c9dc5;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0;}return x;};
+ const on=()=>{try{return localStorage.getItem(K)==='1';}catch(e){return false;}};
+ function apply(){META.embers=Math.max(META.embers||0,999999);META.heroes=Object.assign({},META.heroes);META.sc=Object.assign({},META.sc);
+  Object.keys(HEROES).forEach(k=>{META.heroes[k]=1;META.sc[k]=1;});META.up=META.up||{};META.up.tova=Math.max(META.up.tova||0,1);
+  META.st=META.st||{};STAGES.forEach(t=>{const o=META.st[t.id]||{};META.st[t.id]=Object.assign(o,{c:Math.max(o.c||0,1),s:[1,1,1]});});saveMeta();}
+ function enable(code){if(fnv(String(code||'').trim().toUpperCase())!==H0)return false;try{localStorage.setItem(K,'1');}catch(e){}apply();try{renderHeroes();}catch(e){}return true;}
+ try{const q=new URLSearchParams(location.search).get('dev');if(q){if(q==='off')localStorage.removeItem(K);else enable(q);history.replaceState(null,'',location.pathname+location.hash);}}catch(e){}
+ if(on())apply();
+ let taps=0,t0=0;document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest('#lCount'))return;const n=performance.now();if(n-t0>3000)taps=0;t0=n;
+  if(++taps>=7){taps=0;const c=prompt('Developer code');if(c)alert(enable(c)?'Developer mode on: everything unlocked, 999,999 embers.':'Wrong code.');}},true);
+ return{on,enable,apply};})();
 GR.boot();WL.boot();FS.boot();PR.boot();SW.boot();SC.boot();HIST.boot();renderHeroes();NET.boot();setInterval(()=>{NET.sendPick();if(!S)NET.lobby();},700);
 if(location.hash==='#debug')window.EB={BLM,SG,WL,NET,AU,get keys(){return keys},damage:(e,d)=>damage(e,d),GR,PR,SW,BAL,TUT,tutGo:i=>tutGo(i),tutT:()=>T&&TUT[T.i].t,STAGES,get STG(){return STG},setStage(i){SI=i;STG=STAGES[i];buildBoard(STG);},hzAdd,spawnKing,gobSpawn,unlockAll(){META.st=META.st||{};STAGES.forEach(t=>META.st[t.id]=META.st[t.id]||{c:1,s:[1,0,0]});renderStages();},MV,MBIG,get S(){return S},get P(){return P},get TS(){return TS},kill,gainXp,update,spawnMob,step(dt){NET.frame(dt);cardTick(dt);if(S&&(!S.paused||NET.coopPick())&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);SW.tick();}if(S){S.hurt=Math.max(0,S.hurt-dt*.8);S.flash=Math.max(0,S.flash-dt*4);$('#flash').style.opacity=S.flash;}camera(dt);if(!window.__norender){renderer.render(scene,cam);BLM.pass();}drawNums();},menuCam(a){cam.position.set(Math.sin(a)*18,24,30+Math.cos(a)*10);cam.lookAt(0,0,10);renderer.render(scene,cam);},get H(){return H},openLevel,feedback,hitStop,renderer,newGame,AU,scene,MI,META,EVOS,startEndless,dropChest,cast,ghost,GH,TR,get T(){return T},tutOn,get cam(){return cam},get hero(){return hero},world,get HM(){return HM},end,loadHero,closeup(d,y,ang){const a=ang||0;cam.position.set(P.x+Math.sin(a)*d,y,P.z+Math.cos(a)*d);cam.lookAt(P.x,1.2,P.z);renderer.render(scene,cam);}};
 })();
