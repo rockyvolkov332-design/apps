@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs1',NETV=4;
+const BUILD='2026-12-08-vs2',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1393,7 +1393,7 @@ HEROES.solenne={id:'solenne',name:'Solenne',role:'Dawn Paladin',tag:'Holy hammer
 HEROES.samurai={id:'samurai',name:'Kurogane',role:'Wolf Ronin',tag:'Lightning-fast katana duelist. His ultimate cuts down anything that steps close.',c1:0x1a1418,c2:0xc8202a,aura:0xff4a4a,hp:160,spd:6.6,as:1.35,auto:'melee',dmgA:21,range:3.4,multi:'Wider katana arc',
   q:{n:'Iaido Dash',cd:6,d:'Dash through foes in a flash. A moment later every foe you passed is cut'},e:{n:'Crescent Wave',cd:7,d:'Spin and send 3 crimson crescents flying out that cut through every foe'},r:{n:'Iaido Stance',cd:44,d:'Sheathe your blade for 6 s. Any foe that steps into your circle is cut down instantly, then one last draw cuts everything inside'}};
 HEROES.vesper={id:'vesper',name:'Vesper',role:'Crimson Reaper',tag:'Vampire scythe reaper. Pulls the horde in, bleeds it and drinks it back.',c1:0x5a0f1e,c2:0x1a1014,aura:0xff2e5e,hp:165,spd:6.5,as:1.15,auto:'melee',dmgA:21,range:3.7,multi:'Wider scythe arc',
-  q:{n:'Reaping Arc',cd:6,d:'A huge scythe sweep around you that drags foes in, cuts and bleeds them'},e:{n:'Bat Swarm',cd:8,d:'Burst into bats and fly through the horde. Every bite heals you'},r:{n:'Blood Moon',cd:44,d:'A crimson moon rises. For 6 s every foe near you bleeds into you, healing you; the dead burst into bats'}};
+  q:{n:'Reaping Arc',cd:6,d:'A huge scythe sweep around you that drags foes in, cuts and bleeds them'},e:{n:'Bat Swarm',cd:8,d:'Burst into bats and fly through the horde. Every bite heals you'},r:{n:'Blood Eye',cd:44,d:'A giant demonic eye opens on the ground. Every foe inside its red iris is torn open and bled out, healing you; the dead burst into bats. Then the whole eye forms, the lids close and crush what is left'}};
 HEROES.astrid={id:'astrid',name:'Astrid',role:'Sky Valkyrie',tag:'Winged spear maiden. Hurls spears and dives from the sky.',c1:0x3a7fd0,c2:0xe8e2d0,aura:0x8fd0ff,hp:145,spd:6.6,as:1.1,auto:'spear',dmgA:19,range:11,multi:'+1 javelin',
   q:{n:'Skyfall Spear',cd:6,d:'Hurl a giant spear through the horde. Lightning strikes where it lands, then it flies back'},e:{n:'Wing Dive',cd:8,d:'Spread your wings, leap onto the pack and slam down with lightning'},r:{n:"Valhalla's Call",cd:45,d:'You rise on great wings and 12 valkyrie spirits dive from the sky onto the horde'}};
 HEROES.ignar={id:'ignar',name:'Ignar',role:'Drake Knight',tag:'Dragon-blooded lancer. Breathes fire and becomes a black dragon.',c1:0x8a1e1e,c2:0xd9a440,aura:0xff7a2a,hp:195,spd:6.0,as:1.0,auto:'melee',dmgA:25,range:4.0,multi:'Wider lance sweep',
@@ -5017,7 +5017,7 @@ void main() {`;
       biting every foe, the swarm gathers back into her and she brings a giant crimson crescent down; every foe is drained into bats. */
  const VS=(()=>{const SL=(n,v,r)=>AU.smp?AU.smp(n,v,r):false,BL=0xff2e4e,BD2=0x8a0f22,BC=[0x200006,0xd8203c,0xffd0d6];
   const FB=(n,o)=>(typeof VF!=='undefined'&&VF.fb)?VF.fb(n,Object.assign({c:BC},o)):null;
-  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['vs_bats','vs_slash'].forEach(VF.tex);['vs_moon','vs_drain','vs_bats','vs_slash'].forEach(n=>AU.sload&&AU.sload(n));};
+  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['vs_bats','vs_slash'].forEach(VF.tex);eyeTex();['vs_moon','vs_drain','vs_bats','vs_slash'].forEach(n=>AU.sload&&AU.sload(n));};
   let n=0,BM=null,BAT=null,SOFT=null,GT=null,MOON=null;
   function moonTex(){if(MOON)return MOON;const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),C=N/2,r=C*.86;
    const gr=g.createRadialGradient(C*.85,C*.8,r*.1,C,C,r);gr.addColorStop(0,'#ff8a8a');gr.addColorStop(.45,'#e0283a');gr.addColorStop(.85,'#8a0a18');gr.addColorStop(1,'#ff4a5a');g.fillStyle=gr;g.beginPath();g.arc(C,C,r,0,2*Math.PI);g.fill();
@@ -5047,18 +5047,58 @@ void main() {`;
      fxAdd({dur:.6,mesh:O3(),up(f,k){const w=1-.35*k;h.scale.set(s0.x*w,s0.y*(1-.5*k),s0.z*w);ms.forEach(m=>{m.opacity=k>.6?(1-k)/.4:1;m.color.setRGB(.85-.5*k,.8-.6*k,.8-.6*k);});},end(){world.remove(h);ms.forEach(m=>m.dispose());}});}catch(err){}}}
   function hit(e,d){if(e.dead)return 0;e.flown=1;damage(e,d);if(e.dead){drain(e,!!BIG[e.type]);return 1;}e.flown=0;return 0;}
   const heal=f=>{P.hp=Math.min(P.maxHp,P.hp+P.maxHp*f);};
-  /* ---------- R: Blood Moon ---------- */
-  function ult(){const T=6,K=Math.sqrt(P.area||1),R=8.5*K,S0=S;AU.play('ult');SL('vs_moon',1)||AU.play('roar');addTrauma(.2);
-   const M={on:1,tk:0};BM=M;if(!GT)GT=vtex('glow');
-   disc(P.x,P.z,R,0x3a0410,.6,T,.05,1);disc(P.x,P.z,R*.8,BL,.12,T,.06,1);decal(P.x,P.z,R*.95,BL,'ringsoft',T,{a:.5,hold:1,grow:0,follow:1});
-   // the moon: a huge crimson disc with a hot rim, hanging above her
-   const mm=new THREE.SpriteMaterial({color:0xff3a4a,map:GT,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),moon=new THREE.Sprite(mm),cm=new THREE.SpriteMaterial({map:moonTex(),transparent:true,opacity:0,depthWrite:false}),core=new THREE.Sprite(cm);world.add(moon);world.add(core);
-   fxAdd({dur:T,mesh:moon,own:mm,up(f,k){const r=Math.min(1,f.t/.8),a=k>.88?(1-k)/.12:1,y=4+3.5*easeOut(r);moon.position.set(P.x+3.4,y,P.z-6);core.position.set(P.x+3.4,y,P.z-5.9);moon.scale.set(9,9,1);core.scale.set(4.4,4.4,1);mm.opacity=.6*r*a*(.9+.1*Math.sin(f.t*3));cm.opacity=.95*r*a;},end(){world.remove(core);cm.dispose();}});
-   fxAdd({dur:T,mesh:O3(),up(f,k,dt){dt=dt||.016;if(S!==S0)return;if(Math.random()<.35){const a=rnd(0,2*PI),r=Math.sqrt(Math.random())*R;gp(P.x+Math.sin(a)*r,.2,P.z+Math.cos(a)*r,BL,{v:[0,rnd(.6,1.4),0],du:.8,s:.14,s1:0,dr:0,g:0});}
-     M.tk-=dt;if(M.tk>0)return;M.tk=1;let got=0;
-     // every foe on the red ground bleeds into her
-     for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;if(Math.hypot(e.x-P.x,e.z-P.z)>R)continue;e.slow=Math.max(e.slow||0,.8);if(got<14)ribbon(e.x,BIG[e.type]?1.6:.9,e.z,3);hit(e,26*pw('r'));got++;}
-     if(got){heal(Math.min(.06,got*.008));if(Math.random()<.6)SL('vs_drain',.35,rnd(.9,1.1));}},end(){M.on=0;if(BM===M)BM=null;}});}
+  /* ---------- R: Blood Eye (herowork29, Damian's eye ref Dec 8) ----------
+     A giant demonic iris opens on the ground where she casts: inside the red iris is the killing field (every foe on it is torn open and
+     bled into the pupil, the dead burst into bats). At the end the iris draws in, the white of the eye, its veins and lids form around it
+     to complete the whole eye, then the lids close and the ultimate stops. Textures vfx/vs_iris.webp + vfx/vs_sclera.webp (GPT Image 2.6). */
+  let EYT=null;
+  function eyeTex(){if(EYT)return EYT;const L=new THREE.TextureLoader(),f=t=>{t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;return t;};
+   return EYT={iris:f(L.load('vfx/vs_iris.webp?e1')),scl:f(L.load('vfx/vs_sclera.webp?e1'))};}
+  // sclera texture 1024x573: iris centre (513,280) r 207; lid corners y 303, upper lid apex 85, lower lid apex 503
+  const EW=1024,EH=573,ICX=513,ICY=280,IR=207,CY=303,UP=85,LO=503,XL=14,XR=1010,CW=768,CS=CW/EW,CH=Math.round(EH*CS);
+  function lidPath(g,a,top){const cu=CY-2*(CY-UP)*a,cl=CY+2*(LO-CY)*a;g.moveTo(XL*CS,CY*CS);if(top)g.quadraticCurveTo(EW/2*CS,cu*CS,XR*CS,CY*CS);else g.quadraticCurveTo(EW/2*CS,cl*CS,XR*CS,CY*CS);}
+  function drawEye(g,rot,a){const T=eyeTex();g.clearRect(0,0,CW,CH);if(!T.scl.image||!T.iris.image)return;
+   g.save();if(a<.999){g.beginPath();g.moveTo(XL*CS,CY*CS);g.quadraticCurveTo(EW/2*CS,(CY-2*(CY-UP)*a)*CS,XR*CS,CY*CS);g.quadraticCurveTo(EW/2*CS,(CY+2*(LO-CY)*a)*CS,XL*CS,CY*CS);g.closePath();g.clip();}
+   g.drawImage(T.scl.image,0,0,CW,CH);g.translate(ICX*CS,ICY*CS);g.rotate(rot);const r=(IR+5)*CS;g.drawImage(T.iris.image,-r,-r,2*r,2*r);g.restore();
+   if(a<.999){// the lids come down (dark skin between the open lid line and the closing one) with a lash line on each edge
+    for(const top of [1,0]){g.beginPath();lidPath(g,1,top);const c=top?CY-2*(CY-UP)*a:CY+2*(LO-CY)*a;g.quadraticCurveTo(EW/2*CS,c*CS,XL*CS,CY*CS);g.closePath();
+     const gr=g.createLinearGradient(0,(top?UP:LO)*CS,0,CY*CS);gr.addColorStop(0,'#2a1414');gr.addColorStop(1,'#120707');g.fillStyle=gr;g.fill();
+     g.beginPath();g.moveTo(XL*CS,CY*CS);g.quadraticCurveTo(EW/2*CS,c*CS,XR*CS,CY*CS);g.lineWidth=7*CS;g.strokeStyle='#050101';g.stroke();g.lineWidth=2.5*CS;g.strokeStyle='rgba(255,40,60,.55)';g.stroke();}}}
+  function ult(){const T=6.6,K=Math.sqrt(P.area||1),R0=7.2*K,x0=P.x,z0=P.z,S0=S,TO=.5,TE=T-1.75,TC=T-.85;AU.play('ult');SL('vs_moon',1)||AU.play('roar');addTrauma(.25);
+   const M={on:1,tk:.35,r:0,eye:null,fin:0};BM=M;const ET=eyeTex();
+   const im=new THREE.MeshBasicMaterial({map:ET.iris,transparent:true,opacity:0,depthWrite:false}),iris=new THREE.Mesh(G.p,im);iris.rotation.x=-PI/2;iris.position.set(x0,.08,z0);iris.userData.nb=1;iris.userData.noOL=1;iris.renderOrder=3;world.add(iris);
+   const gm=new THREE.MeshBasicMaterial({color:0x9a0018,map:softTex(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),glow=new THREE.Mesh(G.p,gm);glow.rotation.x=-PI/2;glow.position.set(x0,.07,z0);glow.userData.nb=1;glow.userData.noOL=1;glow.renderOrder=2;world.add(glow);
+   // how small the iris must get for the whole eye to fit the screen width
+   let Rf=R0,fog0=null;const PULL=1.25;
+   const fit=()=>{const d=cam.position.distanceTo(new THREE.Vector3(x0,0,z0))*PULL,hf=2*Math.atan(Math.tan(cam.fov*PI/360)*cam.aspect),w=2*d*Math.tan(hf/2);Rf=Math.min(R0,.95*w/(EW/IR));};
+   const back=()=>{S.cx=1;if(fog0&&scene.fog){scene.fog.near=fog0[0];scene.fog.far=fog0[1];}fog0=null;};
+   fxAdd({dur:T,mesh:iris,own:im,up(f,k,dt){dt=dt||.016;if(S!==S0)return;const t=f.t,rot=t*.32;
+     // open with a little overshoot, hold as the field, then draw in for the whole eye
+     let r;if(t<TO){const u=t/TO;r=R0*(1-Math.pow(1-u,3))*(1+.12*Math.sin(u*PI));}else r=R0;
+     if(t>TE){const u=Math.min(1,(t-TE)/.55),e=u*u*(3-2*u);r=R0+(Rf-R0)*e;S.cx=1+(PULL-1)*e;}
+     M.r=r;iris.scale.set(2*r,2*r,1);iris.rotation.z=-rot;glow.scale.set(2.9*r,2.9*r,1);
+     im.opacity=Math.min(1,t/.18)*(M.eye?Math.max(0,1-(t-TE)/.4):1);gm.opacity=.55*Math.min(1,t/.3)*(t<TC?(.85+.15*Math.sin(t*5)):Math.max(0,1-(t-TC)/.5));
+     if(t>TE-.6&&!fog0&&scene.fog){fit();fog0=[scene.fog.near,scene.fog.far];}
+     if(fog0&&scene.fog){const dd=(S.cx-1)*cam.position.distanceTo(new THREE.Vector3(x0,0,z0));scene.fog.near=fog0[0]+dd;scene.fog.far=fog0[1]+dd;}
+     // the eye completes around the iris, then the lids close
+     if(t>TE&&!M.eye){const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d'),tx=new THREE.CanvasTexture(c);tx.generateMipmaps=false;tx.minFilter=THREE.LinearFilter;
+      const em=new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:0,depthWrite:false}),me=new THREE.Mesh(G.p,em);me.rotation.x=-PI/2;me.userData.nb=1;me.userData.noOL=1;me.renderOrder=4;world.add(me);M.eye={me,em,tx,g};SL('vs_drain',.9,.7);}
+     if(M.eye){const E=M.eye,s=r/IR*EW,a=t<TC?1:Math.max(0,1-Math.pow((t-TC)/.5,1.6));E.me.scale.set(s,s*EH/EW,1);E.me.position.set(x0-(ICX-EW/2)/EW*s,.09,z0-(ICY-EH/2)/EW*s);
+      drawEye(E.g,rot,a);E.tx.needsUpdate=true;E.em.opacity=Math.min(1,(t-TE)/.45)*(a>0?1:Math.max(0,1-(t-TC-.5)/.25));
+      if(a<=0&&!M.fin){M.fin=1;addTrauma(.5);hitStop(.07);AU.play('slam');SL('vs_slash',.9,.6);decal(x0,z0,r*2.2,BD2,'ringsoft',.5,{a:.6,grow:.6});
+       for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;if(Math.hypot(e.x-x0,e.z-z0)>Math.max(r*2.4,R0))continue;hit(e,80*pw('r'));}}}
+     // the field: every foe on the iris is slowed, torn open and bled into the pupil
+     if(t>TO*.6&&t<TC){if(Math.random()<.5){const q=rnd(0,2*PI),rr=Math.sqrt(Math.random())*r*.95;gp(x0+Math.sin(q)*rr,.15,z0+Math.cos(q)*rr,BL,{v:[0,rnd(.8,1.8),0],du:.7,s:.16,s1:0,dr:0,g:0});}
+      for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;const d=Math.hypot(e.x-x0,e.z-z0);if(d<r)e.slow=Math.max(e.slow||0,.5);
+       // the iris drags everything near it in toward the pupil
+       if(d<r*1.6&&d>1.4&&e.type!=='boss'){const v=Math.min(d-1.4,(BIG[e.type]?.9:2.4)*dt);e.x-=(e.x-x0)/d*v;e.z-=(e.z-z0)/d*v;}}
+      M.tk-=dt;if(M.tk<=0){M.tk=.75;let got=0;
+       for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;if(Math.hypot(e.x-x0,e.z-z0)>r)continue;const big=!!BIG[e.type],y=big?1.6:.9;
+        if(got<16){for(let i=0;i<3;i++)after(i*.05,()=>gp(e.x+rnd(-.2,.2),y,e.z+rnd(-.2,.2),i%2?BL:BD2,{v:[(x0-e.x)*1.5,1.4,(z0-e.z)*1.5],du:.6,s:.2,s1:.05,dr:0,g:2}));
+         gp(e.x,y,e.z,BL,{v:[rnd(-2,2),rnd(2,4),rnd(-2,2)],du:.5,s:.3,s1:.05,dr:0,g:6});}
+        hit(e,24*pw('r'));got++;}
+       if(got){heal(Math.min(.06,got*.008));if(Math.random()<.7)SL('vs_drain',.35,rnd(.9,1.1));}}}},
+    end(){M.on=0;if(BM===M)BM=null;back();world.remove(glow);gm.dispose();if(M.eye){world.remove(M.eye.me);M.eye.em.dispose();M.eye.tx.dispose();}}});}
   /* ---------- F: Night of a Thousand Bats (started on the first beat) ---------- */
   function start(){const K=Math.sqrt(P.area||1),R=10*K,x0=P.x,z0=P.z,S0=S,TI=3.0,TS=1.9;AU.play('ult');addTrauma(.2);SL('vs_bats',1)||AU.play('swing');P.vsE=S.t+TI+.3;P.vsH=S.t+TS+.25;
    const foes=S.tg.filter(e=>!e.dead&&e.kind==='mob'&&Math.hypot(e.x-x0,e.z-z0)<R),bites=new Map();
@@ -5448,7 +5488,7 @@ function update(dt){
 /* camera: base follows the hero; trauma^2 shake is added on top, in real time, never fed back into the follow */
 const camBase=new THREE.Vector3(),camV=new THREE.Vector3();
 function camera(dt){if(!P)return;let ck=1;if(S&&S.close&&camK0<1){let u=Math.min(1,Math.max(0,(S.t-40)/15));u=u*u*(3-2*u);ck=camK0+(1-camK0)*u;}
- camV.set(P.x,camH*ck,P.z+camZ*ck);camBase.lerp(camV,1-Math.exp(-7*dt));
+ if(S&&S.cx)ck*=S.cx;camV.set(P.x,camH*ck,P.z+camZ*ck);camBase.lerp(camV,1-Math.exp(-7*dt));
  S.trauma=Math.max(0,S.trauma-1.3*dt);const sh=S.trauma*S.trauma*SET.shake;S.shT+=dt*30;
  cam.position.set(camBase.x+1.1*sh*Math.sin(S.shT*1.7),camBase.y+.8*sh*Math.sin(S.shT*2.3),camBase.z+.6*sh*Math.sin(S.shT*1.3));
  BD.cam(camBase.x,0,camBase.z-camZ*ck-1.5,dt);BX.cam(camBase.x,0,camBase.z-camZ*ck-1.5,dt);cam.lookAt(camBase.x,0,camBase.z-camZ*ck-1.5);if(sh)cam.rotateZ(.035*sh*Math.sin(S.shT*1.1));CIN.cam(dt);}
