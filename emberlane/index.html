@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-nx2',NETV=4;
+const BUILD='2026-12-08-vs3',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1015,8 +1015,8 @@ void main(){float l=lu(fr);if(wb>0.)l=mix(l,lu(fr2),wb);l=clamp((l-cut)/(1.-cut)
   for(const q of SRC)if(q.t1>=S.t&&q.t1-S.t<12&&Math.hypot(e.x-q.x,e.z-q.z)<q.r+1.2&&(!b||q.t1<b.t1))b=q;if(!b)return;
   if(!b.inn)return toss(e,0,b.x,b.z,b.big?3.4:0);e.flown=1;if(!S.fly)S.fly=[];if(S.fly.length>=40)S.fly.shift();
   const a=Math.atan2(b.x-e.x,b.z-e.z+1e-3)+.9,v=rnd(2,3.5);S.fly.push({type:e.type,x:e.x,z:e.z,y:0,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(6,8.5),rot:e.rot||0,rx:0,rz:0,wx:rnd(6,10)*(Math.random()<.5?-1:1),wz:rnd(-4,4),t:0,T:1});}
- function ly(m){if(!(m.ltT>0))return 0;const k=(S.t-m.lt0)/m.ltT;if(k<0||k>=1){m.ltT=0;return 0;}return m.lh*4*k*(1-k);}
- function lrx(m){if(!(m.ltT>0))return 0;const k=(S.t-m.lt0)/m.ltT;return k<0||k>=1?0:m.lsp*k*PI*1.5;}
+ function ly(m){if(m.vsY!=null)return m.vsY;if(!(m.ltT>0))return 0;const k=(S.t-m.lt0)/m.ltT;if(k<0||k>=1){m.ltT=0;return 0;}return m.lh*4*k*(1-k);}
+ function lrx(m){if(m.vsR!=null)return m.vsR;if(!(m.ltT>0))return 0;const k=(S.t-m.lt0)/m.ltT;return k<0||k>=1?0:m.lsp*k*PI*1.5;}
  function tick(dt){if(!S)return;if(typeof H!=='undefined'&&H&&on(H.id)&&S.mobs)for(const e of S.mobs){if(e.dead||e.kind!=='mob')continue;const st=e.stun||0;if(st>(e._ps||0)+.15&&!BIG[e.type])toss(e,st);e._ps=st;}
   if(!S.fly||!S.fly.length)return;for(const f of S.fly){f.t+=dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.vy-=22*dt;f.y+=f.vy*dt;if(f.y<0){f.y=0;f.vy*=-.25;f.vx*=.5;f.vz*=.5;}f.rx+=f.wx*dt;f.rz+=f.wz*dt;}
   S.fly=S.fly.filter(f=>f.t<f.T);}
@@ -5023,7 +5023,7 @@ void main() {`;
       biting every foe, the swarm gathers back into her and she brings a giant crimson crescent down; every foe is drained into bats. */
  const VS=(()=>{const SL=(n,v,r)=>AU.smp?AU.smp(n,v,r):false,BL=0xff2e4e,BD2=0x8a0f22,BC=[0x200006,0xd8203c,0xffd0d6];
   const FB=(n,o)=>(typeof VF!=='undefined'&&VF.fb)?VF.fb(n,Object.assign({c:BC},o)):null;
-  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['vs_bats','vs_slash'].forEach(VF.tex);eyeTex();['vs_moon','vs_drain','vs_bats','vs_slash'].forEach(n=>AU.sload&&AU.sload(n));};
+  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['vs_bats','vs_slash'].forEach(VF.tex);eyeTex();['vs_moon','vs_drain','vs_bats','vs_slash','vs_toll','vs_wall','vs_lift','vs_cut','vs_return'].forEach(n=>AU.sload&&AU.sload(n));tex3();};
   let n=0,BM=null,BAT=null,SOFT=null,GT=null,MOON=null;
   function moonTex(){if(MOON)return MOON;const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),C=N/2,r=C*.86;
    const gr=g.createRadialGradient(C*.85,C*.8,r*.1,C,C,r);gr.addColorStop(0,'#ff8a8a');gr.addColorStop(.45,'#e0283a');gr.addColorStop(.85,'#8a0a18');gr.addColorStop(1,'#ff4a5a');g.fillStyle=gr;g.beginPath();g.arc(C,C,r,0,2*Math.PI);g.fill();
@@ -5105,26 +5105,149 @@ void main() {`;
         hit(e,24*pw('r'));got++;}
        if(got){heal(Math.min(.06,got*.008));if(Math.random()<.7)SL('vs_drain',.35,rnd(.9,1.1));}}}},
     end(){M.on=0;if(BM===M)BM=null;back();world.remove(glow);gm.dispose();if(M.eye){world.remove(M.eye.me);M.eye.em.dispose();M.eye.tx.dispose();}}});}
-  /* ---------- F: Night of a Thousand Bats (started on the first beat) ---------- */
-  function start(){const K=Math.sqrt(P.area||1),R=10*K,x0=P.x,z0=P.z,S0=S,TI=3.0,TS=1.9;AU.play('ult');addTrauma(.2);SL('vs_bats',1)||AU.play('swing');P.vsE=S.t+TI+.3;P.vsH=S.t+TS+.25;
-   const foes=S.tg.filter(e=>!e.dead&&e.kind==='mob'&&Math.hypot(e.x-x0,e.z-z0)<R),bites=new Map();
-   foes.forEach(e=>{if(BIG[e.type])e.slow=Math.max(e.slow||0,TI+.3);else{e.stun=Math.max(e.stun||0,TI+.3);e._ps=e.stun;e.ltT=0;}});
-   disc(x0,z0,R+1.5,0x14020a,.55,TI+.6,.05);BX.smoke(x0,1,z0,8,1.2,0x2a0610,{a:.5,up:1});
-   // the swarm: a spiral out through the pack and back
-   const sw={x:x0,z:z0,y:1.4};const spot=t=>{if(t<TS*.75){const u=t/(TS*.75),a=u*PI*3.2,r=R*.82*Math.sin(u*PI*.5);return[x0+Math.sin(a)*r,1.3,z0+Math.cos(a)*r];}const u=(t-TS*.75)/(TS*.25+.3);const a=PI*3.2,r=R*.82*(1-Math.min(1,u));return[x0+Math.sin(a)*r,1.3+3*Math.min(1,u),z0+Math.cos(a)*r];};
-   const swM=FB('vs_bats',{mode:'b',x:x0,y:1.4,z:z0,s:7.5*K,dur:TS+.3,loop:1.4,fi:.05,fo:.15,op:2.4,gm:1.1});
-   for(let i=0;i<54;i++){const o=rnd(0,2*PI),rr=rnd(.5,2.8),h=rnd(-.5,1),w=rnd(5,9)*(i%2?1:-1);bat((t)=>{const p=spot(t);return[p[0]+Math.sin(o+t*w)*rr,p[1]+h+Math.sin(t*7+o)*.3,p[2]+Math.cos(o+t*w)*rr];},TS+.3,rnd(1,1.5));}
-   fxAdd({dur:TS+.3,mesh:O3(),up(f,k){if(S!==S0)return;const p=spot(f.t);sw.x=p[0];sw.z=p[2];sw.y=p[1];if(swM)swM.position.set(p[0],p[1]+.2,p[2]);P.x=x0;P.z=z0;
-     if(Math.random()<.6)gp(p[0]+rnd(-.6,.6),p[1],p[2]+rnd(-.6,.6),BD2,{v:[0,.4,0],du:.6,s:.35,s1:.1,dr:0,g:0});
-     // every foe the swarm passes gets bitten
-     for(const e of foes){if(e.dead)continue;if(Math.hypot(e.x-p[0],e.z-p[2])>2.1+(e.r||.4))continue;const b=bites.get(e)||{n:0,t:-9};if(f.t-b.t<.3)continue;b.n++;b.t=f.t;bites.set(e,b);
-      BD.spray(e.x,BIG[e.type]?1.6:.9,e.z,4,BL,{sp:[2,5],up:[1,3]});hit(e,12*pw('r'));}}});
-   // she re-forms above the pack and brings the crescent down
-   after(TS+.2,()=>{if(S!==S0)return;BX.smoke(x0,1.2,z0,6,1,0x2a0610,{a:.5,up:1});ghost(BL,.4);});
-   after(TI-.55,()=>{if(S!==S0)return;FB('vs_slash',{mode:'b',x:x0,y:2.6,z:z0-1,s:12*K,dur:1.2,f0:VSL.f0,f1:VSL.f1,ez:VSL.ez,fi:.04,fo:.25,op:.85,gm:1});SL('vs_slash',1)||AU.play('slam');});
-   after(TI,()=>{if(S!==S0)return;addTrauma(.55);hitStop(.08);decal(x0,z0,R*1.05,BL,'ringsoft',.7,{a:.9,from:.3});decal(x0,z0,R*.8,BD2,'disc',1.4,{a:.55,grow:0});let kills=0;
-    for(const e of foes){if(e.dead)continue;const b=bites.get(e),d=Math.hypot(e.x-x0,e.z-z0);after(d*.02,()=>{if(S!==S0||e.dead)return;if(hit(e,Math.min(260,120+(b?b.n:0)*45)*pw('r'))){kills++;heal(.025);}else stunS(e,.8);});}
-    after(.5,()=>{if(S===S0){heal(.05);addNum(P.x,3,P.z,'Blood','#ff5a70',1.2);SL('vs_drain',.8);}});});}
+  /* ---------- F v3: Night of a Thousand Bats (herowork32, Damian's blood-moon ref, grilled Dec 8) ----------
+     5 s in normal gameplay, no cinematic. 0-.8 the world goes blood red, a giant cratered moon rises behind the arena, dead trees grow
+     in at the bottom corners, the camera pulls back 25% and she bursts into the swarm. .8-3.5 ~300 bats carry every small foe up as a
+     black silhouette against the moon (bosses pinned under a cloak of bats). 3.5-4.4 she re-forms in front of the moon and cuts one
+     crimson crescent across it: the bodies burst into bats that pour back into her. 4.4-5 the moon sets and the world comes back.
+     Textures vfx/vs_bigmoon.webp, vs_tree_l/r.webp (GPT Image 2.6), flipbooks vfx/vs_flock/swirl/burst.jpg (Seedance). */
+  let BT3=null,W0=null;
+  function tex3(){if(BT3)return BT3;const L=new THREE.TextureLoader(),f=u=>{const t=L.load(u);t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t;};
+   return BT3={moon:f('vfx/vs_bigmoon.webp?b3'),tl:f('vfx/vs_tree_l.webp?b3'),tr:f('vfx/vs_tree_r.webp?b3'),flock:f('vfx/vs_flock.jpg?b3'),swirl:f('vfx/vs_swirl.jpg?b3'),burst:f('vfx/vs_burst.jpg?b3')};}
+  // every sky layer is drawn at one fixed depth (uD = just behind the pack): the ground in front of the pack hides it (the horizon),
+  // the ground behind the pack does not, and anything in the air in front of it (lifted foes, 3D bats) covers it
+  const VD='uniform float uD;varying vec2 vU;void main(){vU=uv;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);if(uD>0.){float zc=projectionMatrix[2][2]*(-uD)+projectionMatrix[3][2];p.z=zc/uD*p.w;}gl_Position=p;}';
+  function moonMat(tx){return new THREE.ShaderMaterial({uniforms:{map:{value:tx},uD:{value:0},fl:{value:0}},transparent:false,depthWrite:true,depthFunc:THREE.AlwaysDepth,fog:false,vertexShader:VD,
+   fragmentShader:'uniform sampler2D map;uniform float fl;varying vec2 vU;void main(){vec4 c=texture2D(map,vU);if(c.a<.5)discard;float d=length(vU-.5)*2.;gl_FragColor=vec4(c.rgb*(.82+.12*smoothstep(.75,1.,d)+fl)+vec3(.25,.03,.05)*fl,1.);}'});}
+  function glowMat(){return new THREE.ShaderMaterial({uniforms:{uD:{value:0},op:{value:0},col:{value:new THREE.Color(0xc0101e)}},transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,vertexShader:VD,
+   fragmentShader:'uniform float op;uniform vec3 col;varying vec2 vU;void main(){float d=length(vU-.5)*2.;float a=smoothstep(1.,.3,d)*op;gl_FragColor=vec4(col*a,a);}'});}
+  // dark-silhouette flipbook (6x6 luminance atlas): bat bodies near black, their soft edges crimson
+  function fbMat(tx){return new THREE.ShaderMaterial({uniforms:{map:{value:tx},fr:{value:0},op:{value:0},uD:{value:0}},transparent:true,depthWrite:false,fog:false,
+   vertexShader:VD,
+   fragmentShader:'uniform sampler2D map;uniform float fr,op;varying vec2 vU;void main(){float f=floor(fr);vec2 c=vec2(mod(f,6.),5.-floor(f/6.));vec2 q=clamp(vU,.004,.996);float l=texture2D(map,(c+q)/6.).r;'+
+    'float e=smoothstep(0.,.18,vU.x)*smoothstep(1.,.82,vU.x)*smoothstep(0.,.18,vU.y)*smoothstep(1.,.82,vU.y);float a=clamp((l-.06)*2.2,0.,1.)*op*e;vec3 cc=mix(vec3(1.,.16,.24),vec3(.03,0.,.01),smoothstep(.12,.55,l));gl_FragColor=vec4(cc,a);}'});}
+  const _v=new THREE.Vector3(),_a=new THREE.Vector3(),_m4=new THREE.Matrix4(),_q4=new THREE.Quaternion(),_q5=new THREE.Quaternion(),_p4=new THREE.Vector3(),_s4=new THREE.Vector3(),_z=new THREE.Vector3(0,0,1);
+  // a camera-facing plane whose centre sits on screen point (nx,ny) (NDC) at distance d from the camera
+  function scr(m,nx,ny,d){_v.set(nx,ny,.5).unproject(cam).sub(cam.position).normalize();m.position.copy(cam.position).addScaledVector(_v,d);m.quaternion.copy(cam.quaternion);}
+  const wAt=d=>2*d*Math.tan(cam.fov*PI/360)*cam.aspect,_fw=new THREE.Vector3();
+  // the world point on screen point (nx,ny) at view depth dz
+  function w3(nx,ny,dz,o){_v.set(nx,ny,.5).unproject(cam).sub(cam.position).normalize();cam.getWorldDirection(_fw);return o.copy(cam.position).addScaledVector(_v,dz/Math.max(.2,_v.dot(_fw)));}
+  const vdepth=(x,y,z)=>-_v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse).z;
+  const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+  // the world: blood-red sky/fog, the lights turn into a red back light from the moon so every body reads as a black silhouette
+  const RB=new THREE.Color(0x1c0306),RH=new THREE.Color(0x4a0c14),RG=new THREE.Color(0x0e0203),RS=new THREE.Color(0xff3a40),RR=new THREE.Color(0xff1a30);
+  function world3(e,dd){if(!W0)W0={bg:scene.background.clone(),fc:scene.fog.color.clone(),fn:scene.fog.near,ff:scene.fog.far,hc:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity,sc:sun.color.clone(),si:sun.intensity,rc:rim.color.clone(),ri:rim.intensity,rp:rim.position.clone()};
+   scene.background.copy(W0.bg).lerp(RB,e);scene.fog.color.copy(W0.fc).lerp(RB,e);scene.fog.near=W0.fn+dd-6*e;scene.fog.far=W0.ff+dd;
+   hemi.color.copy(W0.hc).lerp(RH,e);hemi.groundColor.copy(W0.hg).lerp(RG,e);hemi.intensity=W0.hi*(1-.82*e);sun.color.copy(W0.sc).lerp(RS,e);sun.intensity=W0.si*(1-.9*e);
+   rim.color.copy(W0.rc).lerp(RR,e);rim.intensity=W0.ri+2.4*e;rim.position.set(W0.rp.x*(1-e),W0.rp.y+(4-W0.rp.y)*e,W0.rp.z+(-20-W0.rp.z)*e);}
+  function back3(){if(!W0)return;scene.background.copy(W0.bg);scene.fog.color.copy(W0.fc);scene.fog.near=W0.fn;scene.fog.far=W0.ff;hemi.color.copy(W0.hc);hemi.groundColor.copy(W0.hg);hemi.intensity=W0.hi;
+   sun.color.copy(W0.sc);sun.intensity=W0.si;rim.color.copy(W0.rc);rim.intensity=W0.ri;rim.position.copy(W0.rp);W0=null;}
+  // her silhouette, re-formed in the air in front of the moon (her own skinned model, flat black, playing her R swing)
+  function mkSil(){if(typeof hero==='undefined'||!hero||!hero.rig||!hero.rig.glb||!THREE.SkeletonUtils)return null;
+   try{const o=THREE.SkeletonUtils.clone(hero.body),mats=[];o.traverse(q=>{if(!(q.isMesh||q.isSprite))return;q.frustumCulled=false;if(q.isSprite||q.userData.ol||q.userData.noOL){q.visible=false;return;}
+     const mt=new THREE.MeshBasicMaterial({color:0x060001,transparent:true,opacity:0,fog:false,skinning:!!q.isSkinnedMesh});q.material=mt;mats.push(mt);});
+    const G0=HM.vesper,C=HCLIP.vesper||{},mix=new THREE.AnimationMixer(o);let act=null;
+    if(G0&&G0.animations){const byN={};G0.animations.forEach(a=>byN[a.name]=a);const sp=C.r;if(sp&&byN[sp[0]]){act=mix.clipAction(trimClip(byN[sp[0]],sp[1],sp[2],'vbR'));act.setLoop(THREE.LoopOnce,1);act.clampWhenFinished=true;act.timeScale=2.5;}
+     if(byN.idle){const ia=mix.clipAction(byN.idle);ia.play();}}
+    const g=new THREE.Group();g.add(o);g.scale.copy(hero.scale).multiplyScalar(2.6);g.userData.nb=1;world.add(g);return{g,mats,mix,act};}catch(err){return null;}}
+  // a crescent (two offset discs), drawn once
+  let CRT=null;function crTex(){if(CRT)return CRT;const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
+   g.fillStyle='#fff';g.shadowColor='#ff3048';g.shadowBlur=26;g.beginPath();g.arc(N*.5,N*.5,N*.42,0,2*Math.PI);g.fill();g.shadowBlur=0;g.globalCompositeOperation='destination-out';g.beginPath();g.arc(N*.545,N*.465,N*.415,0,2*Math.PI);g.fill();
+   return CRT=new THREE.CanvasTexture(c);}
+  // a dead foe in the air: it bursts into bats and crimson mist, and the bats pour down into her
+  function airBurst(x,y,z,big){BX.smoke(x,y,z,big?4:2,1,0x3a0610,{a:.45,up:.3});for(let i=0;i<10;i++)gp(x+rnd(-.3,.3),y+rnd(-.3,.3),z+rnd(-.3,.3),i%2?BL:BD2,{v:[rnd(-3,3),rnd(-1,3),rnd(-3,3)],du:.7,s:.3,s1:.05,dr:0,g:3});
+   for(let i=0;i<(big?9:5);i++){const a=rnd(0,2*PI),sx=x+Math.sin(a)*rnd(1,2.4),sy=y+rnd(-.5,1.2),sz=z+Math.cos(a)*rnd(1,2.4),d0=rnd(0,.1);
+    after(d0,()=>bat((t,k)=>{const u=sm((k-.25)/.75),w=Math.min(1,k/.25);return[x+(sx-x)*w+(P.x-sx)*u,y+(sy-y)*w+(1.1-sy)*u+Math.sin(k*PI)*1.2,z+(sz-z)*w+(P.z-sz)*u];},rnd(.85,1.1),rnd(.9,1.3)));}}
+  function start(){const K=Math.sqrt(P.area||1),R=10.5*K,x0=P.x,z0=P.z,S0=S,T=5,TR=.8,TS=3.5,TC=3.74,TF=4.4;
+   AU.play('ult');SL('vs_toll',1)||SL('vs_moon',1)||AU.play('roar');addTrauma(.25);
+   P.vsH=S.t+TF;P.vsE=S.t+T+.1;P.inv=Math.max(P.inv,T+.1);P.root=Math.max(P.root||0,TF);S.scWin=Math.max(S.scWin||0,S.t+T+.2);
+   const TX=tex3(),LO=(typeof LOWQ!=='undefined'&&LOWQ),MC={x:0,y:.36,r:.45,D:1,uD:30,ny:0,ry:.4};
+   // foes: the small ones are carried up onto the moon (40 at most), the big ones pinned under a bat cloak, the rest held on the ground
+   const all=S.tg.filter(e=>!e.dead&&e.kind==='mob'&&Math.hypot(e.x-x0,e.z-z0)<R).sort((a,b)=>Math.hypot(a.x-x0,a.z-z0)-Math.hypot(b.x-x0,b.z-z0));
+   const L=new Map(),pin=[],grd=[],bite=new Map();let ni=0;
+   for(const e of all){if(BIG[e.type]){pin.push(e);continue;}if(L.size>=40){grd.push(e);continue;}const d=Math.hypot(e.x-x0,e.z-z0),i=ni++;L.set(e,{i,t0:TR+.1+d/R*.9+rnd(0,.15),x:e.x,z:e.z,ph:rnd(0,6),y:0,lf:0,tg:null});}
+   const nL=Math.max(1,L.size);
+   for(const e of all){if(BIG[e.type])e.slow=Math.max(e.slow||0,TF+.3);else{e.stun=Math.max(e.stun||0,TF+.45);e._ps=e.stun;e.ltT=0;}}
+   const bt=(e,dmg,y)=>{if(e.dead)return;const b=bite.get(e)||{n:0,t:-9};b.n++;bite.set(e,b);e.flown=1;damage(e,dmg);if(e.dead){if(L.has(e))airBurst(e.x,y,e.z,false);else drain(e,!!BIG[e.type]);}else e.flown=0;};
+   // ---- the sky: moon + glow + dead trees + flipbook flocks (camera-facing, drawn at the horizon depth) ----
+   const mk=(mt,ro)=>{const m=new THREE.Mesh(G.p,mt);m.userData.nb=1;m.userData.noOL=1;m.renderOrder=ro;m.frustumCulled=false;world.add(m);return m;};
+   const mm=moonMat(TX.moon),moon=mk(mm,-100),gm=glowMat(),glow=mk(gm,-4);
+   const tlm=new THREE.MeshBasicMaterial({map:TX.tl,transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false}),tl=mk(tlm,40);
+   const trm=new THREE.MeshBasicMaterial({map:TX.tr,transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false}),tr=mk(trm,40);
+   const swm=fbMat(TX.swirl),swl=mk(swm,-1),f1m=fbMat(TX.flock),fk1=mk(f1m,-1),f2m=fbMat(TX.flock),fk2=mk(f2m,-1),bum=fbMat(TX.burst),bur=mk(bum,-1),b0m=fbMat(TX.burst),bu0=mk(b0m,8);f2m.side=THREE.DoubleSide;
+   const crm=new THREE.MeshBasicMaterial({map:crTex(),color:0xc81830,transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false,blending:THREE.AdditiveBlending}),cr=mk(crm,41);
+   const sky=[moon,glow,swl,fk1,fk2,bur],skyM=[mm,gm,swm,f1m,f2m,bum];
+   // place a sky layer on screen point (nx,ny), size s (fraction of screen width)
+   const put=(m,nx,ny,s,sx)=>{const d=MC.uD*.9;scr(m,nx,ny,d);const w=wAt(d)*s;m.scale.set(w*(sx||1),w,1);};
+   // ---- ~300 real 3D bats (one instanced draw) ----
+   const NB=LO?150:300,bm=new THREE.MeshBasicMaterial({map:batTex(),transparent:true,depthWrite:false,alphaTest:.04,fog:false}),IM=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,.5),bm,NB);
+   IM.frustumCulled=false;IM.userData.nb=1;IM.userData.noOL=1;IM.renderOrder=6;world.add(IM);
+   const ups=[...L.keys()],B=[];for(let i=0;i<NB;i++){let tg=null,cl=0;if(ups.length&&i%3===0)tg=ups[(i/3|0)%ups.length];else if(pin.length&&i%7===1){tg=pin[i%pin.length];cl=1;}
+    B.push({a:rnd(0,2*PI),r:rnd(.55,1.25),dz:rnd(1.5,5),w:rnd(.5,1.1)*(i%2?1:-1),ph:rnd(0,6),fr:rnd(17,26),s:rnd(.7,1.35),tg,cl,ox:rnd(-1,1),oy:rnd(-1,1),oz:rnd(-1,1),sx:0});}
+   const sil=mkSil();let silHit=0,cut=0,dropped=0,lfS=-9,acc=0,frames=0,half=0;const FP=new THREE.Vector3(),_w=new THREE.Vector3(),_w2=new THREE.Vector3();
+   SL('vs_wall',.9)||SL('vs_bats',1);
+   fxAdd({dur:T,mesh:O3(),up(f,k,dt){dt=dt||.016;const t=f.t;if(S!==S0){back3();return;}
+     const env=t<TR?sm(t/TR):t>TF?1-sm((t-TF)/(T-TF)):1;
+     S.cx=1+.25*env;const dd=(S.cx-1)*cam.position.distanceTo(_a.set(x0,0,z0));world3(env,dd);P.x=x0;P.z=z0;
+     if(t>1){frames++;acc+=dt;if(!half&&frames>30&&acc/frames>1/36){half=1;IM.count=NB>>1;}}
+     // ---- the moon: upper half of the screen, its bottom behind the pack (the horizon); it rises at the start and sinks at the end ----
+     const por=cam.aspect<1;MC.D=por?.96:.58;MC.r=MC.D*.5;MC.ry=MC.r*cam.aspect;MC.uD=vdepth(x0,0,z0)+.6;
+     MC.ny=(por?.3:.22)-(1-env)*(MC.ry*2+.25);const ny=MC.ny;
+     for(const q of skyM)q.uniforms.uD.value=MC.uD;gm.uniforms.uD.value=MC.uD+1.5;
+     put(moon,0,ny,MC.D);moon.rotateZ(.4+t*.06);moon.visible=env>.01;mm.uniforms.fl.value=cut&&t<TC+.4?.8*(1-(t-TC)/.4):0;
+     put(glow,0,ny,MC.D*1.7);gm.uniforms.op.value=(.6+.08*Math.sin(t*3))*env+(cut&&t<TC+.5?.6*(1-(t-TC)/.5):0);
+     {const dn=4,wn=wAt(dn),hn=wn/cam.aspect,sz=Math.min(hn*.48,wn*.7),szx=2*sz/wn,szy=2*sz/hn,yy=-1+szy*.5-(1-env)*szy*1.05;
+      scr(tl,-1+szx*.42,yy,dn);tl.scale.set(sz,sz,1);scr(tr,1-szx*.42,yy,dn);tr.scale.set(sz,sz,1);tlm.opacity=trm.opacity=Math.min(1,env*1.6);}
+     // flipbook flocks: a ring of bats circling the moon's rim during the storm, two flocks crossing its face, a burst at the cut
+     const sv=t>TR*.6&&t<TS+.2?sm((t-TR*.6)/.5)*(1-sm((t-TS+.1)/.3)):0;put(swl,0,ny,MC.D*1.75);swm.uniforms.op.value=sv*.3;swm.uniforms.fr.value=(t*26)%36;
+     const u1=(t-.9)/2.4,u2=(t-1.6)/2.1;
+     put(fk1,-1.3+2.6*u1,ny+MC.ry*.35,MC.D*.5);f1m.uniforms.op.value=u1>0&&u1<1?Math.sin(u1*PI)*.45:0;f1m.uniforms.fr.value=(t*24)%36;
+     put(fk2,1.3-2.6*u2,ny-MC.ry*.25,MC.D*.4,-1);f2m.uniforms.op.value=u2>0&&u2<1?Math.sin(u2*PI)*.4:0;f2m.uniforms.fr.value=(t*22+11)%36;
+     {_a.set(x0,1.4,z0).project(cam);const d0=cam.position.distanceTo(_v.set(x0,1.4,z0));scr(bu0,_a.x,_a.y,d0);bu0.scale.set(7*K,7*K,1);b0m.uniforms.op.value=t<.75?.8*(1-sm((t-.35)/.4)):0;b0m.uniforms.fr.value=Math.min(35,14+t/.75*21);}
+     // ---- every small foe is flown up onto the face of the moon ----
+     for(const [e,o] of L){if(e.dead){if(e.vsY!=null){delete e.vsY;delete e.vsR;}continue;}
+      if(t>=o.t0&&!o.tg){const rr=.95*Math.sqrt((o.i+.5)/nL),aa=o.i*2.39996;w3(Math.sin(aa)*rr*MC.r,(por?.3:.22)+Math.cos(aa)*rr*MC.ry,MC.uD-rnd(2.5,5),_w);o.tg={x:_w.x,y:Math.max(2,_w.y),z:_w.z};}
+      let u=o.tg?sm((t-o.t0)/.8):0;if(u>0&&!o.lf){o.lf=1;if(t-lfS>.12){lfS=t;SL('vs_lift',.45,rnd(.9,1.15));}}
+      let y=o.tg?o.tg.y*u+u*.3*Math.sin(t*5.5+o.ph):0;
+      if(o.tg){e.x=o.x+(o.tg.x-o.x)*u+u*.25*Math.sin(t*3+o.ph);e.z=o.z+(o.tg.z-o.z)*u;}
+      if(t>=TF-.05){if(o.yd==null)o.yd=y;const q=Math.min(1,(t-TF+.05)/.35);y=o.yd*(1-q*q);if(q>=1&&!o.land){o.land=1;BX.smoke(e.x,.3,e.z,1,.6,0x2a0610,{a:.35,up:.3});}}
+      o.y=y;e.vsY=y;e.vsR=t<TF?u*(.5*Math.sin(t*8+o.ph)):0;
+      if(!(e.stun>0)){e.stun=.2;e._ps=e.stun;}
+      if(u>.6&&t<TS){o.bt=(o.bt||0)-dt;if(o.bt<=0){o.bt=.7;bt(e,20*pw('r'),y);gp(e.x,y+.4,e.z,BL,{v:[rnd(-2,2),rnd(1,3),rnd(-2,2)],du:.45,s:.22,s1:.04,dr:0,g:4});}}}
+     {const dk=1-.96*env;for(const e of L.keys())if(!e.dead)e.vsS=dk;for(const e of grd)if(!e.dead)e.vsS=dk;}
+     if(t>TR&&t<TS){for(const e of grd.concat(pin)){if(e.dead)continue;const b=bite.get(e)||{n:0,t:-9};if(t-b.t<.7)continue;b.t=t;bite.set(e,b);bt(e,20*pw('r'),1);BD.spray(e.x,BIG[e.type]?1.6:.9,e.z,3,BL,{sp:[2,4],up:[1,3]});}}
+     // where she re-forms: in front of the moon, a little below its centre
+     w3(0,(por?.3:.22)-MC.ry*.3,MC.uD-7,FP);
+     // ---- the 3D bats: out of her, a storm wheeling around the moon and around every body, into her silhouette, then out of the moon into her ----
+     const cq=cam.quaternion;
+     for(let i=0;i<IM.count;i++){const b=B[i];let x,y,z,s=b.s,vis=1;const fl=.3+.7*Math.abs(Math.sin(b.ph+t*b.fr));
+      const ring=tt=>{const a=b.a+tt*b.w;return w3(Math.sin(a)*MC.r*b.r,(por?.3:.22)+Math.cos(a)*MC.ry*b.r,MC.uD-b.dz,_w2);};
+      const tgt=tt=>{const e=b.tg;if(!e||e.dead)return ring(tt);const o=L.get(e);if(o&&!o.tg)return ring(tt);const ey=o?o.y:0,a=b.a+tt*b.w*5,r=(b.cl?1.1:.7)+.45*b.r;return _w2.set(e.x+Math.sin(a)*r,ey+.7+(b.cl?(b.oy+1)*.9:b.oy*.5),e.z+Math.cos(a)*r);};
+      if(t<TR){const p=tgt(t),w=sm(t/TR);x=x0+(p.x-x0)*w+b.ox*(1-w)*.4;y=1.2+(p.y-1.2)*w;z=z0+(p.z-z0)*w;s*=.4+.6*w;}
+      else if(t<TS-.3){const p=tgt(t);x=p.x;y=p.y;z=p.z;}
+      else if(t<TS+.12){const p=tgt(t),w=sm((t-TS+.3)/.42);x=p.x+(FP.x+b.ox*.6-p.x)*w;y=p.y+(FP.y+b.oy*.9-p.y)*w;z=p.z+(FP.z-p.z)*w;s*=1-.85*w*w;}
+      else if(t<TC+.12)vis=0;
+      else{const k2=(t-TC-.12)/(TF+.45-TC-.12);if(k2>=1)vis=0;else{if(!b.sx){const p=ring(0);b.sx=p.x;b.sy=p.y;b.sz=p.z;}const w=sm(Math.min(1,k2/.3)),u2=sm((k2-.3)/.7),ex=b.sx+b.ox*1.5*w,ey=b.sy+b.oy*1.2*w,ez=b.sz+b.oz*w;
+        x=ex+(x0-ex)*u2;y=ey+(1-ey)*u2;z=ez+(z0-ez)*u2;s*=1-.5*u2;}}
+      if(!vis){_m4.makeScale(0,0,0);IM.setMatrixAt(i,_m4);continue;}
+      _q5.setFromAxisAngle(_z,.35*Math.sin(t*3+b.ph));_q4.copy(cq).multiply(_q5);_p4.set(x,y,z);_s4.set(s,s*fl,1);_m4.compose(_p4,_q4,_s4);IM.setMatrixAt(i,_m4);}
+     IM.instanceMatrix.needsUpdate=true;
+     // ---- she re-forms in front of the moon and cuts ----
+     if(sil){const q=t<TS-.15?0:t<TF?Math.min(1,(t-TS+.15)/.25):Math.max(0,1-(t-TF)/.3);sil.mats.forEach(m=>m.opacity=q);sil.g.visible=q>0;
+      sil.g.position.set(FP.x,FP.y+.12*Math.sin(t*4),FP.z);sil.g.rotation.y=0;if(sil.act&&t>TS-.22&&!silHit){silHit=1;sil.act.reset().play();}sil.mix.update(dt);}
+     if(t>=TC&&!cut){cut=1;addTrauma(.65);hitStop(.1);SL('vs_cut',1)||SL('vs_slash',1)||AU.play('slam');AU.play('boom');P.castA=1;
+      w3(0,(por?.3:.22),MC.uD-3,_w);FB('vs_slash',{mode:'b',x:_w.x,y:_w.y,z:_w.z,s:wAt(MC.uD-3)*MC.D*.95,dur:.9,f0:VSL.f0,f1:VSL.f1,ez:VSL.ez,fi:.03,fo:.3,op:.5,gm:1});
+      let kills=0;const hitOne=(e,y,dl)=>after(dl,()=>{if(S!==S0||e.dead)return;const b=bite.get(e),dmg=Math.min(260,120+(b?b.n:0)*45)*pw('r');e.flown=1;damage(e,dmg);
+        if(e.dead){kills++;if(kills<=8)heal(.025);if(L.has(e))airBurst(e.x,y,e.z,false);else drain(e,!!BIG[e.type]);}else{e.flown=0;}});
+      for(const [e,o] of L){_v.set(e.x,o.y,e.z).project(cam);hitOne(e,o.y,(_v.x+1)*.06);}for(const e of grd.concat(pin))hitOne(e,1,.1);
+      after(.35,()=>{if(S===S0){heal(.05);addNum(x0,3,z0,'Blood','#ff5a70',1.2);SL('vs_return',.9)||SL('vs_drain',.8);}});}
+     {const q=cut?(t-TC)/.5:-1;if(q>=0&&q<1){scr(cr,0,(por?.3:.22),6);const ww=wAt(6)*MC.D*1.05;cr.rotateZ(-.9+q*.45);const sp=.85+.25*sm(q/.2);cr.scale.set(ww*sp,ww*sp,1);crm.opacity=.5*(q<.1?q/.1:1-sm((q-.1)/.9));}else crm.opacity=0;
+      const qb=cut?(t-TC)/.9:-1;put(bur,0,ny,MC.D*1.1);bum.uniforms.op.value=qb>=0&&qb<1?.6*(1-sm((qb-.45)/.55)):0;bum.uniforms.fr.value=Math.max(0,Math.min(35,14+qb*21));}
+     if(t>=TF&&!dropped){dropped=1;BX.smoke(x0,1,z0,5,1,0x2a0610,{a:.5,up:1});decal(x0,z0,3*K,BL,'ringsoft',.6,{a:.7,from:.3});const fx=FP.x,fy=FP.y,fz=FP.z;
+      for(let i=0;i<14;i++){const a=rnd(0,2*PI),r=rnd(.3,1.2);bat((tt,kk)=>{const u=sm(kk);return[fx+Math.sin(a)*r*(1-u)+(x0-fx)*u,fy+(1-fy)*u+Math.sin(kk*PI)*.6,fz+(z0-fz)*u+Math.cos(a)*r*(1-u)];},rnd(.3,.45),rnd(.9,1.3));}}},
+    end(){back3();if(S===S0)S.cx=1;for(const e of L.keys()){delete e.vsY;delete e.vsR;delete e.vsS;}for(const e of grd)delete e.vsS;
+     for(const m of [moon,glow,tl,tr,swl,fk1,fk2,bur,bu0,cr])world.remove(m);[mm,gm,tlm,trm,swm,f1m,f2m,bum,b0m,crm,bm].forEach(m=>m.dispose());world.remove(IM);IM.geometry.dispose();IM.dispose&&IM.dispose();
+     if(sil){world.remove(sil.g);sil.mats.forEach(m=>m.dispose());sil.mix.stopAllAction();}}});}
   const VSL={f0:7,f1:29,ez:.5};
   const reset=()=>{n=0;};function beat(){if(n++===0)start();}function fin(){}
   return{reset,beat,fin,ult,pre,get on(){return !!(BM&&BM.on)}};})();
@@ -5370,7 +5493,7 @@ function drawPools(){
    if(st!=null){const x=Math.min(.999,Math.max(0,st))*(ATKF-1);f0=RUNF+Math.floor(x);f1=Math.min(RUNF+ATKF-1,f0+1);t=x-Math.floor(x);}
    else{const x=(((m.at||0)*V.runRate*Math.max(.6,MOB[m.type].spd/3.4)+m.ph)%1)*RUNF;f0=Math.floor(x)%RUNF;f1=(f0+1)%RUNF;t=x-Math.floor(x);}
    V.anim.setXYZ(i,f0,f1,t);_p.set(m.x,VF.ly(m),m.z);_eu.set(VF.lrx(m),m.rot,0,'YXZ');_q.setFromEuler(_eu);_s.set(sp*(1+.2*k),sp*(1-.15*k),sp*(1+.2*k));_m.compose(_p,_q,_s);V.im.setMatrixAt(i,_m);
-   const fb=1+1.6*k*fl,TI=STG.tint;if(m.gob)_c.setRGB(fb*1.8,fb*1.4,fb*.3);else if(m.risen)_c.setRGB(fb*.55,fb*1.45,fb*.95);else _c.setRGB(fb*TI[0],fb*TI[1],fb*TI[2]);V.im.setColorAt(i,_c);
+   const fb=1+1.6*k*fl,TI=STG.tint;if(m.gob)_c.setRGB(fb*1.8,fb*1.4,fb*.3);else if(m.risen)_c.setRGB(fb*.55,fb*1.45,fb*.95);else _c.setRGB(fb*TI[0],fb*TI[1],fb*TI[2]);if(m.vsS!=null)_c.multiplyScalar(m.vsS);V.im.setColorAt(i,_c);
    if(m.ltT>0){const w=sp/(1+_p.y*.35);_p.y=0;_eu.set(0,m.rot,0,'YXZ');_q.setFromEuler(_eu);_s.set(w,1,w);}else _s.set(sp,1,sp);_m.compose(_p,_q,_s);_t.multiplyMatrices(_m,I.shL);I.sh.setMatrixAt(i,_t);continue;}}
   const ph=S.t*MOB[m.type].spd*2.4+m.ph,sw=Math.sin(ph),cw=Math.cos(ph),mv=!(m.stun>0)&&!(m.fuse>0)?1:0;
   _p.set(m.x,Math.abs(cw)*.1*size*mv+VF.ly(m),m.z);_eu.set(.13*mv+VF.lrx(m),m.rot,0,'YXZ');_q.setFromEuler(_eu);_s.set(sp*(1+.3*k),sp*(1-.25*k),sp*(1+.3*k));_m.compose(_p,_q,_s);
@@ -6045,7 +6168,7 @@ var SC=(()=>{
   zarek:['Singularity','Rift, Phase, Rift, Event Horizon, then 6 gravity rifts open around you'],
   solenne:['Dawnbreaker','Toss, Sanctuary, Toss, Judgement, then you and your friend heal 40% and 12 beams of light sweep out'],
   samurai:['Moonlit Iaido','The world stops under a pale moon. Walk freely and carve frozen foes as many times as you like; every cut hangs in the air until you sheathe, then they all burst in blood'],
-  vesper:['Night of a Thousand Bats','You burst into a swarm of bats that spirals through the pack biting every foe, then re-form and bring a giant crimson crescent down. Every foe is drained into bats and you drink the blood back'],
+  vesper:['Night of a Thousand Bats','A blood moon rises. You burst into a thousand bats that carry every foe up against the moon, then re-form and cut a crimson crescent across it. The bodies burst into bats that pour back into you'],
   astrid:['Hall of Heroes','Spear, Dive, Spear, Valhalla\'s Call, then 12 golden spears rain down'],
   ignar:['Wyrmfire Cataclysm','Breath, Charge, Breath, Dragon Burst, then the dragon rains 10 fireballs'],
   nefra:['Eternal Dynasty','Coffin, Mirage, Coffin, Wrath of the Dunes, then 8 sand coffins slam shut'],
