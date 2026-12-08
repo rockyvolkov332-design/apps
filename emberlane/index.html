@@ -601,6 +601,7 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 .sk:has(.ic):hover .nm{opacity:1;text-shadow:0 1px 3px #000}
 .sk:has(.ic){background:#0c0818}
 .sk:has(.ic) .key{top:4px;padding:1px 6px;border-radius:7px;background:rgba(8,5,16,.7);color:#ffe2a8;line-height:1.2}
+.drk-lock .sk{opacity:.32;filter:grayscale(1) brightness(.7);pointer-events:none}
 </style>
 </head>
 <body>
@@ -709,7 +710,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs4+ko1',NETV=4;
+const BUILD='2026-12-08-vs4+ko1+drg6',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1396,7 +1397,7 @@ HEROES.vesper={id:'vesper',name:'Vesper',role:'Crimson Reaper',tag:'Vampire scyt
   q:{n:'Reaping Arc',cd:6,d:'A huge scythe sweep around you that drags foes in, cuts and bleeds them'},e:{n:'Bat Swarm',cd:8,d:'Burst into bats and fly through the horde. Every bite heals you'},r:{n:'Blood Eye',cd:44,d:'A giant demonic eye opens on the ground. Every foe inside its red iris is torn open and bled out, healing you; the dead burst into bats. Then the whole eye forms, the lids close and crush what is left'}};
 HEROES.astrid={id:'astrid',name:'Astrid',role:'Sky Valkyrie',tag:'Winged spear maiden. Hurls spears and dives from the sky.',c1:0x3a7fd0,c2:0xe8e2d0,aura:0x8fd0ff,hp:145,spd:6.6,as:1.1,auto:'spear',dmgA:19,range:11,multi:'+1 javelin',
   q:{n:'Skyfall Spear',cd:6,d:'Hurl a giant spear through the horde. Lightning strikes where it lands, then it flies back'},e:{n:'Wing Dive',cd:8,d:'Spread your wings, leap onto the pack and slam down with lightning'},r:{n:"Valhalla's Call",cd:45,d:'You rise on great wings and 12 valkyrie spirits dive from the sky onto the horde'}};
-HEROES.ignar={id:'ignar',name:'Ignar',role:'Drake Knight',tag:'Dragon-blooded lancer. Breathes fire and becomes a black dragon.',c1:0x8a1e1e,c2:0xd9a440,aura:0xff7a2a,hp:195,spd:6.0,as:1.0,auto:'melee',dmgA:25,range:4.0,multi:'Wider lance sweep',
+HEROES.ignar={id:'ignar',name:'Ignar',role:'Drake Knight',tag:'Dragon-blooded death knight. Breathes fire and becomes a black dragon.',ht:1.7,c1:0x8a1e1e,c2:0xd9a440,aura:0xff7a2a,hp:195,spd:6.0,as:1.0,auto:'melee',dmgA:25,range:4.0,multi:'Wider lance sweep',
   q:{n:'Dragon Breath',cd:6,d:'Breathe a cone of dragon fire that burns everything in front of you'},e:{n:'Lance Charge',cd:8,d:'Charge with your lance, carry foes along and explode in fire'},r:{n:'Black Dragon Form',cd:46,d:'Become a huge black dragon for 9 s: +50% max health, nothing can slow or root you, and you burn and breathe fire on everything near. Then fight on dragon-blooded for 7 s, still unstoppable with +25% damage'}};
 HEROES.nefra={id:'nefra',name:'Nefra',role:'Sand Empress',tag:'Desert queen. Traps the horde in sand and buries it.',c1:0x2ab0a0,c2:0xe0b040,aura:0xf2b04a,hp:120,spd:6.3,as:1.15,auto:'sand',dmgA:16,range:12.5,multi:'+1 sand bolt',
   q:{n:'Sand Coffin',cd:7,d:'Sand pillars trap a pack, then a golden coffin lid slams down on it'},e:{n:'Mirage Step',cd:8,d:'Blink away and leave a sand double. Foes chase it until it explodes'},r:{n:'Wrath of the Dunes',cd:45,d:'A golden pyramid rises over the horde. A sandstorm drags foes in, then it collapses'}};
@@ -1536,8 +1537,8 @@ setTimeout(()=>loadHero(pick),0);
 function trimClip(c,a,b,name,filter){const tr=[];for(const t of c.tracks){if(filter&&!filter(t.name.split('.')[0]))continue;
  const sz=t.getValueSize(),ti=[],v=[];for(let i=0;i<t.times.length;i++){const x=t.times[i];if(x<a-1e-4||x>b+1e-4)continue;ti.push(x-a);for(let k=0;k<sz;k++)v.push(t.values[i*sz+k]);}
  if(ti.length)tr.push(new t.constructor(t.name,ti,v));}return new THREE.AnimationClip(name,b-a,tr);}
-function loadHero(id){const LT=(f)=>window.WU?WU.after(f,6):setTimeout(f,400);if(id==='rook')LT(()=>loadHero('wolf'));if(id==='morv')LT(()=>{loadHero('skel');loadHero('golem');});if(id==='samurai')LT(()=>loadHero('samwolf'));if(id==='ignar')setTimeout(()=>loadHero('emberwing'),400);if(HM[id]||!THREE.GLTFLoader||!HCLIP[id])return;HM[id]={loading:1};if(id==='ignar')try{HW.drk.load();}catch(e){}if(id==='vesper')try{VSC.load();}catch(e){}
- new THREE.GLTFLoader().load('heroes/'+id+'.glb'+(id==='samwolf'?'?v=rig1':id==='kael'?'?v=oath1':''),g=>{HM[id]=g;GR.lp(id,1);
+function loadHero(id){const LT=(f)=>window.WU?WU.after(f,6):setTimeout(f,400);if(id==='rook')LT(()=>loadHero('wolf'));if(id==='morv')LT(()=>{loadHero('skel');loadHero('golem');});if(id==='samurai')LT(()=>loadHero('samwolf'));if(id==='ignar')setTimeout(()=>loadHero('emberwing'),400);if(HM[id]||!THREE.GLTFLoader||!HCLIP[id])return;HM[id]={loading:1};if(id==='ignar')try{HW.drk.load();IGS.load();}catch(e){}if(id==='vesper')try{VSC.load();}catch(e){}
+ new THREE.GLTFLoader().load('heroes/'+id+'.glb'+(id==='samwolf'?'?v=rig1':id==='ignar'?'?v=lich1':id==='kael'?'?v=oath1':''),g=>{HM[id]=g;GR.lp(id,1);
   if(hero&&H&&H.id===id&&!hero.rig.glb&&S&&!S.over){const nh=glbHero(H);nh.position.copy(hero.position);world.remove(hero);world.add(nh);hero=nh;}},x=>{if(x&&x.total)GR.lp(id,x.loaded/x.total);},()=>{HM[id]={fail:1};GR.lp(id,1);});}
 const olSkin=new THREE.MeshBasicMaterial({color:0x1a1024,side:THREE.BackSide,skinning:true});
 olSkin.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*OLW;').replace('void main() {','uniform float OLW;\nvoid main() {');sh.uniforms.OLW=olSkin.userData.w;};
@@ -1582,7 +1583,7 @@ function glbHero(h){const G0=HM[h.id],g=new THREE.Group(),b=new THREE.Group();g.
   outline(k,.1);const gl=glow(0xff3030,.5,.5);gl.position.z=.75;k.add(gl);R.orb=gl;k.userData.k=.62;hand('RightHand',k,[0,.09,.02],[PI/2,0,0]);}
  if(h.id==='vesper'){const o=new THREE.Group(),sc=HW.scytheMesh(2.8,.5);sc.rotation.x=PI/2;sc.position.z=-0.84;o.add(sc);outline(o,.1);R.orb=sc.children.find(c=>c.isSprite)||null;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
  if(h.id==='astrid'){const o=new THREE.Group(),sp=HW.spearMesh(1.05,1);sp.position.z=.3;o.add(sp);outline(o,.1);R.orb=sp.children.find(c=>c.isSprite)||null;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
- if(h.id==='ignar'){const o=new THREE.Group(),ln=HW.lanceMesh(1);o.add(ln);outline(o,.1);const gl=glow(0xff7a2a,.6,.55);gl.position.z=1.95;o.add(gl);R.orb=gl;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
+ if(h.id==='ignar'){const o=new THREE.Group(),sw=IGS.mesh(m),ln=sw||HW.lanceMesh(1);o.add(ln);o.userData.ln=ln;if(sw)o.userData.sw=1;R.igsO=o;outline(o,.1);const gl=glow(0xff3020,.6,.55);gl.position.z=sw?IGS.TIP:1.95;o.add(gl);R.orb=gl;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
  if(h.id==='nefra'){const o=new THREE.Group();o.add(mk(G.y,Tn(0xd9a440),[.035,1.3,.035],[0,0,.35],[PI/2,0,0]));const rg=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,6,20),Tn(0xe0b040));rg.position.z=1.08;rg.rotation.y=PI/2;o.add(rg);
   o.add(mk(G.s,Bm(0x40e0c8),[.08,.08,.08],[0,0,1.08]));outline(o,.1);const gl=glow(0xf2b04a,.7,.65);gl.position.z=1.08;o.add(gl);R.orb=gl;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
  if(h.id==='lark'){const o=new THREE.Group(),lt=HW.lute();lt.position.y=-.3;const w=new THREE.Group();w.add(lt);w.rotation.x=PI/2;o.add(w);outline(o,.1);R.orb=lt.userData.orb;o.userData.k=.62;hand('LeftHand',o,[0,.08,.02],[PI/2,0,0]);}
@@ -2960,7 +2961,7 @@ function trailsSetup(){TR.list.forEach(t=>{scene.remove(t.m);t.geo.dispose();t.m
  if(H.id==='samurai'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.2],[0,.06,1.22]),0xff3030,14);
  if(H.id==='vesper'&&inner('RightHand'))add(objPts(inner('RightHand'),[0.28,0,1.736],[0.896,0,0.784]),0xff2e5e,14);
  if(H.id==='astrid'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.5],[0,0,1.45]),0x8fd0ff,12);
- if(H.id==='ignar'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.5],[0,0,2.0]),0xff7a2a,12);
+ if(H.id==='ignar'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.5],[0,0,IGS.ok?IGS.TIP:2.0]),0xff3a20,12);
  if(H.id==='halvard')[['RightForeArm','RightHand'],['LeftForeArm','LeftHand']].forEach(([a,b])=>add(bonePts(a,b,1),0x6aa0e0,10));
  if(H.id==='ashra'||H.id==='oak'||H.id==='goran'||H.id==='zarek')[['RightForeArm','RightHand'],['LeftForeArm','LeftHand']].forEach(([a,b])=>add(bonePts(a,b,H.id==='ashra'?.8:1),{oak:0x9dff6a,goran:0xffb040,zarek:0x9a5bff}[H.id]||0xff8a2a,10));}
 function trailsTick(dt,active){if(window.__noTrail)active=false;if(TR.for!==hero)trailsSetup();for(const t of TR.list){t.on=active?.09:Math.max(0,t.on-dt);
@@ -3999,7 +4000,7 @@ const HW=(()=>{
     Phase 2, 7 s: dragon-blooded knight: still unstoppable, +25% damage, black-red flame aura and spectral flame wings.
     The cast: fire spiral, the dragon bursts out of it, 55 dmg in 6 m with a stun and a shove.
     In a super combo the R beat is a one-off dragon burst (burst()), so the combo never hands out a free ultimate. */
- /* Dec 8 drg3 (herowork22, Damian: "the whole dragon body should be plastic and realistic as it moves"): smooth Catmull-Rom body between
+ /* Dec 8 drg5 round serpent body + drg4 rope (herowork33) on top of drg3 (herowork22, Damian: "the whole dragon body should be plastic and realistic as it moves"): smooth Catmull-Rom body between
     the 48 spine points (no straight segments or creases at bends), the body banks into every turn, a side-to-side swimming wave on top of
     the vertical one, and a soft shadow runs under the whole length. Original note (herowork20): Ignar's dragon SWIMS like Yu Zhong's (Damian: "the dragon form should be like yu zhong form mobile legends,
     it must move realistically", ref refs/ignar_yz/yz_ref.mp4). The model is one rigid coiled pose, so the body is re-laid every frame
@@ -4033,35 +4034,188 @@ void dsnF(){float f=clamp(aS,0.,${SPN-1}.-.001);int i=int(floor(f));float u=f-fl
  vec3 a=uSp[ia],b=uSp[i],c=uSp[i+1],d=uSp[id];dP=dsnC(a,b,c,d,u);dT=dsnD(a,b,c,d,u);if(dot(dT,dT)<1e-8)dT=mix(uST[i],uST[i+1],u);dT=normalize(dT);
  vec3 n=mix(uSN[i],uSN[i+1],u);dN=normalize(n-dot(n,dT)*dT);dB=cross(dT,dN);}
 void main() {`;
+
+  // ---- drg5 body parts (spine units: 0 = snout, 47 = tail tip; offsets in model units, x uSc x1.8 in the shader) ----
+  const DSN_HS=4.6;   // the model is kept up to here (its head); the tube starts inside the head
+  function headOnly(g){const S=g.attributes.aS.array,n=S.length,keep=[];for(let k=0;k+2<n;k+=3)if(Math.max(S[k],S[k+1],S[k+2])<DSN_HS)keep.push(k);
+   const out=new THREE.BufferGeometry();for(const nm in g.attributes){const a=g.attributes[nm],sz=a.itemSize,arr=new a.array.constructor(keep.length*3*sz);
+    keep.forEach((k,i)=>{for(let c=0;c<3*sz;c++)arr[i*3*sz+c]=a.array[k*sz+c];});out.setAttribute(nm,new THREE.BufferAttribute(arr,sz));}return out;}
+  // body radius along the spine: neck -> thick chest -> long body -> whip tail
+  const RAD=s=>.58*RAD0(s),RAD0=s=>{if(s<3)return .024+.006*Math.max(0,s-2)/1;if(s<6)return .03+(s-3)/3*.014;if(s<11)return .044+(s-6)/5*.01;const k=(s-11)/36;return .054*Math.pow(1-k,1.15)*(1-.15*k)+.004;};
+  function build(pos,nrm,uv,S,idx){const g=new THREE.BufferGeometry();g.setAttribute('aS',new THREE.Float32BufferAttribute(S,1));g.setAttribute('aO',new THREE.Float32BufferAttribute(pos,3));
+   g.setAttribute('aNc',new THREE.Float32BufferAttribute(nrm,3));g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
+   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(idx)g.setIndex(idx);return g;}
+  function tubeGeo(){const R=16,s0=HG?3.6:2.2,s1=SPN-1,NS=Math.round((s1-s0)*5),pos=[],nrm=[],uv=[],S=[],idx=[];
+   for(let i=0;i<=NS;i++){const s=s0+(s1-s0)*i/NS,r=RAD(s),dr=(RAD(s+.05)-RAD(s-.05))/.1;
+    for(let j=0;j<=R;j++){const th=j/R*2*PI,cy=Math.cos(th),cz=Math.sin(th),fy=cy>0?1:.86;   // belly a touch flatter than the back
+     pos.push(0,r*cy*fy,r*cz);const nx=-dr,l=Math.hypot(nx,cy,cz);nrm.push(nx/l,cy/l,cz/l);uv.push((s-s0)*.4,j/R);S.push(s);}}
+   for(let i=0;i<NS;i++)for(let j=0;j<R;j++){const a=i*(R+1)+j,b=a+R+1;idx.push(a,a+1,b,b,a+1,b+1);}
+   return build(pos,nrm,uv,S,idx);}
+  // flame fins down the back + a fan of them on the tail tip: each a curved blade leaning back, two-sided
+  function finGeo(){const pos=[],nrm=[],uv=[],S=[];const blade=(s,h,w,lean,side,tilt)=>{const r=RAD(s),y0=r*.85;
+    // 6 verts: base back, base front, mid back, mid front, tip
+    const P=[[-w,y0,0],[w*.4,y0,0],[-w*.8-lean*.5,y0+h*.55,side*.004],[w*.1-lean*.45,y0+h*.6,side*.004],[-lean-w*.6,y0+h,side*.008]],UVs=[[0,0],[1,0],[0,.55],[1,.6],[.3,1]];
+    const tri=[[0,1,2],[1,3,2],[2,3,4]];for(const t of tri)for(const q of t){const p=P[q];
+     const yy=p[1]*Math.cos(tilt)-p[2]*Math.sin(tilt),zz=p[1]*Math.sin(tilt)+p[2]*Math.cos(tilt);pos.push(p[0],yy,zz);nrm.push(0,-Math.sin(tilt),Math.cos(tilt));uv.push(UVs[q][0],UVs[q][1]);S.push(s+p[0]/.03*0);}};
+   let q=0;for(let s=HG?5:3.4;s<44;s+=.62,q++){const k=(s-3)/41,h=(.030-.016*k)*(q%2?.8:1)*.55,w=(.016+.006*(1-k))*.7;blade(s,h,w,.022,0,0);
+    if(s>5&&s<40&&q%2===0)for(const sd of[-1,1])blade(s+.2,h*.45,w*.7,.02,sd,sd*1.25);}   // short sawtooth ridge + small flank spikes
+   for(let i=0;i<9;i++){const sd=(i-4)/4;blade(44.6+i*.25,(.09-.03*Math.abs(sd))*.7,.016,.06,sd,sd*1.15);}   // flame tuft on the tail
+   for(let i=0;i<pos.length;i+=3){pos[i]=-pos[i];nrm[i]=-nrm[i];}return build(pos,nrm,uv,S,null);}
+  // drg6 sculpted head (Damian: "the dragon looks like a lizard, make a proper dragon"): an ORIGINAL eastern-dragon head (our own concept
+  // image -> Higgsfield image-to-3D -> decimated, dhead/headprep.py puts it in spine space: x = spine coord, y/z = aO). Loads at start-up;
+  // until it is in, the procedural head is used.
+  let HG=null,HLd=0;function loadHead(){if(HG||HLd)return;HLd=1;try{new THREE.GLTFLoader().load('heroes/ignar_dhead.glb?v=1',g=>{g.scene.traverse(o=>{if(o.isMesh&&!HG)HG=o;});},undefined,()=>{HLd=0;});}catch(e){HLd=0;}}
+  try{loadHead();}catch(e){}
+  const HSH=window.DSN_HSH||{s0:0,k:1};   // lab knobs: shift along the spine, scale
+  function sculptGeo(){const g0=HG.geometry,p=g0.attributes.position,n=g0.attributes.normal,uvA=g0.attributes.uv,cnt=p.count,pos=new Float32Array(cnt*3),S=new Float32Array(cnt);
+   for(let i=0;i<cnt;i++){S[i]=HSH.s0+p.getX(i)*HSH.k*1.15;pos[i*3]=0;pos[i*3+1]=p.getY(i)*HSH.k*1.6;pos[i*3+2]=p.getZ(i)*HSH.k*1.6;}
+   const g=new THREE.BufferGeometry();g.setAttribute('aS',new THREE.BufferAttribute(S,1));g.setAttribute('aO',new THREE.BufferAttribute(pos,3));g.setAttribute('aNc',n.clone());
+   g.setAttribute('position',new THREE.BufferAttribute(pos.slice(),3));g.setAttribute('normal',n.clone());if(uvA)g.setAttribute('uv',uvA.clone());if(g0.index)g.setIndex(g0.index.clone());return g;}
+  // drg5b procedural head (Damian: "do exactly same as yu zhong ... 3d and long just like snake"): an original serpent-dragon head in
+  // Ignar's black/ember colours: lofted round skull + open lower jaw, two swept horns, a big flaring ember crest, glowing eyes, whiskers.
+  // Every vertex carries its own spine coordinate (aS), so the head bends with the neck like the body does.
+  const HK=1.3;const hk=a=>{for(let i=0;i<a.length;i+=3){a[i+1]*=HK;a[i+2]*=HK;}return a;};
+  function headGeo(){const pos=[],nrm=[],uv=[],S=[],idx=[];
+   const loft=(s0,s1,N,R,f)=>{const b=S.length;for(let i=0;i<=N;i++){const s=s0+(s1-s0)*i/N,c=f(s);
+     for(let j=0;j<=R;j++){const th=j/R*2*PI,cy=Math.cos(th),cz=Math.sin(th),ry=cy>0?c.t:c.b;pos.push(0,c.y+ry*cy,c.w*cz);const l=Math.hypot(cy/ry,cz/c.w);nrm.push(0,cy/ry/l,cz/c.w/l);uv.push(s*.4,j/R);S.push(s);}}
+    for(let i=0;i<N;i++)for(let j=0;j<R;j++){const a=b+i*(R+1)+j,c=a+R+1;idx.push(a,a+1,c,c,a+1,c+1);}};
+   const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+   // skull + upper jaw: blunt snout at s=0, brow ridge, wide cheeks, narrowing into the neck at s~2.8
+   loft(0,3.0,24,16,s=>{const k=s/3,sn=Math.sqrt(sm(s/.35));return{y:.004+.006*k,t:(.010+.018*sm(k*1.6))*sn+.002,b:(.008+.006*k)*sn+.002,w:(.012+.020*Math.sin(Math.min(1,k*1.25)*PI*.62))*sn+.002};});
+   // lower jaw: hangs open from a hinge at s~2.2
+   loft(.15,2.4,16,12,s=>{const k=(s-.15)/2.25,op=(1-k)*.020;return{y:-.012-op,t:.004*Math.sqrt(sm(k*3+.05))+.001,b:.007*Math.sqrt(sm(k*3+.05))+.001,w:(.009+.008*k)*Math.sqrt(sm(k*4+.05))+.001};});
+   return build(hk(pos),nrm,uv,S,idx);}
+  // cones that run back along the spine: horns, teeth, whiskers (aS grows along the cone so they sweep with the neck)
+  function hornGeo(){const pos=[],nrm=[],uv=[],S=[];
+   const cone=(s0,len,y0,z0,dy,dz,r0,N,curl)=>{const R=7;for(let i=0;i<N;i++)for(let j=0;j<R;j++){const P=(ii,jj)=>{const t=ii/N,s=s0+len*t,r=r0*(1-t*.94),a=jj/R*2*PI;
+      const cy=y0+dy*t+curl*t*t,cz=z0+dz*t;return[[0,cy+Math.cos(a)*r,cz+Math.sin(a)*r],[0,Math.cos(a),Math.sin(a)],s,t];};
+     const q=[P(i,j),P(i,j+1),P(i+1,j),P(i+1,j+1)];for(const k of[0,2,1,1,2,3]){pos.push(...q[k][0]);nrm.push(...q[k][1]);uv.push(.5,q[k][3]);S.push(q[k][2]);}}};
+   for(const sd of[-1,1]){cone(1.9,7.5,.022,sd*.013,.030,sd*.028,.0075,10,.012);    // main horns sweep far back and up over the neck
+    cone(1.5,3.2,.006,sd*.022,.004,sd*.030,.004,6,-.004);                          // cheek spurs flare out to the sides
+    cone(.25,9,-.004,sd*.012,-.020,sd*.020,.0016,12,.008);                         // long whiskers trail from the snout
+    for(let t=0;t<4;t++)cone(.35+t*.45,.35,-.010,sd*(.008+t*.002),-.010,0,.0018,2,0);} // fangs
+   return build(hk(pos),nrm,uv,S,null);}
+  // a big ember crest flaring back from the skull (fan of curved blades all round the top and sides) + glowing eyes
+  function crestGeo(){const pos=[],nrm=[],uv=[],S=[];
+   const blade=(s0,len,th,r0,h,w,sw)=>{const N=6;const P=(t,e)=>{const s=s0+len*t+e*w*(1-t),rr=r0+h*Math.sin(t*PI*.5)*(1+.15*t),a=th+sw*t*t;return[[0,Math.cos(a)*rr,Math.sin(a)*rr],s,[e*.5+.5,t]];};
+    for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,q=[P(t0,-1),P(t0,1),P(t1,-1),P(t1,1)];for(const k of[0,2,1,1,2,3]){pos.push(...q[k][0]);nrm.push(0,Math.cos(th),Math.sin(th));S.push(q[k][1]);uv.push(...q[k][2]);}}};
+   let q=0;for(let row=0;row<2;row++)for(let i=0;i<=6;i++,q++){const th=((i+row*.5)/6-.5-row*.04)*PI*1.1,v=.85+.25*Math.sin(q*2.3);
+    blade(1.4+row*1.2,6.2-row*1.4,th,.021,(.075-row*.018)*v*(1-.3*Math.abs(th)/PI),1.1-row*.25,th*.3);}
+   return build(hk(pos),nrm,uv,S,null);}
+  function eyeGeo(){const pos=[],nrm=[],uv=[],S=[];for(const sd of[-1,1]){const c=[.016,sd*.0215],s=1.35,R=8;
+    for(let j=0;j<R;j++){const a=j/R*2*PI,b=(j+1)/R*2*PI,E=(x)=>[0,c[0]+Math.sin(x)*.0045,c[1]+sd*.001];for(const v of[[0,c[0],c[1]+sd*.002],E(a),E(b)]){pos.push(...v);nrm.push(0,0,sd);uv.push(.5,.5);}
+     S.push(s,s+Math.cos(a)*.35,s+Math.cos(b)*.35);}}return build(hk(pos),nrm,uv,S,null);}
+  // four short legs with three claws, folded back along the body like a swimming serpent
+  function legGeo(){const pos=[],nrm=[],uv=[],S=[];
+   const box=(s,o,len,w,dir,down)=>{ // a tapered prism from o going along (dir) ; w radius
+    const R=6;const end=[o[0]+dir[0]*len,o[1]+dir[1]*len,o[2]+dir[2]*len];
+    for(let j=0;j<R;j++){const a=j/R*2*PI,b=(j+1)/R*2*PI;const ring=(c,rr,t)=>[c[0],c[1]+Math.cos(t)*rr,c[2]+Math.sin(t)*rr];
+     const p=[ring(o,w,a),ring(o,w,b),ring(end,w*.55,a),ring(end,w*.55,b)];
+     for(const q of[[0,2,1],[1,2,3]])for(const k of q){pos.push(...p[k]);const t=k%2?b:a;nrm.push(0,Math.cos(t),Math.sin(t));uv.push(j/R,k<2?0:1);S.push(s);}}
+    return end;};
+   for(const[s,side]of[[8.5,1],[8.5,-1],[25,1],[25,-1]]){const r=RAD(s);
+    const sh=[0,-r*.45,side*r*.8];const kn=box(s,sh,.026,.009,[-.8,-.35,side*.35],0);
+    const ft=box(s,kn,.022,.007,[-.85,-.1,-side*.1],0);
+    for(const c of[-1,0,1])box(s,ft,.015,.003,[-.55,-.6+c*.15,c*.5],0);}
+   for(let i=0;i<pos.length;i+=3){pos[i]=-pos[i];nrm[i]=-nrm[i];}return build(pos,nrm,uv,S,null);}
+  // textures: fish-scale armour (black, red glowing seams), red plated belly, flame fins
+  let TX=null;function DSN_TEX(){if(TX)return TX;const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;};
+   const belly=(v)=>v>.42&&v<.58;
+   const map=mk(512,512,(x,w,h)=>{x.fillStyle='#120b0d';x.fillRect(0,0,w,h);
+     // back scales: overlapping half-discs, 16 around x 8 along
+     const nu=6,nv=9;for(let r=0;r<nv*2;r++)for(let c=0;c<nu+1;c++){const cx=(c+(r%2?.5:0))/nu*w,cy=r/(nv*2)*h;if(belly(cy/h))continue;
+      const rr=w/nu*.62,gr=x.createRadialGradient(cx-rr*.3,cy-rr*.2,rr*.1,cx,cy,rr);gr.addColorStop(0,'#3c3a40');gr.addColorStop(.7,'#18161b');gr.addColorStop(1,'#08070a');
+      x.fillStyle=gr;x.beginPath();x.arc(cx,cy,rr,-PI/2,PI/2);x.closePath();x.fill();x.strokeStyle='#3a0a0a';x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,rr,-PI/2,PI/2);x.stroke();}
+     // belly plates
+     x.fillStyle='#6a1010';x.fillRect(0,h*.42,w,h*.16);for(let i=0;i<10;i++){const gx=i/10*w;const gr=x.createLinearGradient(gx,0,gx+w/10,0);gr.addColorStop(0,'#9a2016');gr.addColorStop(.85,'#540c0c');gr.addColorStop(1,'#260404');x.fillStyle=gr;x.fillRect(gx,h*.42,w/10,h*.16);}
+     x.fillStyle='#1a0404';x.fillRect(0,h*.41,w,h*.012);x.fillRect(0,h*.578,w,h*.012);});
+   const glow=mk(512,512,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);const nu=6,nv=9;x.strokeStyle='#ff3a1a';x.lineWidth=2.2;
+     for(let r=0;r<nv*2;r++)for(let c=0;c<nu+1;c++){const cx=(c+(r%2?.5:0))/nu*w,cy=r/(nv*2)*h;if(belly(cy/h))continue;if((r*7+c*3)%9)continue;x.beginPath();x.arc(cx,cy,w/nu*.62,-PI/2+.2,PI/2-.2);x.stroke();}
+     x.fillStyle='#200402';x.fillRect(0,h*.42,w,h*.16);x.fillStyle='#ff4a1a';x.fillRect(0,0,w,h*.012);x.fillRect(0,h*.988,w,h*.012);});
+   const fin=mk(128,256,(x,w,h)=>{const gr=x.createLinearGradient(0,h,0,0);gr.addColorStop(0,'#5a0808');gr.addColorStop(.45,'#e0261a');gr.addColorStop(.85,'#ff7a2a');gr.addColorStop(1,'#ffd27a');x.fillStyle=gr;x.fillRect(0,0,w,h);
+     x.strokeStyle='rgba(40,0,0,.6)';x.lineWidth=3;for(let i=0;i<5;i++){x.beginPath();x.moveTo(w*(.15+i*.18),h);x.quadraticCurveTo(w*(.1+i*.15),h*.5,w*.3,h*.05);x.stroke();}});
+   fin.wrapS=fin.wrapT=THREE.ClampToEdgeWrapping;
+   const leg=mk(64,64,(x,w,h)=>{x.fillStyle='#1a1214';x.fillRect(0,0,w,h);x.fillStyle='#6a1010';for(let i=0;i<4;i++)x.fillRect(0,i*16+12,w,3);});
+   const horn=mk(16,128,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1e1416');gr.addColorStop(.7,'#2e1010');gr.addColorStop(.9,'#8a1a10');gr.addColorStop(1,'#ff6a20');x.fillStyle=gr;x.fillRect(0,0,w,h);});horn.wrapS=horn.wrapT=THREE.ClampToEdgeWrapping;
+   const crest=mk(64,256,(x,w,h)=>{x.clearRect(0,0,w,h);const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a0606');gr.addColorStop(.35,'#c81e12');gr.addColorStop(.75,'#ff8a2a');gr.addColorStop(1,'#ffe08a');x.fillStyle=gr;
+     x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.quadraticCurveTo(w*.75,h*.7,w*.5,h);x.quadraticCurveTo(w*.2,h*.65,0,0);x.fill();x.strokeStyle='rgba(60,0,0,.55)';x.lineWidth=2;x.beginPath();x.moveTo(w*.5,0);x.lineTo(w*.5,h*.95);x.stroke();});
+   crest.wrapS=crest.wrapT=THREE.ClampToEdgeWrapping;
+   TX={map,glow,fin,leg,horn,crest};return TX;}
   // a swimming dragon: { g, step(dt), head(x,y,z), reset(x,y,z,a), dispose() }; L = body length in metres
   function make(src,L,mats0){const sc=L/ARC,U={uSp:{value:[]},uST:{value:[]},uSN:{value:[]},uSc:{value:sc}};for(let i=0;i<SPN;i++){U.uSp.value.push(new THREE.Vector3());U.uST.value.push(new THREE.Vector3(0,0,-1));U.uSN.value.push(new THREE.Vector3(0,1,0));}
    const g=new THREE.Group(),mats=[];src.updateMatrixWorld(true);
-   src.traverse(o=>{if(!o.isMesh)return;const geo=bind(o.geometry,o.matrixWorld),mp=o.material.map;if(mp){mp.encoding=THREE.LinearEncoding;mp.anisotropy=4;}
-    const mt=new THREE.MeshToonMaterial({map:mp,color:0xffffff,gradientMap:gradTex,emissive:0xffffff,emissiveMap:mp,emissiveIntensity:.6});
-    mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader=sh.vertexShader.replace('void main() {',VS_H)
+   // drg5 (Damian: "the dragon is 3d and long just like a snake, not flat"): the coiled model's body cannot be unrolled cleanly (its loops
+   // swing sideways and were smeared into flat sheets), so only its HEAD (horns, whiskers, jaw, glowing eyes) is kept, and the body is a
+   // real round tube that tapers from a thick chest to a whip tail: fish-scale armour on the back, red plated belly, a row of flame fins
+   // down the spine, four clawed legs and a flame tuft on the tail. Everything rides the same rope spine.
+   const HS=DSN_HS;
+   const shade=(mt)=>{mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader=sh.vertexShader.replace('void main() {',VS_H)
       .replace('#include <beginnormal_vertex>','dsnF();vec3 objectNormal=normalize(aNc.x*dT+aNc.y*dN+aNc.z*dB);')
-      .replace('#include <begin_vertex>','vec3 transformed=dP+uSc*(aO.x*dT+1.8*(aO.y*dN+aO.z*dB));');};
-    const m=new THREE.Mesh(geo,mt);m.frustumCulled=false;m.userData.noOL=1;g.add(m);mats.push(mt);});
+      .replace('#include <begin_vertex>','vec3 transformed=dP+uSc*(aO.x*dT+1.8*(aO.y*dN+aO.z*dB));');};return mt;};
+   const add=(geo,mt)=>{const m=new THREE.Mesh(geo,shade(mt));m.frustumCulled=false;m.userData.noOL=1;g.add(m);mats.push(mt);return m;};
+   const T=DSN_TEX();
+   if(HG){const mp=HG.material.map;if(mp){mp.encoding=THREE.LinearEncoding;mp.anisotropy=4;}
+    add(sculptGeo(),new THREE.MeshToonMaterial({map:mp,color:0xffffff,gradientMap:gradTex,emissive:0xffffff,emissiveMap:mp,emissiveIntensity:.38,side:THREE.DoubleSide}));}
+   else{add(headGeo(),new THREE.MeshToonMaterial({map:T.map,color:0xffffff,gradientMap:gradTex,emissive:0xff2a10,emissiveMap:T.glow,emissiveIntensity:.7}));
+   add(hornGeo(),new THREE.MeshToonMaterial({map:T.horn,color:0xffffff,gradientMap:gradTex,emissive:0xffffff,emissiveMap:T.horn,emissiveIntensity:.35}));
+   add(crestGeo(),new THREE.MeshToonMaterial({color:0xffffff,gradientMap:gradTex,emissive:0xff4a14,emissiveIntensity:.6,side:THREE.DoubleSide,transparent:true,map:T.crest,alphaTest:.3}));
+   add(eyeGeo(),new THREE.MeshBasicMaterial({color:0xffe070,side:THREE.DoubleSide}));}
+   add(tubeGeo(),new THREE.MeshToonMaterial({map:T.map,color:0xffffff,gradientMap:gradTex,emissive:0xff2a10,emissiveMap:T.glow,emissiveIntensity:.5}));
+   add(finGeo(),new THREE.MeshToonMaterial({color:0xd8261a,gradientMap:gradTex,emissive:0xff3a12,emissiveIntensity:.55,side:THREE.DoubleSide,transparent:true,map:T.fin,alphaTest:.35}));
+   add(legGeo(),new THREE.MeshToonMaterial({map:T.leg,color:0xffffff,gradientMap:gradTex,emissive:0xff2a10,emissiveMap:T.glow,emissiveIntensity:.6}));
    g.userData.mats=mats;
    const tr=[],TS=.12;let tt=0,wk=1,ph=0;const tmp=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),BK=[],SD=[];for(let i=0;i<SPN;i++){BK.push(new THREE.Vector3(0,1,0));SD.push(new THREE.Vector3());}
    // soft shadow under the whole body (16 blobs riding the spine; smaller and fainter the higher that part flies)
    const shM=[],shG=new THREE.PlaneGeometry(1,1),shT=DSN_SH();const SH=[];for(let i=0;i<16;i++){const m=new THREE.MeshBasicMaterial({map:shT,color:0x000000,transparent:true,opacity:.45,depthWrite:false});const q=new THREE.Mesh(shG,m);q.rotation.x=-Math.PI/2;q.renderOrder=-1;q.userData.noOL=1;q.frustumCulled=false;g.add(q);shM.push(m);SH.push(q);}
-   const D={g,U,L,tr,hd:{x:0,y:0,z:0}};
+   const D={g,U,L,tr,hd:{x:0,y:0,z:0}};try{window.__dsn=D;}catch(e){}
+   // drg4 (herowork33, Damian: "dragon needs to be flexible throughout the flight as it breaks at some points and it should be in full
+   //  length as physics say when he is flying"): the body is no longer laid along the head's raw trail (hairpins creased it, hovering
+   //  piled the trail up so the tail hung straight down into the ground). It is now a ROPE of 48 joints with a FIXED segment length
+   //  (always the full body length), each joint may bend at most BM rad from the one before (the stiff neck far less), the joints keep
+   //  their momentum (Verlet), and when the head slows to a hover the body floats out behind him in a slow S at full length.
+   const SG=L/(SPN-1),C=[],PV=[],EM=new Uint8Array(SPN),FW=new THREE.Vector3(0,0,1),HV=new THREE.Vector3(),dv=new THREE.Vector3(),pd=new THREE.Vector3(),tg=new THREE.Vector3(),lh=new THREE.Vector3();
+   for(let i=0;i<SPN;i++){C.push(new THREE.Vector3());PV.push(new THREE.Vector3());}
+   let floor=false,hs=0,hv0=false,fl=.45;D.C=C;
+   D.floor=(on,y)=>{floor=!!on;if(y!=null)fl=y;};
    D.wave=k=>{wk=k;};
-   // the body starts coiled straight down into the ground under the head: it pours out of the earth as the head rises
-   D.reset=(x,y,z,a)=>{tr.length=0;const n=Math.ceil(L/TS)+2;for(let i=n;i>=0;i--)tr.push(new THREE.Vector3(x-Math.sin(a)*.0,y-i*TS,z));D.hd={x,y,z};};
-   D.head=(x,y,z)=>{const l=tr[tr.length-1];D.hd={x,y,z};if(Math.hypot(x-l.x,y-l.y,z-l.z)>=TS*.5)tr.push(new THREE.Vector3(x,y,z));else l.set(x,y,z);const mx=Math.ceil(L/TS)*3+20;if(tr.length>mx)tr.splice(0,tr.length-mx);};
-   // lay the 48 spine points back along the trail by arc length, add a travelling wave, build frames (back up, banking in turns)
-   D.step=(dt)=>{tt+=dt;ph+=dt*(5.2+1.3*wk);const P_=U.uSp.value,T_=U.uST.value,N_=U.uSN.value;let j=tr.length-1,acc=0,seg=0;const H=tr[j];
-    for(let i=0;i<SPN;i++){const want=i/(SPN-1)*L;while(j>0&&acc+(seg=tr[j].distanceTo(tr[j-1]))<want){acc+=seg;j--;}
-     if(j>0){const u=seg>0?(want-acc)/seg:0;P_[i].copy(tr[j]).lerp(tr[j-1],Math.min(1,u));SD[i].set(tr[j].z-tr[j-1].z,0,tr[j-1].x-tr[j].x);}else{P_[i].copy(tr[0]);P_[i].y-=(want-acc);}
-     // two travelling waves (up-down and side-to-side, a quarter out of phase) grow from 0 at the head to full along the body
-     const k=i/(SPN-1),amp=Math.sin(Math.min(1,k*3)*PI*.5),w=want*.85-ph;P_[i].y+=Math.sin(w)*.3*amp*wk;
-     const sl=SD[i].length();if(sl>1e-5)P_[i].addScaledVector(SD[i],Math.cos(w*.8)*.34*amp*(.7+.6*k)*wk/sl);}
-    for(let i=0;i<SPN;i++){const a=P_[Math.max(0,i-1)],b=P_[Math.min(SPN-1,i+1)];T_[i].copy(b).sub(a);if(T_[i].lengthSq()<1e-6)T_[i].set(0,0,-1);T_[i].normalize();
-     }
+   // the body starts straight down in the ground under the head: it is pulled out of the earth as the head rises (rope, no pop)
+   D.reset=(x,y,z,a)=>{tr.length=0;tr.push(new THREE.Vector3(x,y,z));FW.set(Math.sin(a),0,Math.cos(a));for(let i=0;i<SPN;i++){C[i].set(x,y-i*SG,z);PV[i].copy(C[i]);EM[i]=0;}lh.set(x,y,z);hv0=false;hs=0;D.hd={x,y,z};};
+   D.head=(x,y,z)=>{D.hd={x,y,z};const l=tr[tr.length-1];if(!l||Math.hypot(x-l.x,y-l.y,z-l.z)>=TS*.5)tr.push(new THREE.Vector3(x,y,z));if(tr.length>60)tr.splice(0,tr.length-60);};
+   const BM=.3,BN=.12,NK=5;   // max bend per joint: body .3 rad (turn radius ~1 m, thicker than the body so the inside never folds), neck .12
+   function sim(dt){const H=D.hd;C[0].set(H.x,H.y,H.z);
+    // head velocity (smoothed) -> heading of the body when hovering; hover weight grows as the head slows down
+    HV.set((H.x-lh.x)/dt,(H.y-lh.y)/dt,(H.z-lh.z)/dt);lh.copy(C[0]);const sp=Math.hypot(HV.x,HV.z);hs+=(sp-hs)*Math.min(1,dt*3);
+    if(sp>.3){tg.set(HV.x/sp,0,HV.z/sp);FW.lerp(tg,Math.min(1,dt*(sp>4?6:.7))).normalize();}
+    const hov=Math.max(0,Math.min(1,1-(hs-1.5)/3.5));
+    for(let i=1;i<SPN;i++){const k=i/(SPN-1);
+     // a little carried motion (flow), most of the shape comes from the head pulling the rope
+     dv.copy(C[i]).sub(PV[i]).multiplyScalar(.3);PV[i].copy(C[i]);C[i].add(dv);
+     // lift: in flight the whole body flies near the head's height (a soft sag toward the tail), it never lies on the ground
+     if(floor){const ty=Math.max(fl+.3,H.y-.1-.5*k+.22*Math.sin(i*.17-tt*.9)*hov);C[i].y+=(ty-C[i].y)*Math.min(1,dt*(EM[i]?1.8:2.6));}
+     // hover: float out behind him at full length in a slow S
+     if(hov>0){const sx=FW.z,sz=-FW.x,w=Math.sin(i*.2-tt*1.1)*(.25+1.35*k)*Math.min(1,k*4);
+      tg.set(H.x-FW.x*i*SG*.93+sx*w,C[i].y,H.z-FW.z*i*SG*.93+sz*w);C[i].lerp(tg,Math.min(1,dt*3*hov));}}
+    // follow-the-leader pass: exact segment length + bend limit + a touch of stiffness (smooth, never creased); the floor is
+    // handled inside it (the segment slides along the ground instead of being cut short)
+    for(let i=1;i<SPN;i++){dv.copy(C[i]).sub(C[i-1]);let l=dv.length();if(l<1e-6){dv.copy(i>1?pd:FW).negate();l=1;}dv.divideScalar(l);
+     if(i>1){const bm=i<=NK?BN:BM,c=Math.max(-1,Math.min(1,dv.dot(pd))),an=Math.acos(c);
+      if(an>bm){const t=1-bm/an;dv.lerp(pd,t).normalize();}else dv.addScaledVector(pd,i<=NK?.35:.04).normalize();}
+     if(floor&&EM[i]&&C[i-1].y+dv.y*SG<fl){const ny=Math.max(-1,Math.min(1,(fl-C[i-1].y)/SG)),hz=Math.hypot(dv.x,dv.z),r=Math.sqrt(Math.max(0,1-ny*ny));
+      if(hz>1e-5){dv.x*=r/hz;dv.z*=r/hz;}else{dv.x=-FW.x*r;dv.z=-FW.z*r;}dv.y=ny;}
+     C[i].copy(C[i-1]).addScaledVector(dv,SG);pd.copy(dv);
+     if(C[i].y>(floor?fl:.05))EM[i]=1;}}
+   D.step=(dt)=>{tt+=dt;ph+=dt*(5.2+1.3*wk);const P_=U.uSp.value,T_=U.uST.value,N_=U.uSN.value;
+    if(dt>0){const n=Math.min(4,Math.max(1,Math.ceil(dt/.017)));for(let s=0;s<n;s++)sim(dt/n);}
+    // tangents of the rope -> side vector for the swimming wave
+    for(let i=0;i<SPN;i++){const a=C[Math.max(0,i-1)],b=C[Math.min(SPN-1,i+1)];T_[i].copy(a).sub(b);if(T_[i].lengthSq()<1e-8)T_[i].copy(FW);T_[i].normalize();}
+    for(let i=0;i<SPN;i++){P_[i].copy(C[i]);
+     // travelling waves (up-down + side-to-side, a quarter out of phase), from 0 at the head to full along the body; softer at a hover
+     const k=i/(SPN-1),amp=Math.sin(Math.min(1,k*3)*PI*.5)*(1-.45*Math.max(0,Math.min(1,1-(hs-1.5)/3.5))),w=i*SG*.85-ph;P_[i].y+=Math.sin(w)*.24*amp*wk;
+     SD[i].set(T_[i].z,0,-T_[i].x);const sl=SD[i].length();if(sl>1e-5)P_[i].addScaledVector(SD[i],Math.cos(w*.8)*.26*amp*(.7+.6*k)*wk/sl);
+     if(floor&&EM[i]&&P_[i].y<fl-.1)P_[i].y=fl-.1;}
+    for(let i=0;i<SPN;i++){const a=P_[Math.max(0,i-1)],b=P_[Math.min(SPN-1,i+1)];T_[i].copy(b).sub(a);if(T_[i].lengthSq()<1e-6)T_[i].set(0,0,-1);T_[i].normalize();}
     // bank: the back leans toward the centre of every bend (up + curvature vector), eased in time and along the body so it rolls, never snaps
-    const sg=L/(SPN-1),kb=Math.min(1,dt*7);
+    const sg=SG,kb=Math.min(1,dt*7);
     for(let i=0;i<SPN;i++){const a=T_[Math.max(0,i-1)],b=T_[Math.min(SPN-1,i+1)];tmp.set((b.x-a.x)/(2*sg),0,(b.z-a.z)/(2*sg));const cl=tmp.length();if(cl>1.1)tmp.multiplyScalar(1.1/cl);
      tmp.multiplyScalar(.75).add(up);BK[i].lerp(tmp,kb);}
     for(let i=0;i<SPN;i++){const a=BK[Math.max(0,i-1)],b=BK[Math.min(SPN-1,i+1)];tmp.copy(a).add(b).addScaledVector(BK[i],2);
@@ -4072,6 +4226,18 @@ void main() {`;
    D.dispose=()=>{if(g.parent)g.parent.remove(g);mats.forEach(m=>m.dispose());shM.forEach(m=>m.dispose());shG.dispose();};
    return D;}
   return{make,ARC};})();
+ /* Dec 8 lich1 (herowork33, Damian: "for ignar replicate exact model, i paid for meshy and make ignar this"): Ignar = his Meshy
+    "lich king black red figure" (3.7M tris -> 22k, auto-rigged on Higgsfield, cape re-tied to the spine, Ignar's 8 clips
+    world-space retargeted: heroes3d/ignar_lich/). The model's own greatsword was cut out of the mesh (it would bend with his legs)
+    and rides his right hand as heroes/ignar_sword.glb (grip at the origin, blade +Z, length 1, no texture: it shares the body's atlas). */
+ const IGS=window.IGS=(()=>{let geo=null,ld=0;const S=2.8,TIP=.8*S;
+  function mat(m){let map=null;m.traverse(o=>{if(!map&&o.isMesh&&o.material&&o.material.map)map=o.material.map;});
+   return new THREE.MeshToonMaterial({map,color:0xffffff,gradientMap:gradTex,emissive:0x2a0404});}
+  function mesh(m){if(!geo)return null;const g=new THREE.Group(),sw=new THREE.Mesh(geo,mat(m));sw.scale.setScalar(S);g.add(sw);g.userData.sw=1;return g;}
+  function swap(){try{if(!hero||!hero.rig||!hero.rig.igsO||hero.rig.igsO.userData.sw)return;const o=hero.rig.igsO,ln=o.userData.ln,m=hero.body&&hero.body.children[0];if(!m)return;
+    const sw=mesh(m);if(!sw)return;if(ln&&ln.parent)ln.parent.remove(ln);o.add(sw);o.userData.sw=1;if(hero.rig.orb)hero.rig.orb.position.z=TIP;}catch(e){}}
+  function load(){if(ld)return;ld=1;new THREE.GLTFLoader().load('heroes/ignar_sword.glb?v=1',g=>{g.scene.traverse(o=>{if(o.isMesh&&!geo)geo=o.geometry;});swap();},undefined,()=>{});}
+  return{load,mesh,swap,get ok(){return !!geo},TIP};})();
  const DRK=(()=>{let src=null,ld=0;const T1=9,T2=7,SC=8.6,D={g:null,on:0,bonus:0,tk:0,br:0,bt:0,ba:0,k:0,wg:null,aT:0,U:{T:{value:0}}};
   const GQ=new THREE.PlaneGeometry(1,1);
   function load(){if(ld)return;ld=1;new THREE.GLTFLoader().load('heroes/ignar_dragon.glb?v=1',g=>{src=g.scene;},undefined,()=>{});}
@@ -4106,12 +4272,12 @@ void main() {`;
   //  The head is the player: the joystick steers it on smooth arcs (turn rate limited, so the body sweeps instead of folding);
   //  let go and he hovers almost in place while the body keeps rippling (drg3b: he never leaves the head). The camera, hitbox and pickups
   //  follow the head. His normal attack becomes a bite from the head, the breath still aims itself, the body burns what it brushes.
-  const LB=14;
+  const LB=16;
   function swim(dt){const h=D.h,sn=D.sn,K=Math.sqrt(P.area||1),t=S.t;D.k=Math.min(1,D.k+dt/.6);h.v=h.v||0;h.cs=h.cs||1;
    const ending=P.buff.drake<.75,steer=S.moving&&!P.down&&!ending;let want=h.a,turn,spd,gy;
    if(ending){spd=8;turn=0;gy=-2.6;}
    else if(steer){want=Math.atan2(P.mdir[0],P.mdir[1]);spd=Math.max(9,(P.spd||6)*1.55);turn=6.2;gy=1.5;}
-   else{want=h.a+h.cs*1.2;spd=1.5;turn=2.1;gy=1.7+.3*Math.sin(t*1.3);}   // let go: he hovers almost in place (slow small drift), the body keeps rippling
+   else{want=h.a+h.cs*.35;spd=1.1;turn=.7;gy=1.75+.3*Math.sin(t*1.3);}   // let go: he hovers almost in place (slow small drift), the body keeps rippling
    const da=angDiffS(want,h.a);if(steer&&Math.abs(da)>.05)h.cs=Math.sign(da);
    h.a+=Math.max(-turn*dt,Math.min(turn*dt,da));
    h.v+=(spd*(D.k<1?.4+.6*D.k:1)-h.v)*Math.min(1,dt*4);
@@ -4122,7 +4288,7 @@ void main() {`;
    nx=cx;nz=cz;for(const s of S.structs){if(s.dead)continue;const dx=nx-s.x,dz=nz-s.z,d=Math.hypot(dx,dz),r=s.r+.6;if(d<r&&d>0){nx=s.x+dx/d*r;nz=s.z+dz/d*r;}}
    h.x=nx;h.z=nz;D.bite=Math.max(0,(D.bite||0)-dt);const dip=D.bite>0?-.75*Math.sin((1-D.bite/.3)*PI):0;
    h.y+=(gy+dip+(ending?0:.2*Math.sin(t*2.6))-h.y)*Math.min(1,dt*(ending?5:D.k<1?2.2:3.2));
-   sn.head(h.x,h.y,h.z);sn.wave(steer?1:1.3);sn.step(dt);
+   sn.floor(!ending,.45);sn.head(h.x,h.y,h.z);sn.wave(steer?1:1.1);sn.step(dt);
    // Ignar and the dragon are one until the form ends (Damian): the player is always the head
    P.vx=(h.x-P.x)/Math.max(dt,1e-3);P.vz=(h.z-P.z)/Math.max(dt,1e-3);P.x=h.x;P.z=h.z;
    if(ending&&h.y<.15&&!h.boom){h.boom=1;BX.fire(h.x,.6,h.z,14,2,FI,{up:2.2});shock(h.x,h.z,4.2,FIL,.4);BD.crack(h.x,h.z,3.2,FI,1.6);BX.smoke(h.x,.3,h.z,10,3,0x1a0a0a,{a:.55,sp:1.8});addTrauma(.3);AU.play('boom');}
@@ -4131,9 +4297,10 @@ void main() {`;
    if(Math.random()<.12){const q=SP[30+((Math.random()*17)|0)];if(q.y>0)BX.smoke(q.x,q.y,q.z,1,1,0x1a0a0a,{a:.35,up:.4});}
    if(D.k<1)return;
    // the body burns whatever it brushes past (each foe once a tick), the head breathes fire at the nearest foe (the path stays yours)
-   D.tk-=dt;if(D.tk<=0){D.tk=.4;const r=1.7*K;for(const e of S.tg){if(e.dead||e.kind==='hero')continue;let hit=null;
-     for(let i=0;i<SP.length;i+=3){const q=SP[i];if(q.y>2.6||q.y<-.3)continue;if(Math.hypot(e.x-q.x,e.z-q.z)<r+(e.r||.4)){hit=q;break;}}
-     if(hit){damage(e,6*pw('r'));dot(e,4*pw('r'),2,FI);if(!BIG[e.type])pushOut(e,hit.x,hit.z,.45);}}}
+   {const r=.85*K;for(const e of S.tg){if(e.dead||e.kind==='hero'||(e.drkT>t))continue;let hit=null,hi=0;
+     for(let i=0;i<SP.length;i++){const q=SP[i];if(q.y>2.8||q.y<-.2)continue;const rr=(i<4?1.35:i>40?.55:1)*r+(e.r||.4);if(Math.abs(e.x-q.x)<rr&&Math.abs(e.z-q.z)<rr&&Math.hypot(e.x-q.x,e.z-q.z)<rr){hit=q;hi=i;break;}}
+     if(hit){e.drkT=t+.3;const hd=hi<4;damage(e,(hd?22:13)*pw('r'));dot(e,4*pw('r'),2,FI);BX.fire(e.x,Math.max(.5,hit.y*.6),e.z,hd?5:3,hd?1:.7,Math.random()<.5?FI:FIL,{up:1,life:.4});
+      if(!BIG[e.type])pushOut(e,hit.x,hit.z,hd?1.1:.6);if(hd&&Math.random()<.3)addTrauma(.08);}}}
    D.br-=dt;if(D.br<=0){let b=null,bd=8.5;for(const e of S.tg){if(e.dead||e.kind==='hero')continue;const d=Math.hypot(e.x-h.x,e.z-h.z);if(d<bd){bd=d;b=e;}}
     if(b&&!ending){D.br=1.3;const a=Math.atan2(b.x-h.x,b.z-h.z);after(.1,()=>{if(!D.sn)return;breathCone(D.h.x,D.h.z,a,7.5*Math.sqrt(P.area),PI*.38,10*pw('r'),.15,6*pw('r'),.6);flare(D.h.x,D.h.y,D.h.z,2.4,FIL,.2);});}else D.br=.3;}}
   // his auto attack while he is the dragon: the head dips and snaps at the target
@@ -4165,7 +4332,7 @@ void main() {`;
   function dropWings(){const w=D.wg;D.wg=null;if(!w)return;if(w.parent)w.parent.remove(w);w.userData.mats.forEach(m=>m.dispose());w.userData.geo.dispose();}
   // a new run (new P) while a form was up: forget it without touching the new hero
   function drop(){if(D.g&&D.g.parent)D.g.parent.remove(D.g);D.g=null;D.on=0;D.bonus=0;dropWings();}
-  function tick(dt){if(D.P!==P){if(D.on||D.wg||D.bonus)drop();D.P=P;}if(D.g&&D.g.parent!==world){D.g=null;D.on=0;}if(D.wg&&D.wg.parent!==world)D.wg=null;
+  function tick(dt){if(D.P!==P){if(D.on||D.wg||D.bonus)drop();D.P=P;}{const lk=!!(P&&P.buff.drake);if(lk!==!!D.lk){D.lk=lk;document.body.classList.toggle('drk-lock',lk);}}if(D.g&&D.g.parent!==world){D.g=null;D.on=0;}if(D.wg&&D.wg.parent!==world)D.wg=null;
    if(P.buff.drake){if(!D.on)spawn();form(dt);}else if(D.on)endForm();
    if(P.buff.drakeH&&!P.buff.drake)human(dt);else if(D.wg)dropWings();}
   function stop(){if(D.sn){D.sn.dispose();D.sn=null;}if(D.g&&D.g.parent)D.g.parent.remove(D.g);D.g=null;D.on=0;dropWings();if(D.bonus&&P){P.maxHp=Math.max(1,P.maxHp-D.bonus);P.hp=Math.min(P.hp,P.maxHp);}D.bonus=0;}
@@ -5609,7 +5776,7 @@ const SK={
   r(){P.buff.mark=6;pillar(P.x,P.z,1,6,0xffd27a,.6);}}
 };
 const cdOf=k=>k==='f'?60:((P.sw&&P.sw[k])?HEROES[P.sw[k]]:H)[k].cd*P.cdr*(k==='r'?Math.pow(.85,P.rank.r-1):1);
-function cast(k){if(k==='f')return SC.cast();if((k==='q'||k==='e')&&typeof HW!=='undefined'&&HW.ash&&HW.ash.on&&H.id==='ashra')return;if(k==='r'&&S&&!S.paused&&!S.over&&typeof HW!=='undefined'&&HW.ash&&HW.ash.again&&HW.ash.again())return;if(!S||S.paused||S.over||P.cd[k]>0)return;SG.run(k,(P.sw&&P.sw[k])||H.id,()=>SK[(P.sw&&P.sw[k])||H.id][k]());P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){if(!NET.isR()){ultCut();GR.vib([30,40,50]);}S.ults=(S.ults||0)+1;castFx('r');}else castFx(k);NET.castOut(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;if(k==='q')S.usedQ=1;if(k==='e')S.usedE=1;
+function cast(k){if(P&&P.buff&&P.buff.drake)return;if(k==='f')return SC.cast();if((k==='q'||k==='e')&&typeof HW!=='undefined'&&HW.ash&&HW.ash.on&&H.id==='ashra')return;if(k==='r'&&S&&!S.paused&&!S.over&&typeof HW!=='undefined'&&HW.ash&&HW.ash.again&&HW.ash.again())return;if(!S||S.paused||S.over||P.cd[k]>0)return;SG.run(k,(P.sw&&P.sw[k])||H.id,()=>SK[(P.sw&&P.sw[k])||H.id][k]());P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){if(!NET.isR()){ultCut();GR.vib([30,40,50]);}S.ults=(S.ults||0)+1;castFx('r');}else castFx(k);NET.castOut(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;if(k==='q')S.usedQ=1;if(k==='e')S.usedE=1;
  if(P.evo.over&&k!=='r'&&Math.random()<.3){P.cd[k]=.4;sparks(P.x,P.z,0x3fe0d0,10,{sp:3,up:[5,9],sz:.12});AU.play('ready');}
  if(k==='r'){AU.play('ult');feedback('small');addTrauma(.2);squash(1.35,.7,.3);ring(P.x,P.z,5,HEROES[H.id].aura,.5);}
  else{AU.play('skill',k);squash(k==='e'?.8:1.25,k==='e'?1.25:.78,.2);if(k==='q')addTrauma(.15);}}
