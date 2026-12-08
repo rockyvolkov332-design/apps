@@ -2041,7 +2041,7 @@ function tutHide(){if(!T)return;const o=TUT[T.i];o&&o.off&&o.off();T=null;$('#tu
 $('#tutSkip').addEventListener('click',()=>{track('TutorialSkip',{step:T?T.i+1:0});tutEnd(false);});
 function newGame(id){tstop(0);$('#lvl').hidden=true;$('#swp').hidden=true;WL.pre();renderer.domElement.style.filter='';window.__joyRel&&__joyRel();if(!BOARD||BOARD.userData.id!==STG.id+WL.bk())buildBoard(STG);if(!WL.on)try{localStorage.setItem('emberlane-stage',SI);}catch(e){}
  while(world.children.length)world.remove(world.children[0]);clearPools();TS=1;
- H=HEROES[id];loadHero(id);VF.prep(id);if(id==='nyx'&&HW.nx)HW.nx.pre();if(id==='seren'&&HW.sr)HW.sr.pre();if(id==='morv'&&HW.mv)HW.mv.pre();if(id==='ashra'&&HW.ash)HW.ash.pre();if(id==='chrono'&&HW.chr)HW.chr.pre();if(id==='vesper'&&HW.vs)HW.vs.pre();if(id==='samurai')['kz_slash1','kz_slash2','kz_draw','kz_click','kz_final'].forEach(n=>AU.sload(n));if(id==='rime'&&HW.rz)HW.rz.pre();hero=makeHero(H);world.add(hero);
+ H=HEROES[id];loadHero(id);VF.prep(id);if(id==='nyx'&&HW.nx)HW.nx.pre();if(id==='seren'&&HW.sr)HW.sr.pre();if(id==='morv'&&HW.mv)HW.mv.pre();if(id==='ashra'&&HW.ash)HW.ash.pre();if(id==='chrono'&&HW.chr)HW.chr.pre();if(id==='vesper'&&HW.vs)HW.vs.pre();if(id==='samurai')['kz_slash1','kz_slash2','kz_draw','kz_click','kz_final','kz_swipe1','kz_swipe2','kz_swipe3','kz_cut1','kz_cut2'].forEach(n=>AU.sload(n));if(id==='rime'&&HW.rz)HW.rz.pre();hero=makeHero(H);world.add(hero);
  P={x:0,z:48,hp:H.hp,maxHp:H.hp,regen:.6,spd:H.spd,dmg:1,as:H.as,area:1,cdr:1,multi:0,ls:0,mag:4.5,face:PI,mdir:[0,-1],atkT:0,inv:0,buff:{},cd:{q:0,e:0,r:0},rank:{q:1,e:1,r:1},dash:null,stormT:0,spin:0,sqT:0,sq:[1.25,.75],evo:{},xpMul:1,echoT:0,novaT:3.5,tempT:0};
  // Ember Forge bonuses
  P.maxHp+=12*rk('vit');P.hp=P.maxHp;P.dmg*=1+.06*rk('mig');P.spd*=1+.04*rk('swi');P.xpMul=1+.1*rk('ins');P.mag*=1+.15*rk('mag');P.regen+=.5*rk('grt');FG.stats();
@@ -4580,45 +4580,117 @@ void main() {`;
     '<div class="kzc" style="position:absolute;left:0;right:0;top:21%;text-align:center;font-family:Georgia,\'Times New Roman\',serif;color:#fff;text-shadow:0 0 14px #ff1030,0 0 3px #000;opacity:0">'+
     '<div class="kzn" style="font-size:64px;line-height:1;font-weight:700;letter-spacing:1px">0</div><div style="font-size:13px;letter-spacing:6px;color:#ffb3bd">CUTS</div></div>';
    document.body.appendChild(o);return o;}
-  let ON=0;function start(){ON=1;after(5.5,()=>{ON=0;});const K=Math.sqrt(P.area||1),R=15*K,RCH=3.1*K,T=5.5,DMG=44*pw('r'),cuts=new Map,CL=[];let tot=0,cd=.15,hb=.2,last=performance.now(),done=0;
-   AU.play('ult');SL('kz_draw',.85);addTrauma(.2);P.inv=0;const S0=S;
-   // night: black veil on the ground under him (foes and hero stay lit = moonlight), a pale moon, ash + petals, crimson vignette, cut counter
+  /* ---------- F: Moonlit Iaido v4 "Blade Storm" (Dec 8 kz4, Damian: "make him a complete slasher just like in fruit ninja, so the
+     player slashes continuously as much as he can") ----------
+     The world stops and goes dark under a pale moon (as kz3). For 6 s the whole screen is the blade: swipe (finger, or mouse held)
+     anywhere and a white-hot crimson blade trail follows; every frozen foe the trail crosses is cut along the swipe, again and again
+     (each foe can be cut every 0.06 s, so scribbling over one foe carves it to pieces). Kurogane stands in the middle of it,
+     turning and swinging at each cut; every cut hangs in the air. Then he sheathes (click) and every cut bursts in blood, more blood
+     the more times it was cut. */
+  function trailCv(){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:7;touch-action:none;pointer-events:auto;cursor:crosshair';return c;}
+  let ON=0;function start(){const T=6;ON=1;after(T,()=>{ON=0;});const K=Math.sqrt(P.area||1),R=15*K,DMG=44*pw('r'),CAP=16,cuts=new Map,lastC=new Map,CL=[];
+   const NOW=()=>S0.t*1000;let tot=0,hb=.2,last=performance.now(),done=0,lx=P.x,lz=P.z,wT=0,cT=0,swT=0,pulse=0,t0=0;
+   AU.play('ult');SL('kz_draw',.85);addTrauma(.2);P.inv=0;const S0=S;t0=NOW();
+   try{if(typeof joyRelease==='function')joyRelease();}catch(_){}
    const vm=new THREE.MeshBasicMaterial({color:0x020308,transparent:true,opacity:0,depthWrite:false}),veil=new THREE.Mesh(G.p,vm);veil.rotation.x=-PI/2;veil.scale.set(70,70,1);veil.userData.nb=1;veil.renderOrder=3;world.add(veil);
    const mo=new THREE.Sprite(new THREE.SpriteMaterial({map:vtex('glow'),color:0xe8eeff,transparent:true,opacity:0,depthWrite:false}));mo.scale.set(7,7,1);mo.userData.noOL=1;world.add(mo);
-   const ov=overlay(),ovR=ov.querySelector('.kzr'),ovC=ov.querySelector('.kzc'),ovN=ov.querySelector('.kzn');let pulse=0;
-   const wd=setInterval(()=>{if(performance.now()-last>700||done){ov.remove();clearInterval(wd);}},300);
-   const frz=(e,left)=>{e.stun=Math.max(e.stun||0,left+.35);e._ps=e.stun;e.slow=Math.max(e.slow||0,left+.6);};
-   fxAdd({dur:T+.9,mesh:mo,own:mo.material,up(f,k,dt){dt=dt||.016;if(S!==S0){done=1;return;}last=performance.now();if(!ov.isConnected)document.body.appendChild(ov);
+   const ov=overlay(),ovR=ov.querySelector('.kzr'),ovC=ov.querySelector('.kzc'),ovN=ov.querySelector('.kzn');
+   const hint=document.createElement('div');hint.style.cssText='position:absolute;left:0;right:0;bottom:24%;text-align:center;font-family:Georgia,serif;font-size:22px;letter-spacing:8px;color:#fff;text-shadow:0 0 12px #ff1030,0 0 3px #000;opacity:0';hint.textContent='SWIPE TO SLASH';ov.appendChild(hint);
+   // the blade surface: a full-screen canvas that takes every pointer for the length of the combo (skills, stick and walking are off)
+   const cv=trailCv(),g=cv.getContext('2d');document.body.appendChild(cv);const DP=Math.min(devicePixelRatio||1,2);
+   const fit=()=>{cv.width=innerWidth*DP;cv.height=innerHeight*DP;};fit();
+   // blade strokes (one per finger-down; each picks the next of 3 blade looks), blood droplets and screen splats
+   const SK=[],DR=[],SP=[],downs=new Map;let styN=(Math.random()*3)|0;
+   // pre-rendered blood splat sprites (4 shapes): a dark-rimmed blob with drips and satellites, drawn pointing +x
+   const SPR=[0,1,2,3].map(v=>{const c=document.createElement('canvas');c.width=c.height=160;const q=c.getContext('2d');q.translate(80,80);
+     const blob=(x,y,r,col)=>{q.fillStyle=col;q.beginPath();q.arc(x,y,r,0,7);for(let i=0;i<3;i++){const a=rnd(0,7),d=r*.45;q.moveTo(x+Math.cos(a)*d+r*.6,y+Math.sin(a)*d);q.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,r*.6,0,7);}q.fill();};
+     const shape=(col,sh)=>{blob(0,0,28+sh,col);for(let i=0;i<5+v;i++){const a=rnd(-.7,.7),d=rnd(30,62);blob(Math.cos(a)*d,Math.sin(a)*d,rnd(4,10)+sh*.5,col);}
+       for(let i=0;i<4;i++){const a=rnd(-1.1,1.1);q.save();q.rotate(a);q.fillStyle=col;q.beginPath();q.ellipse(36+v*3,0,22,4+sh*.4,0,0,7);q.fill();q.restore();}};
+     shape('#4a0006',3);shape('#a8001a',0);q.globalAlpha=.55;q.fillStyle='#e8203a';q.beginPath();q.ellipse(-6,-7,13,8,-.5,0,7);q.fill();q.globalAlpha=.7;q.fillStyle='#ff9aa6';q.beginPath();q.arc(-10,-11,3.2,0,7);q.fill();return c;});
+   const STY=[{W:30,life:230},{W:15,life:170},{W:17,life:210}]; // 0 blood blade (thick, droplets), 1 crimson edge (flat, sharp), 2 glowing beam
+   const v3=new THREE.Vector3(),v4=new THREE.Vector3();
+   const scr=(x,y,z)=>{v3.set(x,y,z).project(cam);return[(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight,v3.z];};
+   const gnd=(sx,sy)=>{v3.set(sx/innerWidth*2-1,1-sy/innerHeight*2,.5).unproject(cam).sub(cam.position).normalize();const k=(1-cam.position.y)/(v3.y||-1e-3);return[cam.position.x+v3.x*k,cam.position.z+v3.z*k];};
+   const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1e-6;let u=((px-ax)*dx+(py-ay)*dy)/l;u=u<0?0:u>1?1:u;return Math.hypot(px-ax-dx*u,py-ay-dy*u);};
+   function cutFoe(b,wa,now){const c=(cuts.get(b)||0)+1;cuts.set(b,c);lastC.set(b,now);tot++;pulse=1;ovN.textContent=tot;hint.style.opacity=0;
+     const ta=Math.atan2(b.x-P.x,b.z-P.z);P.face=ta;P.atkA=1;P.atkN=(P.atkN||0)+1;
+     const hold=Math.max(.1,T-(now-t0)/1000+.05);
+     if(CL.length<150)CL.push({e:b,F:line(b.x+rnd(-.2,.2),b.z+rnd(-.2,.2),wa,3.2+(b.r||.4)*2.6,hold,{w:.4,y:rnd(.8,1.8),c:0xff4a62})});
+     else line(b.x,b.z,wa,3+(b.r||.4)*2.4,.08,{w:.35,y:1.2,c:0xff4a62});
+     if(c<=6)decal(b.x,b.z,.7+c*.12,RED,'xslash',hold+.05,{a:.55,rot:wa});
+     gp(b.x,1.1,b.z,WH,{v:[0,0,0],du:.08,s:.8,s1:.1,dr:1,g:0});const dx=Math.sin(wa),dz=Math.cos(wa);
+     for(let i=0;i<4;i++)gp(b.x,1.1,b.z,i?RED:WH,{v:[dx*rnd(2,5)+rnd(-1,1),rnd(1,3),dz*rnd(2,5)+rnd(-1,1)],du:.3,s:.14,s1:0,dr:.85,g:-3});
+     if(now-cT>45){cT=now;SL(tot%2?'kz_cut1':'kz_cut2',.62,rnd(.88,1.22))||SL(tot%2?'kz_slash1':'kz_slash2',.6,rnd(.9,1.3))||AU.play('swing');}
+     if(tot%8===0)addTrauma(.05);}
+   function stroke(ax,ay,bx,by){const now=NOW();if(now-t0>T*1000-450)return;const L=Math.hypot(bx-ax,by-ay);if(L<2)return;
+     const[wx0,wz0]=gnd(ax,ay),[wx1,wz1]=gnd(bx,by),wa=Math.atan2(wx1-wx0,wz1-wz0);
+     // a whoosh for each fast stroke
+     if(L>14&&now-swT>110){swT=now;SL(['kz_swipe1','kz_swipe2','kz_swipe3'][(Math.random()*3)|0],.5,rnd(.92,1.15))||AU.play('swing');}
+     for(const e of S.tg){if(!inR(e,P.x,P.z,R))continue;const[ex,ey,ez]=scr(e.x,(e.numY||2)*.4,e.z);if(ez>1)continue;
+      const[rx,ry]=scr(e.x+(e.r||.4)+.55,(e.numY||2)*.4,e.z),rad=Math.max(22,Math.hypot(rx-ex,ry-ey));
+      if(segD(ex,ey,ax,ay,bx,by)<rad&&now-(lastC.get(e)||0)>60){const c0=cuts.get(e)||0;cutFoe(e,wa,now);if(c0<1||c0%6===0)splash(ex,ey,(bx-ax)/L,(by-ay)/L,!c0||BIG[e.type]);}}}
+   function addPt(st,x,y){const q=st.p[st.p.length-1],now=NOW(),dx=x-q.x,dy=y-q.y,l=Math.hypot(dx,dy);if(l<1.5)return;stroke(q.x,q.y,x,y);st.p.push({x,y,t:now});
+     // the thick blood blade flicks droplets off its edge on fast strokes
+     if(st.s===0&&l>14&&DR.length<160)for(let i=0;i<Math.min(2,l/30);i++){const u=Math.random(),sd=Math.random()<.5?-1:1;DR.push({x:q.x+dx*u,y:q.y+dy*u,vx:dx/l*rnd(60,260)-dy/l*sd*rnd(40,180),vy:dy/l*rnd(60,260)+dx/l*sd*rnd(40,180),r:rnd(2,5),t:0,life:rnd(.35,.7)});}}
+   const begin=(id,x,y)=>{const st={id,s:(styN++)%3,p:[{x,y,t:NOW()}]};SK.push(st);downs.set(id,st);};
+   const pd=e=>{e.preventDefault();e.stopPropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}begin(e.pointerId,e.clientX,e.clientY);};
+   const pm=e=>{e.preventDefault();e.stopPropagation();const st=downs.get(e.pointerId);if(!st)return;const es=e.getCoalescedEvents?e.getCoalescedEvents():[];(es.length?es:[e]).forEach(c=>addPt(st,c.clientX,c.clientY));};
+   const pu=e=>{e.stopPropagation();downs.delete(e.pointerId);};
+   cv.addEventListener('pointerdown',pd);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerup',pu);cv.addEventListener('pointercancel',pu);cv.addEventListener('lostpointercapture',pu);
+   const kill=()=>{clearInterval(wd);cv.remove();ov.remove();};
+   // paused / tab hidden / run ended: take the blade surface off so menus get their taps; up() puts it back when play resumes
+   const wd=setInterval(()=>{if(done){kill();return;}if(performance.now()-last>600){cv.remove();ov.remove();}},200);
+   // test hook (headless recorder): HW.kz.swipe([[x,y],...]) draws one stroke through those screen points
+   // test hook (headless recorder): HW.kz.drag(id,x,y,'d'|'m'|'u') = a scripted finger
+   API.swipe=(P_)=>{begin(-9,P_[0][0],P_[0][1]);const st=downs.get(-9);for(let i=1;i<P_.length;i++)addPt(st,P_[i][0],P_[i][1]);downs.delete(-9);};
+   API.drag=(id,x,y,ph)=>{if(ph==='d')begin(id,x,y);else if(ph==='m'){const st=downs.get(id);if(st)addPt(st,x,y);}else downs.delete(id);};
+   // a smooth blade: Catmull-Rom through the finger's points, a ribbon widest just behind the tip, a sharp point at the head,
+   // thinning to nothing at the tail as the old points age out
+   function ribbon(st,now){const S_=STY[st.s],LF=S_.life;while(st.p.length>1&&now-st.p[0].t>LF)st.p.shift();const P_=st.p,n=P_.length;if(n<2){return 0;}
+     const C=[];for(let i=0;i<n-1;i++){const p0=P_[Math.max(0,i-1)],p1=P_[i],p2=P_[i+1],p3=P_[Math.min(n-1,i+2)],m=Math.max(1,Math.min(10,Math.ceil(Math.hypot(p2.x-p1.x,p2.y-p1.y)/5)));
+       for(let j=0;j<m;j++){const u=j/m,u2=u*u,u3=u2*u;C.push({x:.5*(2*p1.x+(-p0.x+p2.x)*u+(2*p0.x-5*p1.x+4*p2.x-p3.x)*u2+(-p0.x+3*p1.x-3*p2.x+p3.x)*u3),y:.5*(2*p1.y+(-p0.y+p2.y)*u+(2*p0.y-5*p1.y+4*p2.y-p3.y)*u2+(-p0.y+3*p1.y-3*p2.y+p3.y)*u3),t:p1.t+(p2.t-p1.t)*u});}}
+     C.push({x:P_[n-1].x,y:P_[n-1].y,t:P_[n-1].t});const m=C.length;if(m<2)return 0;let tot_=0;const D=[0];for(let i=1;i<m;i++){tot_+=Math.hypot(C[i].x-C[i-1].x,C[i].y-C[i-1].y);D.push(tot_);}if(tot_<4)return 0;
+     const N=[],Wd=[];for(let i=0;i<m;i++){const a=C[Math.max(0,i-1)],b=C[Math.min(m-1,i+1)];let nx=-(b.y-a.y),ny=b.x-a.x;const l=Math.hypot(nx,ny)||1;N.push([nx/l,ny/l]);
+       const u=D[i]/tot_,age=Math.max(0,1-(now-C[i].t)/LF);Wd.push(S_.W*Math.pow(u,.85)*Math.min(1,(1-u)*6+.06)*(.35+.65*age)*Math.min(1,tot_/120+.35));}
+     const poly=(k,off)=>{g.beginPath();for(let i=0;i<m;i++){const w=Wd[i]*k,o=(off||0)*Wd[i];g[i?'lineTo':'moveTo'](C[i].x+N[i][0]*(w+o),C[i].y+N[i][1]*(w+o));}for(let i=m-1;i>=0;i--){const w=Wd[i]*k,o=(off||0)*Wd[i];g.lineTo(C[i].x-N[i][0]*(w-o),C[i].y-N[i][1]*(w-o));}g.closePath();};
+     if(st.s===0){g.shadowColor='rgba(120,0,10,.8)';g.shadowBlur=10;poly(1);g.fillStyle='#4a0006';g.fill();g.shadowBlur=0;
+       poly(.8);g.fillStyle='#b5001e';g.fill();poly(.5,.18);g.fillStyle='#f02a40';g.fill();poly(.16,.3);g.fillStyle='rgba(255,215,220,.95)';g.fill();}
+     else if(st.s===1){poly(1);g.fillStyle='#d8142c';g.fill();g.lineWidth=2;g.strokeStyle='#3a0005';g.stroke();poly(.32,.55);g.fillStyle='#ff8a98';g.fill();}
+     else{g.shadowColor='#ff0a2a';g.shadowBlur=24;poly(1.5);g.fillStyle='rgba(255,20,50,.45)';g.fill();g.shadowBlur=0;poly(.75);g.fillStyle='#ff3048';g.fill();poly(.3);g.fillStyle='#fff4f5';g.fill();
+       if(Math.random()<.5){const i=(Math.random()*m)|0;DR.push({x:C[i].x,y:C[i].y,vx:rnd(-40,40),vy:rnd(-40,40),r:rnd(1.5,3),t:0,life:.3,sp:1});}}
+     return 1;}
+   // a cut: blood splat stretched along the swipe on the screen, plus droplets thrown the way the blade went
+   function splash(x,y,dx,dy,big){if(SP.length<16)SP.push({x,y,a:Math.atan2(dy,dx)+rnd(-.3,.3),s:(big?.42:.3)*rnd(.85,1.15),t:0,life:rnd(.45,.6),i:(Math.random()*4)|0});
+     for(let i=0;i<(big?7:4)&&DR.length<160;i++){const sp=rnd(140,480),a=Math.atan2(dy,dx)+rnd(-.8,.8);DR.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-rnd(0,120),r:rnd(1.5,4),t:0,life:rnd(.3,.55)});}}
+   API.splash=splash;
+   function drawTrail(dt){g.setTransform(DP,0,0,DP,0,0);g.clearRect(0,0,innerWidth,innerHeight);const now=NOW();
+     for(let i=SP.length-1;i>=0;i--){const q=SP[i];q.t+=dt;if(q.t>q.life){SP.splice(i,1);continue;}const k=q.t/q.life,sc=q.s*(k<.08?.4+7.5*k:1);
+       g.save();g.globalAlpha=.8*(k>.4?1-(k-.4)/.6:1);g.translate(q.x,q.y);g.rotate(q.a);g.scale(sc*1.25,sc);g.drawImage(SPR[q.i],-80,-80);g.restore();}
+     for(let i=SK.length-1;i>=0;i--){if(!ribbon(SK[i],now)&&!downs.has(SK[i].id)&&SK[i].p.length<2)SK.splice(i,1);else if(SK[i].p.length<2&&now-SK[i].p[0].t>400)SK.splice(i,1);}
+     for(let i=DR.length-1;i>=0;i--){const q=DR[i];q.t+=dt;if(q.t>q.life){DR.splice(i,1);continue;}q.vy+=(q.sp?0:900)*dt;q.vx*=.985;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=1-q.t/q.life;
+       g.globalAlpha=Math.min(1,k*1.6);g.fillStyle=q.sp?'#ffd0d6':(q.r>4?'#8a0014':'#c2001f');g.beginPath();g.ellipse(q.x,q.y,q.r*(1+Math.min(2,Math.hypot(q.vx,q.vy)/500)),q.r,Math.atan2(q.vy,q.vx),0,7);g.fill();}
+     g.globalAlpha=1;g.shadowBlur=0;}
+   fxAdd({dur:T+.9,mesh:mo,own:mo.material,up(f,k,dt){dt=dt||.016;if(S!==S0){done=1;kill();return;}last=performance.now();if(!ov.isConnected)document.body.appendChild(ov);
      const t=f.t,a=t<.3?t/.3:t>T+.15?Math.max(0,1-(t-T-.15)/.75):1;vm.opacity=.8*a;mo.material.opacity=.8*a;veil.position.set(P.x,.12,P.z);mo.position.set(P.x,9,P.z-9);
      ov.style.opacity=a;ovC.style.opacity=t<T+.1?Math.min(1,tot)*a:a;pulse=Math.max(0,pulse-dt*6);ovN.style.transform='scale('+(1+pulse*.25)+')';
+     if(!tot&&t<T)hint.style.opacity=(.65+.35*Math.sin(t*7))*Math.min(1,t/.3);
      if(Math.random()<.7){const q=rnd(0,2*PI),r=rnd(0,12);gp(P.x+Math.sin(q)*r,rnd(3,5),P.z+Math.cos(q)*r,Math.random()<.45?0x2a2a30:(Math.random()<.6?RED:PK),{v:[rnd(-.4,.4),-rnd(.5,1),rnd(-.4,.4)],du:rnd(2,3),s:rnd(.1,.18),s1:.08,dr:.3,g:0});}
+     if(t<T+.8){if(t>=T)cv.style.pointerEvents='none';if(!cv.isConnected)document.body.appendChild(cv);drawTrail(dt);}else if(cv.isConnected)cv.remove();
      if(t>=T)return;
-     // stillness: anything on screen is frozen until the payoff; a heartbeat under it
-     for(const e of S.tg)if(inR(e,P.x,P.z,R))frz(e,T-t);
+     for(const e of S.tg)if(inR(e,P.x,P.z,R)){e.stun=Math.max(e.stun||0,T-t+.35);e._ps=e.stun;e.slow=Math.max(e.slow||0,T-t+.6);}
      hb-=dt;if(hb<=0){hb=.85;AU.play('beat');}
-     // free walk, a little faster than normal
-     if(S.moving){P.x=clamp(P.x+(P.vx||0)*dt*.35,B0.x0,B0.x1);P.z=clamp(P.z+(P.vz||0)*dt*.35,B0.z0,B0.z1);}
-     if(P.inv>0&&P.inv<3)P.inv=0;
-     // the blade: every ~0.11 s cut something within reach. Walking: the foe most in front. Standing: the least-cut foe in reach
-     // (a lone foe is carved again and again, a crowd is carved all round). Every cut hangs at a fresh angle until the payoff
-     cd-=dt;if(cd<=0&&t<T-.45){const fx=P.mdir?P.mdir[0]:0,fz=P.mdir?P.mdir[1]:1;let b=null,bs=1e9;
-      for(const e of S.tg){if(!inR(e,P.x,P.z,RCH))continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1e-3;
-       const sc=S.moving?d*(1.6-(dx*fx+dz*fz)/d):(cuts.get(e)||0)*3+d;if(sc<bs){bs=sc;b=e;}}
-      if(b){cd=.085;const c=(cuts.get(b)||0)+1;cuts.set(b,c);tot++;pulse=1;ovN.textContent=tot;const ta=Math.atan2(b.x-P.x,b.z-P.z),ca=rnd(0,PI);P.face=ta;P.atkA=1;P.atkN=(P.atkN||0)+1;
-       CL.push({e:b,F:line(b.x+rnd(-.25,.25),b.z+rnd(-.25,.25),ca,3.4+(b.r||.4)*2.8,T-t+.05,{w:.42,y:rnd(.8,1.8),c:0xff4a62})});decal(b.x,b.z,.7+Math.min(c,6)*.12,RED,'xslash',T-t+.1,{a:.55,rot:ca});
-       line((P.x+b.x)/2,(P.z+b.z)/2,ta+rnd(-.5,.5)+PI/2,1.8,.05,{w:.16,y:1,c:0xffd0d6});gp(b.x,1.1,b.z,WH,{v:[0,0,0],du:.08,s:.8,s1:.1,dr:1,g:0});
-       for(let i=0;i<3;i++)gp(b.x,1.1,b.z,i?RED:WH,{v:[rnd(-3,3),rnd(1,3),rnd(-3,3)],du:.3,s:.14,s1:0,dr:.85,g:-3});
-       SL(tot%2?'kz_slash1':'kz_slash2',.6,rnd(.9,1.3))||AU.play('swing');if(tot%6===0)addTrauma(.04);}else cd=.04;}},
-    end(){world.remove(veil);vm.dispose();done=1;}});
-   // the sheath: stillness, a glint, the click; then every hanging cut bursts in blood
+     // he holds his ground in the middle of the storm
+     P.x=lx;P.z=lz;S.moving=false;if(P.inv>0&&P.inv<3)P.inv=0;},
+    end(){world.remove(veil);vm.dispose();done=1;kill();}});
    after(T-.4,()=>{if(S!==S0)return;gp(P.x,1.3,P.z,WH,{v:[0,0,0],du:.14,s:.9,s1:.1,dr:1,g:0});SL('kz_click',1.1)||AU.play('pop');});
    after(T,()=>{if(S!==S0)return;AU.play('slam');SL('kz_final',1)||AU.play('boom');addTrauma(.55);hitStop(.09);
      ovR.style.background='rgba(200,0,24,.32)';setTimeout(()=>{ovR.style.transition='background .6s';ovR.style.background='rgba(200,0,24,0)';},90);
      CL.forEach(o=>o.F.flash=1.4);
-     cuts.forEach((c,e)=>after(rnd(0,.16),()=>{if(e.dead)return;const a=rnd(0,PI);e.flown=1;damage(e,c*DMG);
-       if(e.dead){if(BIG[e.type])split(e,a);blood(e.x,e.z,1+c*.6);}else{e.flown=0;blood(e.x,e.z,.4+c*.3);stunS(e,1);}}));});}
+     cuts.forEach((c,e)=>after(rnd(0,.16),()=>{if(e.dead)return;const a=rnd(0,PI),cc=Math.min(c,CAP);e.flown=1;damage(e,cc*DMG);
+       if(e.dead){if(BIG[e.type])split(e,a);blood(e.x,e.z,1+cc*.45);}else{e.flown=0;blood(e.x,e.z,.4+cc*.25);stunS(e,1);}}));});}
+  const API={};
   const reset=()=>{n=0;};function beat(){if(n++===0)start();}function fin(){}
-  return{reset,beat,fin,ult,cut,get on(){return ON}};})();
+  return{reset,beat,fin,ult,cut,get on(){return ON},swipe:p=>API.swipe&&API.swipe(p),drag:(i,x,y,ph)=>API.drag&&API.drag(i,x,y,ph)};})();
  /* Dec 8 (herowork23, Luxury hero skill generation): Nyx's ultimate + super combo. Her foe reaction: DEVOURED BY SHADOW
     (an ink pool opens under the foe, it sinks into it, a violet soul rises out), never cut, never blown up.
     R "Shadow Clones" (replaces Death Lotus): four ink-black, violet-rimmed copies of Nyx (her real rigged model, posed from her bones every
@@ -6307,7 +6379,7 @@ var SC=(()=>{
   mirelle:['Grand Elixir','Cloud, Brew, Cloud, Plague Bloom, then toxic clouds burst on 8 foes at once'],
   zarek:['Singularity','Rift, Phase, Rift, Event Horizon, then 6 gravity rifts open around you'],
   solenne:['Dawnbreaker','Toss, Sanctuary, Toss, Judgement, then you and your friend heal 40% and 12 beams of light sweep out'],
-  samurai:['Moonlit Iaido','The world stops under a pale moon. Walk freely and carve frozen foes as many times as you like; every cut hangs in the air until you sheathe, then they all burst in blood'],
+  samurai:['Moonlit Iaido','The world stops under a pale moon. Swipe anywhere to slash: every frozen foe your blade crosses is cut, again and again, for 6 s. Then he sheathes and every cut bursts in blood'],
   vesper:['Night of a Thousand Bats','Your genjutsu swallows the world: a crimson eclipse over a blood sea. A thousand bats fall out of the eclipse onto every foe like spears, then the last wave strikes all who still stand and the bodies pour back into you as bats'],
   astrid:['Hall of Heroes','Spear, Dive, Spear, Valhalla\'s Call, then 12 golden spears rain down'],
   ignar:['Wyrmfire Cataclysm','Breath, Charge, Breath, Dragon Burst, then the dragon rains 10 fireballs'],
