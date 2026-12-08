@@ -708,7 +708,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-bd1',NETV=4;
+const BUILD='2026-12-08-vsc1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1337,7 +1337,7 @@ setTimeout(()=>loadHero(pick),0);
 function trimClip(c,a,b,name,filter){const tr=[];for(const t of c.tracks){if(filter&&!filter(t.name.split('.')[0]))continue;
  const sz=t.getValueSize(),ti=[],v=[];for(let i=0;i<t.times.length;i++){const x=t.times[i];if(x<a-1e-4||x>b+1e-4)continue;ti.push(x-a);for(let k=0;k<sz;k++)v.push(t.values[i*sz+k]);}
  if(ti.length)tr.push(new t.constructor(t.name,ti,v));}return new THREE.AnimationClip(name,b-a,tr);}
-function loadHero(id){const LT=(f)=>window.WU?WU.after(f,6):setTimeout(f,400);if(id==='rook')LT(()=>loadHero('wolf'));if(id==='morv')LT(()=>{loadHero('skel');loadHero('golem');});if(id==='samurai')LT(()=>loadHero('samwolf'));if(id==='ignar')setTimeout(()=>loadHero('emberwing'),400);if(HM[id]||!THREE.GLTFLoader||!HCLIP[id])return;HM[id]={loading:1};
+function loadHero(id){const LT=(f)=>window.WU?WU.after(f,6):setTimeout(f,400);if(id==='rook')LT(()=>loadHero('wolf'));if(id==='morv')LT(()=>{loadHero('skel');loadHero('golem');});if(id==='samurai')LT(()=>loadHero('samwolf'));if(id==='ignar')setTimeout(()=>loadHero('emberwing'),400);if(HM[id]||!THREE.GLTFLoader||!HCLIP[id])return;HM[id]={loading:1};if(id==='vesper')try{VSC.load();}catch(e){}
  new THREE.GLTFLoader().load('heroes/'+id+'.glb'+(id==='samwolf'?'?v=rig1':''),g=>{HM[id]=g;GR.lp(id,1);
   if(hero&&H&&H.id===id&&!hero.rig.glb&&S&&!S.over){const nh=glbHero(H);nh.position.copy(hero.position);world.remove(hero);world.add(nh);hero=nh;}},x=>{if(x&&x.total)GR.lp(id,x.loaded/x.total);},()=>{HM[id]={fail:1};GR.lp(id,1);});}
 const olSkin=new THREE.MeshBasicMaterial({color:0x1a1024,side:THREE.BackSide,skinning:true});
@@ -1383,7 +1383,7 @@ function glbHero(h){const G0=HM[h.id],g=new THREE.Group(),b=new THREE.Group();g.
   k.add(mk(G.b,Tn(0xd8dde6),[.032,.075,.62],[0,0,.41]));k.add(mk(G.b,Tn(0xd8dde6),[.03,.068,.56],[0,.03,.98],[-.1,0,0]));
   k.add(mk(G.b,Bm(0xff3030),[.018,.022,.6],[0,.042,.41]));k.add(mk(G.b,Bm(0xff3030),[.016,.02,.54],[0,.072,.98],[-.1,0,0]));
   outline(k,.1);const gl=glow(0xff3030,.5,.5);gl.position.z=.75;k.add(gl);R.orb=gl;k.userData.k=.62;hand('RightHand',k,[0,.09,.02],[PI/2,0,0]);}
- if(h.id==='vesper'){const o=new THREE.Group(),sc=HW.scytheMesh(1.6,.5);sc.rotation.x=PI/2;sc.position.z=-.45;o.add(sc);outline(o,.1);R.orb=sc.children.find(c=>c.isSprite)||null;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
+ if(h.id==='vesper'){const o=new THREE.Group(),sc=HW.scytheMesh(2.8,.5);sc.rotation.x=PI/2;sc.position.z=-0.84;o.add(sc);outline(o,.1);R.orb=sc.children.find(c=>c.isSprite)||null;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
  if(h.id==='astrid'){const o=new THREE.Group(),sp=HW.spearMesh(1.05,1);sp.position.z=.3;o.add(sp);outline(o,.1);R.orb=sp.children.find(c=>c.isSprite)||null;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
  if(h.id==='ignar'){const o=new THREE.Group(),ln=HW.lanceMesh(1);o.add(ln);outline(o,.1);const gl=glow(0xff7a2a,.6,.55);gl.position.z=1.95;o.add(gl);R.orb=gl;o.userData.k=.62;hand('RightHand',o,[0,.09,.02],[PI/2,0,0]);}
  if(h.id==='nefra'){const o=new THREE.Group();o.add(mk(G.y,Tn(0xd9a440),[.035,1.3,.035],[0,0,.35],[PI/2,0,0]));const rg=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,6,20),Tn(0xe0b040));rg.position.z=1.08;rg.rotation.y=PI/2;o.add(rg);
@@ -2742,7 +2742,7 @@ function trailsSetup(){TR.list.forEach(t=>{scene.remove(t.m);t.geo.dispose();t.m
  if(H.id==='seren'||H.id==='morv'||H.id==='chrono'||H.id==='rime'||H.id==='juno'||H.id==='marrow'||H.id==='mirelle'||H.id==='nefra'||H.id==='lisette'||H.id==='lark'){const g=bonePts('RightForeArm','RightHand',.7);add(g,c,10);}
  if(H.id==='solenne'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.3],[0,0,1.05]),0xffd27a,14);
  if(H.id==='samurai'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.2],[0,.06,1.22]),0xff3030,14);
- if(H.id==='vesper'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.95],[.55,0,.7]),0xff2e5e,14);
+ if(H.id==='vesper'&&inner('RightHand'))add(objPts(inner('RightHand'),[0.28,0,1.736],[0.896,0,0.784]),0xff2e5e,14);
  if(H.id==='astrid'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.5],[0,0,1.45]),0x8fd0ff,12);
  if(H.id==='ignar'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.5],[0,0,2.0]),0xff7a2a,12);
  if(H.id==='halvard')[['RightForeArm','RightHand'],['LeftForeArm','LeftHand']].forEach(([a,b])=>add(bonePts(a,b,1),0x6aa0e0,10));
@@ -3364,6 +3364,25 @@ const HK=(()=>{
    sandstorm), Lark the War Bard (bouncing notes, power chord, tempo dash, rhythm crescendo), Halvard the Iron Jailer
    (chain hook, lockdown shackles, falling iron cage), Lisette the Puppet Mistress (thread lash, marionette yank, doll swap,
    takes control of the strongest foe). Decoys use S.lure (mobs within its radius chase it instead of the hero). */
+/* Dec 8 vsc1: Vesper's scythe = heroes/vesper_scythe.glb, a red rebuild (Higgsfield Meshy v7, 15k tris) of the CC0 community
+   model "Frostbound Scythe" by Kaideus (Meshy). Pose baked by heroes3d/vesper/scythe/prep.cjs: butt at the origin, shaft up +Y
+   to the head at y=1, blade toward +X (tip at x .32, y .58), so HW.scytheMesh's callers keep their old transforms.
+   It loads when Vesper's model starts loading; until it arrives the old code scythe stands in and is swapped in place.
+   glowK >= 1 (her ultimate) gets a brighter crystal glow. */
+const VSC=(()=>{let src=null,hot=null,fail=0,on=0;const wait=[];
+ const olN=new THREE.MeshBasicMaterial({color:0x14060a,side:THREE.BackSide});
+ olN.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*.006;');};
+ const tm=(map,e)=>new THREE.MeshToonMaterial({map,color:0xffffff,gradientMap:gradTex,emissive:0xffffff,emissiveMap:map,emissiveIntensity:e});
+ function load(){if(on)return;on=1;
+  new THREE.GLTFLoader().load('heroes/vesper_scythe.glb?v=1',g=>{const m=g.scene;let mp=null;
+   m.traverse(o=>{if(o.isMesh&&!o.userData.ol){mp=o.material.map;if(mp){mp.encoding=THREE.LinearEncoding;mp.anisotropy=4;}o.material=tm(mp,.3);o.userData.noOL=1;
+    const ol=new THREE.Mesh(o.geometry,olN);ol.userData.noOL=1;ol.userData.ol=1;o.add(ol);}});
+   src=m;hot=tm(mp,.8);wait.splice(0).forEach(f=>f());},undefined,()=>{fail=1;wait.length=0;});}
+ function fill(g,L,gk){const m=src.clone(true);m.scale.setScalar(L);if(gk>=1)m.traverse(o=>{if(o.isMesh&&o.material.isMeshToonMaterial)o.material=hot;});g.add(m);g.userData.vsc=m;}
+ function mk(L,gk,old){load();const g=new THREE.Group();
+  if(src)fill(g,L,gk);else{const ph=old(L,0);g.add(ph);if(!fail)wait.push(()=>{g.remove(ph);fill(g,L,gk);});}
+  if(gk){const gl=glow(0xff2e5e,L*.45*gk,.55);gl.position.set(L*.22,L*.8,0);g.add(gl);}return g;}
+ return{mk,load,get ready(){return!!src}};})();
 const HW=(()=>{
  const O3=()=>new THREE.Object3D();
  const stunS=(e,t)=>{if(e.kind==='mob'&&!BIG[e.type])e.stun=Math.max(e.stun||0,t);else if(e.kind==='mob')e.slow=Math.max(e.slow||0,t*1.5);};
@@ -3406,7 +3425,8 @@ const HW=(()=>{
  const angDiffS=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d;};
  /* =================================== VESPER =================================== */
  const BL=0xff2e5e,BLD=0xb0103a,BLL=0xff8aa6,BAT=0x2a0a1e;
- function scytheMesh(L,glowK){const g=new THREE.Group(),sh=Tn(0x1a1014),st=Tn(0xc8c8d4);
+ function scytheMesh(L,glowK){return VSC.mk(L,glowK,scythe0);}
+ function scythe0(L,glowK){const g=new THREE.Group(),sh=Tn(0x1a1014),st=Tn(0xc8c8d4);
   g.add(mk(G.y,sh,[.07,L,.07],[0,L*.5,0]));g.add(mk(G.s,Tn(0xc8202a),[.11,.11,.11],[0,L,0]));
   const bl=new THREE.Mesh(new THREE.TorusGeometry(L*.36,L*.035,4,18,PI*.62),st);bl.scale.set(1,1,.32);bl.rotation.set(0,0,PI*.62);bl.position.set(L*.36,L*.96,0);g.add(bl);
   const ed=new THREE.Mesh(new THREE.TorusGeometry(L*.4,L*.012,3,18,PI*.6),addM(BL,'glow',.9));ed.rotation.copy(bl.rotation);ed.position.copy(bl.position);ed.userData.noOL=1;g.add(ed);
@@ -3435,23 +3455,28 @@ const HW=(()=>{
     if(tt>=T&&hero&&hero.body&&!hero.body.visible){hero.body.visible=true;const r=2.6*P.area;aoe(P.x,P.z,r,d*.5,e=>{if(e.kind!=='hero')e.vmk=S.t+4;});slashFx(P.x,P.z,a,r,BL,{arc:2*PI-.01,swing:2.4,dur:.26,y:1,follow:1});shock(P.x,P.z,r*1.2,BL,.3);ghost(BL,.35);addTrauma(.14);AU.play('swing');}
     },
    end(){if(hero&&hero.body)hero.body.visible=true;bats.forEach(([b])=>world.remove(b));}});}
- function vesR(){const T=4.6,d=22*pw('r'),R0=4.4*Math.sqrt(P.area),cx0=P.x,cz0=P.z;let ang=P.face,rev=0;const last=new Map,scy=scytheMesh(R0*1.05,1.2),g=new THREE.Group();
-  scy.rotation.z=-PI/2;const sp0=new THREE.Group();sp0.rotation.x=PI/2;sp0.position.set(.8,1.2,0);sp0.add(scy);g.add(sp0);g.position.set(P.x,0,P.z);world.add(g);BLM.tag(g);
+ function vesR(){const T=4.6,d=22*pw('r'),R0=4.4*Math.sqrt(P.area),cx0=P.x,cz0=P.z;let ang=P.face,rev=0,Lc=R0*1.25;const last=new Map,L0=R0*1.25,scy=scytheMesh(L0,1.2),g=new THREE.Group();
+  scy.rotation.z=-PI/2;const sp0=new THREE.Group();sp0.rotation.x=PI/2;sp0.position.set(.8,1.2,0);sp0.add(scy);g.add(sp0);
+  const trl=new THREE.Group();trl.position.y=1.15;[[-.42,0,.42,BL],[-.95,-.42,.22,BL],[-1.7,-.95,.1,BLD]].forEach(([a0,a1,op,c])=>{const m=new THREE.Mesh(new THREE.RingGeometry(.5,1,40,1,a0,a1-a0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.userData.op=op;trl.add(m);});g.add(trl);
+  const gh=[];if(scy.userData.vsc)[[-.2,.34],[-.42,.17]].forEach(([da,op])=>{const gw=new THREE.Group(),sp=new THREE.Group(),sc=new THREE.Group(),c=scy.userData.vsc.clone(true),mt=new THREE.MeshBasicMaterial({color:BL,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+   const ol=[];c.traverse(o=>{if(o.userData.ol)ol.push(o);else if(o.isMesh)o.material=mt;});ol.forEach(o=>o.parent.remove(o));gw.rotation.y=da;sp.rotation.x=PI/2;sp.position.set(.8,1.2,0);sc.rotation.z=-PI/2;sc.add(c);sp.add(sc);gw.add(sp);g.add(gw);gh.push([sp,sc,mt,op]);});
+  g.position.set(P.x,0,P.z);world.add(g);BLM.tag(g);const cq=typeof CIN!=='undefined'&&CIN.on?.4:1;if(cq===1){decal(P.x,P.z,2.4,BLD,'burst',.45,{a:.8});BD.spray(P.x,1,P.z,16,BL,{sp:[3,8],up:[3,8]});}
+  const eb=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
   decal(P.x,P.z,R0+2,BLD,'rune',T,{a:.75,spin:-1.4,hold:1});decal(P.x,P.z,R0+2.5,0x2a0010,'disc',T,{a:.5,hold:1,grow:0});pillar(P.x,P.z,1.4,8,BL,.7);shock(P.x,P.z,R0*1.6,BL,.5);BD.converge(P.x,P.z,30,BL,6);AU.play('ult');AU.play('bats');addTrauma(.3);
-  fxAdd({dur:T,mesh:g,up(f,k,dt){dt=dt||.016;const sp=f.t<.4?f.t/.4*7:k>.88?7*(1-(k-.88)/.12)+1:7.4;ang+=sp*dt;const R=R0*(1+.4*Math.min(1,f.t/1.2));g.position.set(P.x,0,P.z);g.rotation.y=ang;scy.scale.setScalar(R/R0);
+  fxAdd({dur:T,mesh:g,up(f,k,dt){dt=dt||.016;const sp=f.t<.4?f.t/.4*7:k>.88?7*(1-(k-.88)/.12)+1:7.4;ang+=sp*dt;const R=R0*(1+.4*Math.min(1,f.t/1.2));g.position.set(P.x,0,P.z);g.rotation.y=ang;{const u=Math.min(1,f.t/.35),su=f.t<.35?Math.max(.15,eb(u)):1;scy.scale.setScalar(R/R0*su);sp0.position.y=f.t<.35?-.6+1.8*u:1.2;Lc=L0*R/R0*su;const ro=.8+Lc*.98,w=cq*Math.min(1,sp/7.4)*(k>.9?(1-k)/.1:1);trl.scale.set(ro,1,ro);trl.children.forEach(m=>m.material.opacity=m.userData.op*w);gh.forEach(([sp,sc,mt,op])=>{sp.position.y=sp0.position.y;sc.scale.copy(scy.scale);mt.opacity=op*w;});}
     const r=Math.floor((ang-P.face)/(2*PI));if(r!==rev)rev=r;
     const tx=P.x+Math.sin(ang+PI/2)*R,tz=P.z+Math.cos(ang+PI/2)*R;
     if(Math.random()<.9)gp(tx+rnd(-.4,.4),rnd(.8,1.8),tz+rnd(-.4,.4),Math.random()<.6?BL:BLL,{v:[rnd(-.6,.6),rnd(-.2,.8),rnd(-.6,.6)],du:rnd(.3,.5),s:rnd(.3,.5),s1:0,dr:1,g:1});
     if(Math.random()<.35){const q=rnd(0,2*PI),qq=rnd(1,R);gp(P.x+Math.sin(q)*qq,rnd(3,5),P.z+Math.cos(q)*qq,BLD,{v:[0,-rnd(5,8),0],du:.5,s:.2,s1:.05,dr:0,g:4});}
     const ha=ang+PI/2;for(const e of S.tg){if(e.dead||e.kind==='hero')continue;const ex=e.x-P.x,ez=e.z-P.z,dd=Math.hypot(ex,ez);if(dd>R+1.2+e.r||dd<.6)continue;
      if(angDiff(Math.atan2(ex,ez),ha)<.38&&(last.get(e)??-9)<rev){last.set(e,rev);damage(e,d);e.vmk=S.t+5;dot(e,5*pw('r'),3,BL);BD.spray(e.x,1,e.z,4,BL,{sp:[4,8],up:[1,4]});if(Math.random()<.4)slashFx(e.x,e.z,ha+PI/2,1.5,BL,{tex:'xslash',dur:.18,swing:.3,y:1});}}},
-   end(){harvest(14,55*pw('r'));}});}
+   end(){for(let i=1;i<=6;i++){const r=.8+Lc*i/6,a=ang+PI/2;BD.spray(P.x+Math.sin(a)*r,1.2,P.z+Math.cos(a)*r,5,i%2?BL:BLL,{sp:[3,7],up:[1,5]});}trl.children.forEach(m=>{m.geometry.dispose();m.material.dispose();});gh.forEach(q=>q[2].dispose());harvest(14,55*pw('r'));}});}
  function harvest(r,d){const ms=S.tg.filter(e=>!e.dead&&e.kind!=='hero'&&e.vmk>S.t&&Math.hypot(e.x-P.x,e.z-P.z)<r);let n=0;
   shock(P.x,P.z,6,BL,.45);flare(P.x,1.4,P.z,4,BL,.3);AU.play('boom');addTrauma(.4);hitStop(.06);
   ms.forEach((e,i)=>after(i*.03,()=>{if(e.dead)return;damage(e,d);e.vmk=0;pillar(e.x,e.z,.45,4,BL,.35);BD.spray(e.x,1,e.z,8,BL,{sp:[4,10],up:[2,6]});decal(e.x,e.z,1.4,BLD,'burst',.5,{a:.7});if(n<15){n++;bloodTo(e.x,e.z,5);}}));
   after(.25,()=>heal(.01*Math.min(15,ms.length)));}
  function vesSC(){const ts=nearestN(10,16),d=40*pw('r');pillar(P.x,P.z,2,12,BL,.8);AU.play('ult');
-  ts.forEach((e,i)=>after(.2+i*.08,()=>{if(e.dead)return;const x=e.x,z=e.z,s=scytheMesh(2.6,0);s.position.set(x,7,z);s.rotation.set(0,rnd(0,PI),PI*.85);world.add(s);
+  ts.forEach((e,i)=>after(.2+i*.08,()=>{if(e.dead)return;const x=e.x,z=e.z,s=scytheMesh(3.4,0);s.position.set(x,7,z);s.rotation.set(0,rnd(0,PI),PI*.85);world.add(s);
    fxAdd({dur:.22,mesh:s,up(f,k){s.position.y=7-6.2*k*k;s.rotation.x=k*1.2;},end(){damage(e,d);aoe(x,z,1.8*P.area,d*.35);slashFx(x,z,rnd(0,PI),2.2,BL,{tex:'xslash',dur:.24,swing:.4,y:1});BD.spray(x,1,z,8,BL,{sp:[4,9],up:[2,5]});decal(x,z,1.8,BLD,'crescent',.5,{a:.8});AU.play('swing');}});}));
   after(1.3,()=>heal(.25));}
  SG.SIG.vesper=(x,z,r,B,c)=>{slashFx(x,z,rnd(0,PI),r*1.1,BL,{tex:'xslash',dur:.22,swing:.45,y:.8});BD.spray(x,1,z,B?14:7,BL,{sp:[3,8],up:[1,5]});SG.star(x,1,z,r*1.2,BLL,.24);
