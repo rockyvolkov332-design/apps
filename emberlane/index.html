@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-drg3',NETV=4;
+const BUILD='2026-12-08-drg3b',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -4091,14 +4091,14 @@ void main() {`;
      breathCone(hx,hz,a,7.5*Math.sqrt(P.area),PI*.38,10*pw('r'),.15,6*pw('r'),.6);flare(hx,s*.5,hz,2.4,FIL,.2);});}else D.br=.3;}}
   // ---- herowork22 (Damian: "the character becomes dragon himself and i should be able to control it"): Ignar IS the dragon.
   //  The head is the player: the joystick steers it on smooth arcs (turn rate limited, so the body sweeps instead of folding);
-  //  let go and it keeps swimming in a lazy coil around the spot, loops stacked at different heights. The camera, hitbox and pickups
+  //  let go and he hovers almost in place while the body keeps rippling (drg3b: he never leaves the head). The camera, hitbox and pickups
   //  follow the head. His normal attack becomes a bite from the head, the breath still aims itself, the body burns what it brushes.
   const LB=14;
   function swim(dt){const h=D.h,sn=D.sn,K=Math.sqrt(P.area||1),t=S.t;D.k=Math.min(1,D.k+dt/.6);h.v=h.v||0;h.cs=h.cs||1;
    const ending=P.buff.drake<.75,steer=S.moving&&!P.down&&!ending;let want=h.a,turn,spd,gy;
    if(ending){spd=8;turn=0;gy=-2.6;}
    else if(steer){want=Math.atan2(P.mdir[0],P.mdir[1]);spd=Math.max(9,(P.spd||6)*1.55);turn=6.2;gy=1.5;}
-   else{want=h.a+h.cs*1.2;spd=5;turn=1.65;gy=1.75+.55*Math.sin(t*1.3);}
+   else{want=h.a+h.cs*1.2;spd=1.5;turn=2.1;gy=1.7+.3*Math.sin(t*1.3);}   // let go: he hovers almost in place (slow small drift), the body keeps rippling
    const da=angDiffS(want,h.a);if(steer&&Math.abs(da)>.05)h.cs=Math.sign(da);
    h.a+=Math.max(-turn*dt,Math.min(turn*dt,da));
    h.v+=(spd*(D.k<1?.4+.6*D.k:1)-h.v)*Math.min(1,dt*4);
@@ -4110,12 +4110,8 @@ void main() {`;
    h.x=nx;h.z=nz;D.bite=Math.max(0,(D.bite||0)-dt);const dip=D.bite>0?-.75*Math.sin((1-D.bite/.3)*PI):0;
    h.y+=(gy+dip+(ending?0:.2*Math.sin(t*2.6))-h.y)*Math.min(1,dt*(ending?5:D.k<1?2.2:3.2));
    sn.head(h.x,h.y,h.z);sn.wave(steer?1:1.3);sn.step(dt);
-   // where the player (camera, hitbox) sits: on the head while you steer; when you let go, at the centre of the coil, so the camera
-   // stays still while the dragon swims round you. Eases between the two so nothing jumps.
-   if(steer||ending){h.anc=0;h.pk=Math.min(1,(h.pk||0)+dt*5);}
-   else{if(!h.anc){const R=h.v/1.65;h.anc=1;h.ax=clamp(h.x+h.cs*R*Math.cos(h.a),B0.x0,B0.x1);h.az=clamp(h.z-h.cs*R*Math.sin(h.a),B0.z0,B0.z1);}h.pk=Math.max(0,(h.pk??1)-dt*3);}
-   const pk=h.pk*h.pk*(3-2*h.pk),tx=h.anc?h.ax+(h.x-h.ax)*pk:h.x,tz=h.anc?h.az+(h.z-h.az)*pk:h.z,ox=P.x,oz=P.z,q=h.anc?Math.min(1,dt*6):Math.min(1,dt*(6+30*pk));
-   P.x+=(tx-P.x)*q;P.z+=(tz-P.z)*q;P.vx=(P.x-ox)/Math.max(dt,1e-3);P.vz=(P.z-oz)/Math.max(dt,1e-3);
+   // Ignar and the dragon are one until the form ends (Damian): the player is always the head
+   P.vx=(h.x-P.x)/Math.max(dt,1e-3);P.vz=(h.z-P.z)/Math.max(dt,1e-3);P.x=h.x;P.z=h.z;
    if(ending&&h.y<.15&&!h.boom){h.boom=1;BX.fire(h.x,.6,h.z,14,2,FI,{up:2.2});shock(h.x,h.z,4.2,FIL,.4);BD.crack(h.x,h.z,3.2,FI,1.6);BX.smoke(h.x,.3,h.z,10,3,0x1a0a0a,{a:.55,sp:1.8});addTrauma(.3);AU.play('boom');}
    const SP=sn.U.uSp.value;
    if(Math.random()<.7){const q=SP[(Math.random()*40)|0];if(q.y>0)BX.fire(q.x,q.y,q.z,1,.6,Math.random()<.5?FI:FIL,{up:.8,life:.55});}
