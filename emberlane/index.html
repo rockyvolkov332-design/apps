@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs3',NETV=4;
+const BUILD='2026-12-08-px1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1371,7 +1371,7 @@ const HEROES={
 HEROES.morv={id:'morv',name:'Morvane',role:'Necromancer',tag:'Raises the dead to fight for him.',c1:0x1f5a3a,c2:0xe8e0c8,aura:0x6dff9e,hp:125,spd:6.1,as:1.2,auto:'soul',dmgA:18,range:12,multi:'+1 soul bolt',
   q:{n:'Bone Spikes',cd:6,d:'Bones burst from the ground and root foes'},e:{n:'Soul Siphon',cd:8,d:'Tether up to 6 foes and drain their life into you'},r:{n:'Graveyard',cd:40,d:'The ground turns to graves for 7 s. Skeletal hands burst out, hold every foe on it and drain them into you. Foes that die there are dragged under'}};
 HEROES.ashra={id:'ashra',name:'Ashra',role:'Phoenix Dancer',tag:'Sparkling fire dancer who dives from the sky.',c1:0xc8321e,c2:0xffb040,aura:0xff9a3a,hp:120,spd:6.8,as:1.5,auto:'feather',dmgA:15,range:13,multi:'+1 burning feather',
-  q:{n:'Feather Flurry',cd:5,d:'Fan of 7 burning feathers that pierce and set the ground alight'},e:{n:'Blazing Wings',cd:6,d:'Dash on fire wings, leaving a trail of flame'},r:{n:'Phoenix Rebirth',cd:38,d:'Become a phoenix of flame for 7 s: faster, leaving a burning trail and scorching every foe you touch. Fall during it and you rise again from your ashes'}};
+  q:{n:'Feather Flurry',cd:5,d:'Fan of 7 burning feathers that pierce and set the ground alight'},e:{n:'Blazing Wings',cd:6,d:'Dash on fire wings, leaving a trail of flame'},r:{n:'Phoenix Rebirth',cd:38,d:'Become a phoenix of flame for 7 s: fly where you steer, leaving a path of fire that burns for 6 s and scorching every foe you touch (no Q, E or attacks while you fly). It ends in a huge blast (press again to explode early) and you are reborn. Fall during it and you rise again from your ashes'}};
 HEROES.chrono={id:'chrono',name:'Chrono',role:'Clockwork Sage',tag:'Bends time: slows, rewinds and stops it.',c1:0x1f2a5a,c2:0xd9b25a,aura:0x7fe6ff,hp:125,spd:6.3,as:1.25,auto:'clock',dmgA:19,range:13,multi:'+1 clock bolt',
   q:{n:'Time Shard',cd:6,d:'Hurl an hourglass shard that slows foes to a crawl'},e:{n:'Rewind',cd:10,d:'Jump back to where you were 3 seconds ago, with the health you had then'},r:{n:'Grand Clock',cd:45,d:'A giant clock opens on the ground. Its second hand freezes every foe it passes, and when the hour strikes they all shatter'}};
 HEROES.oak={id:'oak',name:'Oakhart',role:'Grove Warden',tag:'Ancient tree guardian. Roots the horde and outlasts it.',c1:0x6b4a2b,c2:0x6bd43a,aura:0x9dff6a,hp:200,spd:5.8,as:1.05,auto:'melee',dmgA:24,range:3.2,multi:'Wider branch sweep',ht:2.2,
@@ -4880,7 +4880,7 @@ void main() {`;
       every foe around her, then she opens giant wings of fire and every feather ignites in a ripple; foes burn to ash and blow away. */
  const ASH=(()=>{const SL=(n,v,r)=>AU.smp?AU.smp(n,v,r):false,FO=0xff9a3a,FG=0xffd27a,FR=0xff5a14,FC=[0x3a0800,0xff7a1a,0xfff0c0];
   const FB=(n,o)=>(typeof VF!=='undefined'&&VF.fb)?VF.fb(n,Object.assign({c:FC},o)):null;
-  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['ash_phoenix','ash_wings'].forEach(VF.tex);['ash_cry','ash_ignite','ash_embers'].forEach(n=>AU.sload&&AU.sload(n));};
+  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['ash_phoenix','ash_wings','ash_trail'].forEach(VF.tex);['ash_cry','ash_ignite','ash_embers','ash_charge','ash_boom','ash_rebirth'].forEach(n=>AU.sload&&AU.sload(n));pload();};
   let n=0,PH=null,FT=null;
   // burnt to ash: a black silhouette (big foes: their real model, charred) blows away downwind as embers, a scorch mark stays
   function ash(e,big){const x=e.x,z=e.z,wx=1,wz=-.35;decal(x,z,(e.r||.5)+.6,0x140a06,'disc',2.4,{a:.8,grow:0});
@@ -4891,25 +4891,130 @@ void main() {`;
      fxAdd({dur:1.3,mesh:O3(),up(f,k){h.position.set(p0.x+wx*k*1.2,p0.y,p0.z+wz*k*1.2);h.scale.set(s0.x*(1-.5*k),s0.y*(1-.75*k),s0.z*(1-.5*k));ms.forEach(m=>{m.opacity=k>.5?(1-k)/.5:1;m.color.setRGB(.04+.5*Math.max(0,.5-Math.abs(k-.3))*1.2,.02,.01);});
        if(Math.random()<.8)gp(h.position.x+rnd(-1,1),rnd(.5,3),h.position.z+rnd(-1,1),FO,{v:[wx*3,1.5,wz*3],du:.8,s:.2,s1:0,dr:.5,g:0});},end(){world.remove(h);ms.forEach(m=>m.dispose());}});}catch(err){}}}
   function burn(e,d){if(e.dead)return 0;e.flown=1;damage(e,d);if(e.dead){ash(e,!!BIG[e.type]);return 1;}e.flown=0;return 0;}
-  /* ---------- R: Phoenix Rebirth ---------- */
-  function ult(){const T=7,K=Math.sqrt(P.area||1);AU.play('ult');SL('ash_cry',1);addTrauma(.2);P.ashF=S.t+T;P.ashR=S.t+T;
-   const M={on:1,lx:P.x,lz:P.z,tk:0,tr:[]};PH=M;BX.fire(P.x,1,P.z,14,1.6,FO,{up:2.4});shock(P.x,P.z,4*K,FO,.4);
-   FB('ash_phoenix',{mode:'b',x:P.x,y:2.7,z:P.z,s:8.2,dur:T,loop:1.15,fi:.04,fo:.08,op:1.5,follow:1});
-   const gm=new THREE.SpriteMaterial({color:FO,map:vtex('glow'),transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}),gl=new THREE.Sprite(gm);gl.scale.set(4,4,1);world.add(gl);
-   fxAdd({dur:T,mesh:gl,own:gm,up(f,k,dt){dt=dt||.016;if(!M.on)return;gl.position.set(P.x,1.5,P.z);gm.opacity=.55+.15*Math.sin(f.t*9);
-     // the phoenix is quicker than she is on foot
-     if(!P.down){P.x=clamp(P.x+(P.vx||0)*dt*.4,B0.x0,B0.x1);P.z=clamp(P.z+(P.vz||0)*dt*.4,B0.z0,B0.z1);}
-     if(Math.random()<.8)BX.fire(P.x+rnd(-.6,.6),rnd(.5,2.2),P.z+rnd(-.6,.6),1,.7,Math.random()<.5?FO:FG,{up:1.4,life:.6});
-     // a burning trail where she flies
-     if(Math.hypot(P.x-M.lx,P.z-M.lz)>.9){M.lx=P.x;M.lz=P.z;M.tr.push({x:P.x,z:P.z,t1:S.t+2.6});decal(P.x,P.z,.85*K,0x1c0802,'disc',2.6,{a:.65,hold:1,grow:0});decal(P.x,P.z,.6*K,FR,'disc',2.6,{a:.38,hold:1,grow:0});}
-     M.tr=M.tr.filter(q=>q.t1>S.t);for(const q of M.tr)if(Math.random()<.2)BX.fire(q.x+rnd(-.4,.4),.3,q.z+rnd(-.4,.4),1,.45,Math.random()<.6?FR:FO,{up:1.1,life:.55});
-     // she scorches whatever she touches
-     M.tk-=dt;if(M.tk<=0){M.tk=.3;for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;if(Math.hypot(e.x-P.x,e.z-P.z)<1.9*K+(e.r||.4)){burn(e,16*pw('r'));continue;}for(const q of M.tr)if(Math.hypot(e.x-q.x,e.z-q.z)<.85*K+(e.r||.4)){burn(e,7*pw('r'));break;}}}},
-    end(){M.on=0;if(PH===M)PH=null;P.ashF=0;P.ashR=0;BX.fire(P.x,1,P.z,10,1.2,FO,{up:2});}});}
-  // she fell while a phoenix: she rises from her own ashes
-  function reborn(){P.hp=P.maxHp*.6;P.inv=Math.max(P.inv,2);P.ashR=0;const x=P.x,z=P.z;SL('ash_cry',1,.9)||AU.play('ult');addTrauma(.5);hitStop(.08);
-   decal(x,z,2.2,0x140a06,'disc',2,{a:.9,grow:0});BX.smoke(x,.4,z,8,1.4,0x2a2420,{a:.6,up:.6});
-   after(.25,()=>{BX.fire(x,.6,z,24,2.4,FO,{up:3.4});shock(x,z,6,FG,.5);flare(x,1.5,z,6,FG,.35);aoe(x,z,5*Math.sqrt(P.area||1),60*pw('r'));addNum(x,3.2,z,'Reborn','#ffd27a',1.3);});}
+  /* ---------- R: Phoenix Rebirth (px1, Dec 8, his grilled spec): a REAL 3D phoenix (heroes/ashra_phoenix.glb, own design:
+       GPT Image ref -> Higgsfield Meshy v7) that turns and banks the way she flies. 7 s flight (burning trail + scorch as before),
+       R again = detonate early, else it detonates itself: heavy blast, shove, 1 s stun, 3 s burning ground. Then she is reborn in
+       normal gameplay (1.3 s, invulnerable): fire column, embers gather into her white-hot body from the feet up, it cools, the fire
+       wings break into falling feathers. A fatal hit during the flight = the same blast + rebirth at 40% health (once). ---------- */
+  let psrc=null,pld=0;const PSC=9.6,PY=2.5,PT=7,TL=6,PY0=.14,PZ0=.1;
+  const angd=(a,b)=>{const d=a-b;return Math.atan2(Math.sin(d),Math.cos(d));};
+  function pload(){if(pld)return;pld=1;new THREE.GLTFLoader().load('heroes/ashra_phoenix.glb?v=1',g=>{psrc=g.scene;},undefined,()=>{pld=0;});}
+  // length 1 across the wings (x), head to +Z. Unlit and glowing; the wings flap, fold and the tail streams in a vertex shader.
+  function pmesh(U){if(!psrc)return null;const g=new THREE.Group(),mats=[];g.rotation.order='YXZ';const m=psrc.clone(true);m.scale.set(1,1,1.28);m.position.set(0,-PY0,-PZ0*1.28);
+   m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const mp=o.material.map;if(mp){mp.encoding=THREE.LinearEncoding;mp.anisotropy=4;}
+    const mt=new THREE.MeshBasicMaterial({map:mp,color:0xffffff,side:THREE.DoubleSide});
+    mt.onBeforeCompile=sh=>{sh.uniforms.uT=U.T;sh.uniforms.uF=U.F;sh.uniforms.uB=U.B;sh.uniforms.uH=U.H;sh.uniforms.uD=U.D;
+     sh.vertexShader=sh.vertexShader.replace('void main() {','uniform float uT;uniform float uF;uniform float uB;uniform float uD;\nvoid main() {').replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n{float w=abs(position.x),sg=position.x<0.?-1.:1.,r=smoothstep(.03,.16,w);'+
+      'float a=(sin(uT-w*(3.2))*uF*((.55)+w*(1.6))+(.1))*r;a=mix(a,(1.32),uD*r);float yy=transformed.y-('+PY0+'),c=cos(a),s=sin(a);'+
+      'transformed.x=sg*(w*c-yy*s);transformed.y=('+PY0+')+w*s+yy*c;'+
+      'float t=max(0.,('+PZ0+')-(.06)-position.z);transformed.x+=(uB*t*t*(5.)+sin(uT*(.8)-t*(8.))*(.05)*t*(2.5))*(1.-uD);transformed.y+=sin(uT*(.9)-t*(9.))*(.06)*t*(2.5)-sin(uT)*uF*(.05)*(1.-r);}');
+     sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uH;\nvoid main() {').replace('#include <map_fragment>',
+      '#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*(1.75)+vec3(.14,.04,0.),vec3(1.,.95,.8)*(1.7),uH);');};
+    o.material=mt;o.userData.noOL=1;mats.push(mt);});g.add(m);
+   if(typeof LOWQ==='undefined'||!LOWQ){const m2=m.clone(true);m2.scale.set(1.05,1.25,1.34);m2.traverse(o=>{if(!o.isMesh)return;const a=o.material.clone();a.onBeforeCompile=o.material.onBeforeCompile;a.transparent=true;a.opacity=.5;a.blending=THREE.AdditiveBlending;a.depthWrite=false;o.material=a;o.renderOrder=3;mats.push(a);});g.add(m2);}
+   const hm=new THREE.MeshBasicMaterial({map:vtex('glow'),color:FO,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),hp=new THREE.Mesh(new THREE.PlaneGeometry(1,1),hm);hp.rotation.x=-PI/2;hp.scale.set(1.35,.8,1);hp.position.set(0,-.02,-.05);hp.renderOrder=2;g.add(hp);mats.push(hm);g.userData.halo=hp;
+   g.userData.mats=mats;return g;}
+  const pdrop=g=>{if(!g)return;if(g.parent)g.parent.remove(g);(g.userData.mats||[]).forEach(m=>m.dispose());if(g.userData.halo)g.userData.halo.geometry.dispose();};
+  function ult(){pload();const K=Math.sqrt(P.area||1),S0=S;AU.play('ult');SL('ash_cry',1);addTrauma(.25);P.ashF=S.t+PT+.5;P.ashR=S.t+PT;
+   const U={T:{value:0},F:{value:.42},B:{value:0},H:{value:1},D:{value:0}};
+   const M={on:1,S0,K,U,lx:P.x,lz:P.z,tk:0,tr:[],g:null,k:0,hd:P.vface??P.face??0,turn:0,cx:S.cx||1,fbU:0,t:0};PH=M;
+   BX.fire(P.x,1,P.z,16,1.8,FO,{up:2.6});shock(P.x,P.z,4*K,FO,.4);pillar(P.x,P.z,1.1,6.5,FG,.45);flare(P.x,2,P.z,5,FG,.3);
+   if(!psrc){M.fbU=1;M.fbT=0;}
+   const gm=new THREE.SpriteMaterial({color:FO,map:vtex('glow'),transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}),gl=new THREE.Sprite(gm);gl.scale.set(5,5,1);world.add(gl);
+   fxAdd({dur:PT,mesh:gl,own:gm,up(f,k,dt){dt=dt||.016;if(!M.on||S!==S0){gm.opacity=0;return;}M.t=f.t;gl.position.set(P.x,1.2,P.z);gm.opacity=.45+.12*Math.sin(f.t*9);pfly(M,dt);},
+    end(){if(S!==S0){pdrop(M.g);M.on=0;if(PH===M)PH=null;return;}if(M.on)det(M,0);}});
+   // the path of fire burns on by itself for TL seconds per stretch, also after the flight is over
+   let bk=0;const pr=pw('r');fxAdd({dur:PT+TL+.5,mesh:O3(),up(f,k,dt){dt=dt||.016;if(S!==S0)return;M.tr=M.tr.filter(q=>q.t1>S.t);
+     for(const q of M.tr){if(Math.random()<.1)BX.fire(q.x+rnd(-.5,.5),.3,q.z+rnd(-.5,.5),1,.5,Math.random()<.6?FR:FO,{up:1.3,life:.6});if(Math.random()<.03)gp(q.x+rnd(-.4,.4),rnd(.6,1.6),q.z+rnd(-.4,.4),FG,{v:[rnd(-.5,.5),rnd(2,4),rnd(-.5,.5)],du:rnd(.6,1),s:rnd(.07,.13),s1:0,dr:.3,g:0});}
+     bk-=dt;if(bk<=0){bk=.3;for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;for(const q of M.tr)if(Math.hypot(e.x-q.x,e.z-q.z)<1.1*K+(e.r||.4)){burn(e,10*pr);break;}}}}});}
+  // one frame of flight: she steers, the bird turns to where she goes, banks into the curve, sheds fire
+  function pfly(M,dt){const U=M.U,K=M.K;
+   if(!P.down){P.x=clamp(P.x+(P.vx||0)*dt*.4,B0.x0,B0.x1);P.z=clamp(P.z+(P.vz||0)*dt*.4,B0.z0,B0.z1);}
+   const sp=Math.hypot(P.vx||0,P.vz||0),mv=sp>.6&&!P.down;let rate=0;
+   if(mv){const d=angd(Math.atan2(P.vx,P.vz),M.hd),st=d*Math.min(1,dt*7.5);M.hd+=st;rate=st/dt;}
+   M.turn+=(clamp(rate,-7,7)-M.turn)*Math.min(1,dt*6);const at=Math.abs(M.turn);
+   U.T.value+=dt*((mv?6.2:4.6)+at*1.5);U.F.value+=(((mv?.4:.3)+Math.min(.22,at*.05))-U.F.value)*Math.min(1,dt*5);U.B.value+=(clamp(M.turn*.045,-.3,.3)-U.B.value)*Math.min(1,dt*5);
+   U.H.value=Math.max(0,U.H.value-dt*2.6);
+   // the model is still loading: the old flame bird stands in, a second at a time, until it is there
+   if(M.fbU){if(psrc)M.fbU=0;else{M.fbT-=dt;if(M.fbT<=0){M.fbT=1.05;FB('ash_phoenix',{mode:'b',x:P.x,y:2.7,z:P.z,s:8.2,dur:1.15,loop:1.15,fi:.06,fo:.1,op:1.5,follow:1});}}}
+   if(!M.g&&!M.fbU&&psrc){const g=pmesh(U);if(g){M.g=g;g.scale.setScalar(.01);g.position.set(P.x,PY,P.z);g.rotation.y=M.hd;world.add(g);BLM.tag(g);}}
+   const g=M.g,fx=Math.sin(M.hd),fz=Math.cos(M.hd),s=PSC*(.92+.08*K);
+   if(g){M.k=Math.min(1,M.k+dt/.4);g.scale.setScalar(s*Math.max(.01,easeOutBack(M.k)));const q=Math.min(1,dt*14);g.position.x+=(P.x-g.position.x)*q;g.position.z+=(P.z-g.position.z)*q;
+    g.position.y=PY+Math.sin(S.t*2.4)*.18-Math.sin(U.T.value)*U.F.value*.25;g.rotation.y=M.hd;g.rotation.z=clamp(-M.turn*.13,-.75,.75);g.rotation.x=(mv?.1:-.08)+Math.sin(S.t*1.9)*.04;
+    // fire off both wing tips and down the tail
+    const gx=g.position.x,gz=g.position.z,gy=g.position.y;
+    for(const sd of[-1,1])if(Math.random()<.7){const u=rnd(.25,.5)*sd*s;BX.fire(gx+fz*u-fx*.3,gy+rnd(-.2,.5),gz-fx*u-fz*.3,1,.6,Math.random()<.5?FO:FR,{up:.5,life:.5});}
+    if(Math.random()<.9){const u=rnd(.15,.5)*s;BX.fire(gx-fx*u+rnd(-.3,.3),gy+rnd(0,1),gz-fz*u+rnd(-.3,.3),1,.75,Math.random()<.5?FO:FG,{up:.7,life:.6});}
+    if(Math.random()<.5)gp(gx+rnd(-2,2),gy+rnd(-.6,.4),gz+rnd(-2,2),FG,{v:[-fx*rnd(1,3),rnd(-2.2,-.8),-fz*rnd(1,3)],du:rnd(.6,1.1),s:rnd(.08,.16),s1:0,dr:.4,g:0});
+    // speed streaks of embers while she turns hard
+    if(at>1.6&&Math.random()<.8){const sd=M.turn>0?-1:1,u=rnd(.3,.5)*sd*s;gp(gx+fz*u,gy,gz-fx*u,0xfff0c0,{v:[-fx*9,0,-fz*9],du:.28,s:.2,s1:0,dr:.1,g:0});}}
+   else if(Math.random()<.8)BX.fire(P.x+rnd(-.6,.6),rnd(.5,2.2),P.z+rnd(-.6,.6),1,.7,Math.random()<.5?FO:FG,{up:1.4,life:.6});
+   P.face=M.hd;
+   // camera: pulled back a little, leading the way she flies
+   M.cx+=(1.15-M.cx)*Math.min(1,dt*3);S.cx=M.cx;const ld=mv?1.7:0;S.clx=(S.clx||0)+(fx*ld-(S.clx||0))*Math.min(1,dt*2.2);S.clz=(S.clz||0)+(fz*ld-(S.clz||0))*Math.min(1,dt*2.2);
+   // a burning trail where she flies
+   // a path of fire where she flies (px2): scorched ground with a molten core, and a wall of AI-filmed flames standing on it
+   if(Math.hypot(P.x-M.lx,P.z-M.lz)>.85){const tx=(P.x+M.lx)/2,tz=(P.z+M.lz)/2;M.lx=P.x;M.lz=P.z;M.tn=(M.tn||0)+1;M.tr.push({x:tx,z:tz,t1:S.t+TL});
+    decal(tx,tz,1.15*K,0x160602,'disc',TL+.6,{a:.7,hold:1,grow:0});decal(tx,tz,.8*K,FR,'disc',TL,{a:.5,hold:1,grow:0});
+    const h=rnd(4.2,5.6)*K;FB('ash_trail',{mode:'b',x:tx+rnd(-.2,.2),y:h*.3,z:tz+rnd(-.2,.2),s:h,dur:TL,loop:rnd(.8,1.1),f0:rnd(0,36),fi:.04,fo:.25,op:.62,gm:1.15,g0:.35,g1:1});
+    if(M.tn%3===0&&(typeof LOWQ==='undefined'||!LOWQ))FB('ash_trail',{mode:'b',x:tx+rnd(-.5,.5),y:h*.3,z:tz+rnd(-.5,.5)+.25,s:h*.7,dur:TL*.9,loop:rnd(.6,.85),fi:.05,fo:.3,op:.45,gm:1.15,g0:.4,g1:1});}
+   // she scorches whatever she touches
+   M.tk-=dt;if(M.tk<=0){M.tk=.3;for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;if(Math.hypot(e.x-P.x,e.z-P.z)<1.9*K+(e.r||.4))burn(e,16*pw('r'));}}}
+  // the end of the flight (7 s, R again, or a fatal hit): wings fold, she goes white-hot, then the blast
+  function det(M,fatal){if(!M||!M.on)return;M.on=0;if(PH===M)PH=null;const S0=M.S0,U=M.U,g=M.g,TC=.5,c0=M.cx;
+   P.ashR=0;P.ashF=S.t+TC+.8;P.ashE=S.t+TC+1.9;P.inv=Math.max(P.inv||0,TC+1.55);P.root=Math.max(P.root||0,TC+1.2);
+   SL('ash_charge',1)||AU.play('ult');const s0=g?g.scale.x:1;
+   fxAdd({dur:TC,mesh:O3(),up(f,k,dt){dt=dt||.016;if(S!==S0)return;const e=easeOut(k);U.D.value=e;U.H.value=k*k;U.T.value+=dt*14;S.cx=c0+(1.2-c0)*e;S.clx=(S.clx||0)*(1-e);S.clz=(S.clz||0)*(1-e);
+     if(g){g.scale.setScalar(s0*(1-.3*e));g.position.set(P.x,PY+e*.9,P.z);g.rotation.z*=.8;g.rotation.x=-.5*e;g.rotation.y+=dt*9*e;}
+     for(let i=0;i<3;i++){const a=rnd(0,2*PI),r=rnd(3,5.5);gp(P.x+Math.sin(a)*r,PY+rnd(-1.5,1.5),P.z+Math.cos(a)*r,i?FO:0xfff0c0,{v:[-Math.sin(a)*r/.28,0,-Math.cos(a)*r/.28],du:.26,s:.2,s1:.04,dr:0,g:0});}},
+    end(){pdrop(g);if(S!==S0)return;boom(M,fatal);}});}
+  function boom(M,fatal){const K=M.K,x=P.x,z=P.z,R=7*K,S0=M.S0,d0=150*pw('r');S.clx=0;S.clz=0;
+   SL('ash_boom',1)||AU.play('boom');addTrauma(.8);hitStop(.09);
+   pillar(x,z,1.5,6.5,FG,.5);flare(x,PY,z,11,0xfff0c0,.32);flare(x,1,z,8,FO,.45);shock(x,z,R*1.15,FG,.5);decal(x,z,R,FO,'ringsoft',.7,{a:.85,from:.15});decal(x,z,R*.72,0x140a06,'disc',3.4,{a:.7,hold:1,grow:0});
+   BX.fire(x,PY,z,26,3.4,FG,{up:3});BX.fire(x,.6,z,22,R*.5,FR,{up:1.8});BX.smoke(x,1,z,10,R*.5,0x2a2420,{a:.4,up:1.2,sp:2.5});
+   for(let i=0;i<40;i++){const a=rnd(0,2*PI),v=rnd(6,15);gp(x,PY+rnd(-.5,.5),z,i%3?FO:FG,{v:[Math.sin(a)*v,rnd(-1,5),Math.cos(a)*v],du:rnd(.5,1),s:rnd(.16,.3),s1:0,dr:1.6,g:-6});}
+   for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;const d=Math.hypot(e.x-x,e.z-z);if(d>R+(e.r||.4))continue;if(!burn(e,d0*(1-.35*Math.min(1,d/R)))){pushOut(e,x,z,3);stunS(e,1);}}
+   // burning ground, 3 s
+   const GR=R*.72;decal(x,z,GR,FR,'disc',3,{a:.4,hold:1,grow:0});decal(x,z,GR*.85,0xffb040,'burst',3,{a:.45,hold:1,spin:1.2,grow:0});
+   fxAdd({dur:3,mesh:O3(),up(f,k,dt){dt=dt||.016;if(S!==S0)return;if(Math.floor(f.t*4)!==Math.floor((f.t-dt)*4))for(const e of S.tg)if(!e.dead&&e.kind==='mob'&&Math.hypot(e.x-x,e.z-z)<GR+(e.r||.4))burn(e,4*pw('r'));
+     if(Math.random()<.7){const a=rnd(0,2*PI),r=Math.sqrt(Math.random())*GR;BX.fire(x+Math.sin(a)*r,.3,z+Math.cos(a)*r,1,.6,Math.random()<.6?FR:FO,{up:1.3,life:.6});}}});
+   rebirth(M,x,z,fatal);}
+  // she comes back: column of fire, embers gather into a white-hot body that rises from the feet up and cools, wings fall as feathers
+  function rebirth(M,x,z,fatal){const S0=M.S0,K=M.K,T0=.3,TB=.55,TCc=.55,H=2.7;let cx0=1.2;
+   if(!FT)FT=vtex('feather');
+   pillar(x,z,1.3,6.5,FO,1.1);pillar(x,z,.7,6.5,0xfff0c0,.8);
+   // embers and ash swirl inward and up into her shape
+   for(let i=0;i<46;i++){const a0=rnd(0,2*PI),r0=rnd(2.5,5.5),y1=rnd(.2,H*.85),d=rnd(0,.35),du=T0+TB*.7-d+rnd(0,.15),c=i%4===0?0x2a2420:i%2?FO:FG;
+    const sm=new THREE.SpriteMaterial({map:vtex('glow'),color:c,transparent:true,opacity:0,depthWrite:false,blending:c===0x2a2420?THREE.NormalBlending:THREE.AdditiveBlending}),sp=new THREE.Sprite(sm);sp.scale.setScalar(rnd(.18,.34));world.add(sp);
+    fxAdd({dur:d+du,mesh:sp,own:sm,up(f,k){const u=Math.max(0,(f.t-d)/du),e=u*u*(3-2*u),r=r0*(1-e)+.15,a=a0+e*5.5;sp.position.set(x+Math.sin(a)*r,.2+(y1-.2)*e,z+Math.cos(a)*r);sm.opacity=u<=0?0:Math.min(1,u*5)*(u>.85?(1-u)/.15:1);}});}
+   // the white-hot body: a copy of her own model, revealed from the feet up by a clip plane, following her pose
+   let ov=null;const pl=new THREE.Plane(new THREE.Vector3(0,-1,0),0),col=new THREE.Color();
+   const mk=sk=>new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1,skinning:sk,clippingPlanes:[pl]});
+   if(hero&&hero.rig&&hero.rig.glb&&THREE.SkeletonUtils){try{const o=THREE.SkeletonUtils.clone(hero.body),mA=mk(true),mB=mk(false),bones=[];
+     o.traverse(q=>{if(q.isBone)bones.push(q);if(q.isMesh){q.frustumCulled=false;if(q.userData.ol)q.visible=false;else{q.material=q.isSkinnedMesh?mA:mB;q.userData.noOL=1;}}});ov={o,mA,mB,bones};world.add(o);BLM.tag(o);}catch(err){ov=null;}}
+   const sync=()=>{if(!ov)return;const src=[];hero.body.traverse(q=>{if(q.isBone)src.push(q);});ov.bones.forEach((b,i)=>{const s=src[i];if(s){b.position.copy(s.position);b.quaternion.copy(s.quaternion);b.scale.copy(s.scale);}});
+    ov.o.position.set(P.x,0,P.z);ov.o.rotation.copy(hero.body.rotation);ov.o.scale.copy(hero.body.scale).multiplyScalar(1.03);};
+   const TT=T0+TB+TCc;let shown=0,wing=0;
+   fxAdd({dur:TT,mesh:O3(),up(f,k,dt){dt=dt||.016;if(S!==S0)return;const t=f.t;P.face=0;
+     // camera pushes in on her, then eases back
+     const cu=Math.min(1,t/(T0+TB)),ce=cu*cu*(3-2*cu),back=t>T0+TB?Math.min(1,(t-T0-TB)/TCc):0;S.cx=(cx0+(.86-cx0)*ce)*(1-back)+1*back;
+     if(t<T0){pl.constant=-.5;sync();return;}
+     const u=Math.min(1,(t-T0)/TB);pl.constant=-.05+(H+.1)*easeOut(u);sync();
+     if(u<1&&Math.random()<.9){const a=rnd(0,2*PI);BX.fire(x+Math.sin(a)*.45,pl.constant,z+Math.cos(a)*.45,1,.45,0xfff0c0,{up:.8,life:.35});}
+     if(!wing&&u>.55){wing=1;FB('ash_wings',{mode:'b',x,y:3.1,z:z-1.1,s:8.2*K,dur:1.25,fi:.06,fo:.3,op:.9});SL('ash_rebirth',1)||SL('ash_ignite',.9);}
+     if(u>=1&&!shown){shown=1;P.ashF=0;flare(x,1.6,z,5,0xfff0c0,.3);shock(x,z,3.2,FG,.35);addTrauma(.2);if(fatal)addNum(x,3.2,z,'Reborn','#ffd27a',1.3);
+      // the fire wings break into burning feathers that drift down
+      for(let i=0;i<18;i++){const sd=i%2?1:-1,fm=new THREE.SpriteMaterial({map:FT,color:i%3?FO:FG,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,rotation:rnd(0,2*PI)}),fs=new THREE.Sprite(fm);fs.scale.set(.5,.5,1);world.add(fs);
+       const fx0=x+sd*rnd(.6,3.4),fy0=rnd(1.6,4.4),fz0=z-1+rnd(-.4,.4),ph=rnd(0,6),dl=rnd(.15,.6),du=rnd(1.1,1.7);
+       fxAdd({dur:dl+du,mesh:fs,own:fm,up(F,kk){const w=Math.max(0,(F.t-dl)/du);fs.position.set(fx0+Math.sin(ph+w*5)*.5,fy0*(1-w)+.12*w,fz0+w*.8);fm.rotation+=.03*Math.sin(ph+F.t*3);fm.opacity=w<=0?0:Math.min(1,w*6)*(w>.8?(1-w)/.2:1)*.95;},
+        end(){if(S===S0&&Math.random()<.5)BX.fire(fs.position.x,.15,fs.position.z,1,.35,FO,{up:.8,life:.4});}});}}
+     if(u>=1&&ov){const c=Math.min(1,(t-T0-TB)/TCc);col.setRGB(1,1-.45*c,.9-.75*c);ov.mA.color.copy(col);ov.mB.color.copy(col);ov.mA.opacity=ov.mB.opacity=1-c*c;}},
+    end(){if(ov){world.remove(ov.o);ov.mA.dispose();ov.mB.dispose();}if(S!==S0)return;P.ashF=0;S.cx=1;}});}
+  // R pressed again while she flies
+  function again(){if(PH&&PH.on&&PH.t>.6){det(PH,0);return true;}return !!(PH&&PH.on);}
+  // a fatal hit while a phoenix: the same blast, and she rises from her own ashes at 40% health
+  function reborn(){P.hp=Math.max(1,P.maxHp*.4);P.inv=Math.max(P.inv,2);P.ashR=0;hitStop(.08);if(PH&&PH.on)det(PH,1);else{SL('ash_cry',1,.9)||AU.play('ult');boom({K:Math.sqrt(P.area||1),S0:S},1);}}
   /* ---------- F: Feather Requiem (started on the first beat) ---------- */
   function start(){const K=Math.sqrt(P.area||1),R=10*K,x0=P.x,z0=P.z,S0=S,TI=2.55;AU.play('ult');addTrauma(.15);SL('ash_cry',.8,1.15);P.ashE=S.t+4.4;
    if(!FT)FT=vtex('feather');const foes=S.tg.filter(e=>!e.dead&&e.kind==='mob'&&Math.hypot(e.x-x0,e.z-z0)<R);const stuck=new Map(),fs=[];
@@ -4932,7 +5037,7 @@ void main() {`;
     for(const e of foes){if(e.dead)continue;const c=stuck.get(e)||0,d=Math.hypot(e.x-x0,e.z-z0);after(d*.035+.05,()=>{if(S!==S0||e.dead)return;if(!burn(e,Math.min(260,90+c*45)*pw('r')))stunS(e,.8);});}
     addTrauma(.45);hitStop(.06);shock(x0,z0,R,FO,.5);after(.6,()=>{if(S===S0)SL('ash_embers',.9);});});}
   const reset=()=>{n=0;};function beat(){if(n++===0)start();}function fin(){}
-  return{reset,beat,fin,ult,pre,reborn,get on(){return !!(PH&&PH.on)}};})();
+  return{reset,beat,fin,ult,pre,reborn,again,get on(){return !!(PH&&PH.on)}};})();
  /* Dec 8 (herowork27, Luxury hero skill generation): Chrono's ultimate + super combo. His foe reaction: SHATTERED IN TIME
     (the foe freezes gold mid-step, cracks like clock glass and bursts into glass shards, brass gears and golden sand that fall UPWARD,
     as if time were running backwards), never burnt, cut or swallowed.
@@ -5415,7 +5520,7 @@ const SK={
   r(){P.buff.mark=6;pillar(P.x,P.z,1,6,0xffd27a,.6);}}
 };
 const cdOf=k=>k==='f'?60:((P.sw&&P.sw[k])?HEROES[P.sw[k]]:H)[k].cd*P.cdr*(k==='r'?Math.pow(.85,P.rank.r-1):1);
-function cast(k){if(k==='f')return SC.cast();if(!S||S.paused||S.over||P.cd[k]>0)return;SG.run(k,(P.sw&&P.sw[k])||H.id,()=>SK[(P.sw&&P.sw[k])||H.id][k]());P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){if(!NET.isR()){ultCut();GR.vib([30,40,50]);}S.ults=(S.ults||0)+1;castFx('r');}else castFx(k);NET.castOut(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;if(k==='q')S.usedQ=1;if(k==='e')S.usedE=1;
+function cast(k){if(k==='f')return SC.cast();if((k==='q'||k==='e')&&typeof HW!=='undefined'&&HW.ash&&HW.ash.on&&H.id==='ashra')return;if(k==='r'&&S&&!S.paused&&!S.over&&typeof HW!=='undefined'&&HW.ash&&HW.ash.again&&HW.ash.again())return;if(!S||S.paused||S.over||P.cd[k]>0)return;SG.run(k,(P.sw&&P.sw[k])||H.id,()=>SK[(P.sw&&P.sw[k])||H.id][k]());P.cd[k]=cdOf(k);if(P.cdReset===k){P.cd[k]=.35;P.cdReset=0;}if(k==='r'){if(!NET.isR()){ultCut();GR.vib([30,40,50]);}S.ults=(S.ults||0)+1;castFx('r');}else castFx(k);NET.castOut(k);if(k!=='e')P.castA=1;P.castN=(P.castN||0)+1;P.castK=k;if(k==='r')S.usedR=1;if(k==='q')S.usedQ=1;if(k==='e')S.usedE=1;
  if(P.evo.over&&k!=='r'&&Math.random()<.3){P.cd[k]=.4;sparks(P.x,P.z,0x3fe0d0,10,{sp:3,up:[5,9],sz:.12});AU.play('ready');}
  if(k==='r'){AU.play('ult');feedback('small');addTrauma(.2);squash(1.35,.7,.3);ring(P.x,P.z,5,HEROES[H.id].aura,.5);}
  else{AU.play('skill',k);squash(k==='e'?.8:1.25,k==='e'?1.25:.78,.2);if(k==='q')addTrauma(.15);}}
@@ -5526,7 +5631,7 @@ function pTick(dt,mx,mz,rem){if(P.down){NET.downTick(dt);return;}
  const t=nearest(P.x,P.z,H.auto==='melee'?meleeR()*P.area+.3:H.range);
  if(t)P.face=Math.atan2(t.x-P.x,t.z-P.z);else if(S.moving)P.face=Math.atan2(P.mdir[0],P.mdir[1]);
  P.atkT-=dt*P.as*(P.buff.haste?2:1)*(P.buff.swift?1.3:1)*(P.buff.tempo?1.3:1)*(P.buff.mark?1.5:1)*(P.buff.beast?1.45:1);
- if(P.atkT<=0&&t){P.atkT=1;if(HW.kz&&HW.kz.on){}else if(HW.drk&&HW.drk.swim)HW.drk.bite(t);else auto(t);}else if(P.atkT<0)P.atkT=0;
+ if(P.atkT<=0&&t){P.atkT=1;if((HW.kz&&HW.kz.on)||(HW.ash&&HW.ash.on)){}else if(HW.drk&&HW.drk.swim)HW.drk.bite(t);else auto(t);}else if(P.atkT<0)P.atkT=0;
  for(const k of['q','e','r','f'])P.cd[k]=Math.max(0,(P.cd[k]||0)-dt);
  if(P.lotus)lotusTick(dt);if(P.buff.storm){P.stormT-=dt;if(P.stormT<=0){P.stormT=.25;aoe(P.x,P.z,4.5*P.area,16*pw('r'));AU.play('swing');if(H.id==='nyx')sparks(P.x,P.z,0xd07aff,6,{sp:6,up:[1,3],sz:.14});}}
  if(P.rend){P.rend.t-=dt;if(P.rend.t<=0){const big=!!P.buff.beast,rad=(big?5.5:4.2)*P.area,arc=big?2*PI:PI*.95,dd=(big?30:20)*pw('q'),i=3-P.rend.n;for(const e of S.tg){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,dist=Math.hypot(dx,dz);if(dist<rad+e.r&&(big||dist<1.3+e.r||angDiff(Math.atan2(dx,dz),P.face)<arc/2))damage(e,dd);}
@@ -5617,7 +5722,7 @@ function update(dt){
 /* camera: base follows the hero; trauma^2 shake is added on top, in real time, never fed back into the follow */
 const camBase=new THREE.Vector3(),camV=new THREE.Vector3();
 function camera(dt){if(!P)return;let ck=1;if(S&&S.close&&camK0<1){let u=Math.min(1,Math.max(0,(S.t-40)/15));u=u*u*(3-2*u);ck=camK0+(1-camK0)*u;}
- if(S&&S.cx)ck*=S.cx;camV.set(P.x,camH*ck,P.z+camZ*ck);camBase.lerp(camV,1-Math.exp(-7*dt));
+ if(S&&S.cx)ck*=S.cx;camV.set(P.x+(S&&S.clx||0),camH*ck,P.z+camZ*ck+(S&&S.clz||0));camBase.lerp(camV,1-Math.exp(-7*dt));
  S.trauma=Math.max(0,S.trauma-1.3*dt);const sh=S.trauma*S.trauma*SET.shake;S.shT+=dt*30;
  cam.position.set(camBase.x+1.1*sh*Math.sin(S.shT*1.7),camBase.y+.8*sh*Math.sin(S.shT*2.3),camBase.z+.6*sh*Math.sin(S.shT*1.3));
  BD.cam(camBase.x,0,camBase.z-camZ*ck-1.5,dt);BX.cam(camBase.x,0,camBase.z-camZ*ck-1.5,dt);cam.lookAt(camBase.x,0,camBase.z-camZ*ck-1.5);if(sh)cam.rotateZ(.035*sh*Math.sin(S.shT*1.1));CIN.cam(dt);}
