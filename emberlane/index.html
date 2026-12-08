@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-sr2',NETV=4;
+const BUILD='2026-12-08-nx2',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1365,8 +1365,8 @@ const HEROES={
   q:{n:'Rend',cd:5,d:'Three fast claw slashes in front of you'},e:{n:'Pounce',cd:6,d:'Leap forward, mauling what you land on'},r:{n:'Wolverine Form',cd:40,d:'Become a giant wolverine for 8s: huge claws, lifesteal, tougher hide'}},
  seren:{id:'seren',name:'Seren',role:'Tide Priestess',tag:'Water healer who outlasts the horde.',c1:0x1f8a8a,c2:0xe8f6f4,aura:0x7ff0e0,hp:140,spd:6.2,as:1.3,auto:'tide',dmgA:19,range:12,multi:'+1 water orb',
   q:{n:'Healing Spring',cd:9,d:'A spring at your feet heals you and slows foes standing in it'},e:{n:'Bubble',cd:7,d:'Become untouchable and push foes away'},r:{n:'Maelstrom',cd:35,d:'A giant whirlpool tears open around you and a waterspout rises from its eye. Every foe near it is swept round and dragged to the centre to be pulled under, then the vortex erupts in a huge burst of water'}},
- nyx:{id:'nyx',name:'Nyx',role:'Shadow Blade',tag:'Assassin who marks prey and blinks from kill to kill.',c1:0x4a2a6b,c2:0xc0c6d8,aura:0xd07aff,hp:120,spd:7,as:2,auto:'melee',dmgA:13,range:2.8,crit:.25,multi:'Wider dagger arc',
-  q:{n:'Shadow Daggers',cd:5,d:'Throw 3 homing daggers that mark foes, then fly back to you'},e:{n:'Shadow Step',cd:6,d:'Blink behind a foe. Strike a marked foe and it resets'},r:{n:'Shadow Clones',cd:35,d:'Four shadow copies of you rise for 7 s and copy every strike, dagger and step. Foes they kill are swallowed by shadow'}}
+ nyx:{id:'nyx',name:'Nyx',role:'Shadow Blade',tag:'Assassin who marks prey and blinks from kill to kill.',c1:0x4a2a6b,c2:0xc0c6d8,aura:0xd07aff,hp:120,spd:7,as:2,auto:'melee',dmgA:16,range:2.8,crit:.25,multi:'Wider dagger arc',
+  q:{n:'Shadow Daggers',cd:5,d:'Throw 3 homing daggers that mark foes, then fly back to you'},e:{n:'Shadow Step',cd:6,d:'Blink behind a foe and slash everything around it. Strike a marked foe and it resets'},r:{n:'Shadow Clones',cd:35,d:'Four shadow copies of you rise for 7 s, hunt foes on their own and copy every strike, dagger and step, then burst into ink. Foes they kill are swallowed by shadow'}}
 };
 HEROES.morv={id:'morv',name:'Morvane',role:'Necromancer',tag:'Raises the dead to fight for him.',c1:0x1f5a3a,c2:0xe8e0c8,aura:0x6dff9e,hp:125,spd:6.1,as:1.2,auto:'soul',dmgA:18,range:12,multi:'+1 soul bolt',
   q:{n:'Bone Spikes',cd:6,d:'Bones burst from the ground and root foes'},e:{n:'Soul Siphon',cd:8,d:'Tether up to 6 foes and drain their life into you'},r:{n:'Graveyard',cd:40,d:'The ground turns to graves for 7 s. Skeletal hands burst out, hold every foe on it and drain them into you. Foes that die there are dragged under'}};
@@ -3098,7 +3098,7 @@ const tgtPt=(range,dflt)=>{const t=nearest(P.x,P.z,range);return t?[t.x,t.z,t]:[
 function nyxMark(e){if(e.dead||e.kind!=='mob')return;const had=e.nyxMark>S.t;e.nyxMark=S.t+4;if(had)return;const mt=addM(0xd07aff,'xslash',.95);const m=mk(G.p,mt,[1.1,1.1,1],[e.x,2.6,e.z]);world.add(m);
  fxAdd({dur:4,mesh:m,own:mt,up(f,k){if(e.dead||!(e.nyxMark>S.t)){f.t=f.dur;return;}m.position.set(e.x,(e.mesh&&BIG[e.type]?3.8:2.4)+.1*Math.sin(f.t*8),e.z);m.quaternion.copy(cam.quaternion);m.rotateZ(f.t*2);const s=1+.15*Math.sin(f.t*10);m.scale.set(s,s,1);}});}
 function nyxDagger(a,t,delay){const g=new THREE.Group();g.add(mk(G.b,Bm(0xf2e8ff),[.08,.05,.85]));const gl=new THREE.Sprite(new THREE.SpriteMaterial({color:0xb050ff,map:vtex('glow'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(1.4,1.4,1);g.add(gl);g.visible=false;world.add(g);
- const D={x:P.x,z:P.z,vx:Math.sin(a),vz:Math.cos(a),hit:new Set,back:0,t:t};const d=26*pw('q');let tr=0;
+ const D={x:P.x,z:P.z,vx:Math.sin(a),vz:Math.cos(a),hit:new Set,back:0,t:t};const d=38*pw('q');let tr=0;
  fxAdd({dur:delay+1.9,mesh:g,own:gl.material,up(f,k,dt){if(f.t<delay)return;g.visible=true;dt=dt||.016;
   if(!D.back){if(D.t&&!D.t.dead){const tx=D.t.x-D.x,tz=D.t.z-D.z,l=Math.hypot(tx,tz)||1;D.vx+=(tx/l-D.vx)*Math.min(1,dt*10);D.vz+=(tz/l-D.vz)*Math.min(1,dt*10);const n=Math.hypot(D.vx,D.vz)||1;D.vx/=n;D.vz/=n;}
    D.x+=D.vx*26*dt;D.z+=D.vz*26*dt;if(f.t-delay>.75)D.back=1;}
@@ -4668,15 +4668,15 @@ void main() {`;
   function strike(c,e,d){const ox=c.x,oz=c.z,a=Math.atan2(e.x-ox,e.z-oz)||0,r=(e.r||.4)+.9;c.x=e.x-Math.sin(a)*r;c.z=e.z-Math.cos(a)*r;c.face=a;c.st=.32;streak(ox,oz,c.x,c.z);
    slashFx(c.x,c.z,a,2.6,VI,{arc:PI*1.05,tilt:.4,dur:.18});gp(e.x,1.1,e.z,0xf4e0ff,{v:[0,0,0],du:.08,s:.9,s1:.1,dr:1,g:0});
    hit(e,d*(e.nyxMark>S.t?1.5:1));}
-  function copyMoves(C){const d=(H.dmgA||13)*P.dmg*1.25;
+  function copyMoves(C){const d=(H.dmgA||16)*P.dmg*2;
    if((P.atkN||0)!==C.atkN){C.atkN=P.atkN||0;let used=new Set,s=0;for(const c of C.L){const e=near(c.x,c.z,7,used);if(e){used.add(e);strike(c,e,d);s++;}}if(s)SL('nx_stab',.5,rnd(.9,1.2));}
    if((P.castN||0)!==C.castN){C.castN=P.castN||0;const k=P.castK;
     if(k==='q'&&typeof nyxDagger==='function'){const ox=P.x,oz=P.z;C.L.forEach((c,i)=>{const t=near(c.x,c.z,14),a=t?Math.atan2(t.x-c.x,t.z-c.z):c.face;P.x=c.x;P.z=c.z;nyxDagger(a,t,.05+i*.04);});P.x=ox;P.z=oz;}
     if(k==='e'){let used=new Set;C.L.forEach((c,i)=>after(.05+i*.05,()=>{const e=near(c.x,c.z,11,used);if(e){used.add(e);strike(c,e,45*pw('e'));SL('nx_blink',.5,rnd(.95,1.2));}}));}}}
-  function melt(C){C.on=0;for(const c of C.L){splat(c.x,c.z,1.3,1.4);FB('nx_void',{mode:'g',x:c.x,y:.1,z:c.z,s:2.6,dur:.5});world.remove(c.o);world.remove(c.gl);c.gm.dispose();c.ms.forEach(m=>m.dispose());}SL('nx_blink',.7,.85);}
+  function melt(C){C.on=0;for(const c of C.L){splat(c.x,c.z,1.3,1.4);for(const e of S.tg){if(!e.dead&&e.kind!=='hero'&&Math.hypot(e.x-c.x,e.z-c.z)<2.6)hit(e,60*pw('r'));}FB('nx_void',{mode:'g',x:c.x,y:.1,z:c.z,s:2.6,dur:.5});world.remove(c.o);world.remove(c.gl);c.gm.dispose();c.ms.forEach(m=>m.dispose());}SL('nx_blink',.7,.85);}
   /* ---------- R: Shadow Clones ---------- */
   function ult(){if(CL&&CL.on)melt(CL);const T=7,C=mkClones(T);if(!C)return;CL=C;AU.play('ult');addTrauma(.15);decal(P.x,P.z,3,VI,'rune',.8,{spin:-6});
-   fxAdd({dur:T,mesh:O3(),up(f,k,dt){if(!C.on)return;clonesTick(C,dt||.016);copyMoves(C);},end(){if(C.on)melt(C);if(CL===C)CL=null;}});}
+   fxAdd({dur:T,mesh:O3(),up(f,k,dt){if(!C.on)return;clonesTick(C,dt||.016);copyMoves(C);C.hunt=(C.hunt||0)-(dt||.016);if(C.hunt<=0){C.hunt=.12;C.hi=((C.hi||0)+1)%4;const c=C.L[C.hi];if(c&&!(c.st>0)){const e=near(c.x,c.z,8);if(e){strike(c,e,42*pw('r'));if(Math.random()<.5)SL('nx_stab',.4,rnd(.9,1.25));}}}},end(){if(C.on)melt(C);if(CL===C)CL=null;}});}
   /* ---------- F: Eclipse (started on the first beat) ---------- */
   const VS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
   const FS=`uniform float uR,uT,uA;varying vec2 vU;void main(){vec2 p=vU*2.-1.;float d=length(p),a=atan(p.y,p.x);
@@ -4706,11 +4706,11 @@ void main() {`;
    after(.55,()=>{if(S!==S0)return;if(!C){C=mkClones(TE-.2);own=1;}});
    for(let i=0;i<16;i++)after(.95+i*.12,()=>{if(S!==S0||!C||!C.on)return;const c=C.L[i%4];let b=null,bd=1e9;
      for(const e of pinned){if(e.dead)continue;const sc=(mk.has(e)?50:0)+Math.hypot(e.x-c.x,e.z-c.z);if(sc<bd){bd=sc;b=e;}}
-     if(b){mk.add(b);strike(c,b,18*pw('r'));decal(b.x,b.z,.9,VI,'rune',TE-(.95+i*.12),{a:.7,spin:3});SL(i%3?'nx_stab':'nx_blink',.6,rnd(.9,1.25))||AU.play('zap');if(i%4===0)addTrauma(.05);}});
+     if(b){mk.add(b);strike(c,b,40*pw('r'));decal(b.x,b.z,.9,VI,'rune',TE-(.95+i*.12),{a:.7,spin:3});SL(i%3?'nx_stab':'nx_blink',.6,rnd(.9,1.25))||AU.play('zap');if(i%4===0)addTrauma(.05);}});
    // the eclipse closes: everything on the ink is swallowed
    after(2.75,()=>{if(S!==S0)return;SL('nx_swallow',1)||AU.play('roar');flare(x0,1.5,z0,5,VI,.3);});
    after(3.05,()=>{if(S!==S0)return;addTrauma(.5);hitStop(.08);AU.play('slam');shock(x0,z0,R*.9,VI,.4);
-     for(const e of pinned){if(e.dead)continue;const big=!!BIG[e.type];e.flown=1;damage(e,(mk.has(e)?230:150)*pw('r'));
+     for(const e of pinned){if(e.dead)continue;const big=!!BIG[e.type];e.flown=1;damage(e,(mk.has(e)?320:210)*pw('r'));
       if(e.dead)after(rnd(0,.12),()=>devour(e,big));else{e.flown=0;splat(e.x,e.z,1.1,1.6);stunS(e,1);}}
      after(.35,()=>{SL('nx_souls',.8);});});}
   const reset=()=>{n=0;};function beat(){if(n++===0)start();}function fin(){}
@@ -5249,7 +5249,7 @@ const SK={
    const W=P.wave;fxAdd({dur:1.25,mesh:m,own:mt,up(f,k){const d=f.t*22;m.position.set(W.x+W.dx*d,0,W.z+W.dz*d);const sc=.55+.55*Math.sin(Math.min(1,k*2.2)*PI*.5);m.scale.set(1,sc*(1-.35*k*k),1);mt.opacity=.85*(1-k*k);m.userData.mts[1].opacity=.45*(1-k*k);VX.waveFoam(m,W);}});AU.play('frost');addTrauma(.25);}},
  nyx:{q(){const ts=nearestN(3,14);for(let i=0;i<3;i++){const t=ts.length?ts[i%ts.length]:null,a=t?Math.atan2(t.x-P.x,t.z-P.z)+(i-1)*.25:P.face+(i-1)*.35;nyxDagger(a,t,i*.07);}AU.play('arrow');},
   e(){const t=nearest(P.x,P.z,11);ghost(0x9a40ff,.55);if(t){const marked=t.nyxMark>S.t,a=Math.atan2(t.x-P.x,t.z-P.z);P.x=clamp(t.x+Math.sin(a)*(t.r+1.2),B0.x0,B0.x1);P.z=clamp(t.z+Math.cos(a)*(t.r+1.2),B0.z0,B0.z1);P.face=a+PI;P.vface=P.face;
-    damage(t,45*pw('e')*(marked?1.6:1)*(t.kind==='mob'?1:.6));slashFx(P.x,P.z,P.face,2.8,0xd07aff,{arc:PI*1.1,tilt:.4,dur:.2});decal(t.x,t.z,1.8,0xd07aff,'xslash',.35,{y:1.1,from:.3});
+    damage(t,70*pw('e')*(marked?1.6:1)*(t.kind==='mob'?1:.6));for(const o of S.tg){if(o!==t&&!o.dead&&o.kind!=='hero'&&Math.hypot(o.x-t.x,o.z-t.z)<2.6)damage(o,35*pw('e'));}slashFx(P.x,P.z,P.face,2.8,0xd07aff,{arc:PI*1.1,tilt:.4,dur:.2});decal(t.x,t.z,1.8,0xd07aff,'xslash',.35,{y:1.1,from:.3});
     if(marked){t.nyxMark=0;P.cdReset='e';flare(P.x,1.6,P.z,3.4,0xffffff,.22);addNum(P.x,3,P.z,1,'#e9a6ff',1);sparks(P.x,P.z,0xffffff,10,{sp:4,up:[3,6],sz:.14});AU.play('ready');}}
    else{const[dx,dz]=dirOr();blinkTo(dx,dz,7);}
    P.inv=.45;sparks(P.x,P.z,0xe07aff,12,{sp:5,up:[1,4]});decal(P.x,P.z,1.6,0x9a40ff,'rune',.4,{spin:-6});AU.play('zap');},
