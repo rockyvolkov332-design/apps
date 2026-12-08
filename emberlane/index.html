@@ -1371,7 +1371,7 @@ const HEROES={
 HEROES.morv={id:'morv',name:'Morvane',role:'Necromancer',tag:'Raises the dead to fight for him.',c1:0x1f5a3a,c2:0xe8e0c8,aura:0x6dff9e,hp:125,spd:6.1,as:1.2,auto:'soul',dmgA:18,range:12,multi:'+1 soul bolt',
   q:{n:'Bone Spikes',cd:6,d:'Bones burst from the ground and root foes'},e:{n:'Soul Siphon',cd:8,d:'Tether up to 6 foes and drain their life into you'},r:{n:'Graveyard',cd:40,d:'The ground turns to graves for 7 s. Skeletal hands burst out, hold every foe on it and drain them into you. Foes that die there are dragged under'}};
 HEROES.ashra={id:'ashra',name:'Ashra',role:'Phoenix Dancer',tag:'Sparkling fire dancer who dives from the sky.',c1:0xc8321e,c2:0xffb040,aura:0xff9a3a,hp:120,spd:6.8,as:1.5,auto:'feather',dmgA:15,range:13,multi:'+1 burning feather',
-  q:{n:'Feather Flurry',cd:5,d:'Fan of 7 burning feathers that pierce and set the ground alight'},e:{n:'Blazing Wings',cd:6,d:'Dash on fire wings, leaving a trail of flame'},r:{n:'Phoenix Rebirth',cd:38,d:'Become a phoenix of flame for 7 s: fly where you steer, leaving a path of fire that burns for 6 s and scorching every foe you touch (no Q, E or attacks while you fly). It ends in a huge blast (press again to explode early) and you are reborn. Fall during it and you rise again from your ashes'}};
+  q:{n:'Feather Flurry',cd:5,d:'Fan of 7 burning feathers that pierce and set the ground alight'},e:{n:'Blazing Wings',cd:6,d:'Dash on fire wings, leaving a trail of flame'},r:{n:'Phoenix Rebirth',cd:38,d:'Become a phoenix of flame for 7 s: fly where you steer, leaving a path of fire that burns for 6 s and scorching every foe you touch (no Q, E or attacks while you fly). It ends in a huge blast (press again to explode early) and you are reborn. Fall during it and you rise again from your ashes at full health, without spending your spare life'}};
 HEROES.chrono={id:'chrono',name:'Chrono',role:'Clockwork Sage',tag:'Bends time: slows, rewinds and stops it.',c1:0x1f2a5a,c2:0xd9b25a,aura:0x7fe6ff,hp:125,spd:6.3,as:1.25,auto:'clock',dmgA:19,range:13,multi:'+1 clock bolt',
   q:{n:'Time Shard',cd:6,d:'Hurl an hourglass shard that slows foes to a crawl'},e:{n:'Rewind',cd:10,d:'Jump back to where you were 3 seconds ago, with the health you had then'},r:{n:'Grand Clock',cd:45,d:'A giant clock opens on the ground. Its second hand freezes every foe it passes, and when the hour strikes they all shatter'}};
 HEROES.oak={id:'oak',name:'Oakhart',role:'Grove Warden',tag:'Ancient tree guardian. Roots the horde and outlasts it.',c1:0x6b4a2b,c2:0x6bd43a,aura:0x9dff6a,hp:200,spd:5.8,as:1.05,auto:'melee',dmgA:24,range:3.2,multi:'Wider branch sweep',ht:2.2,
@@ -4895,7 +4895,7 @@ void main() {`;
        GPT Image ref -> Higgsfield Meshy v7) that turns and banks the way she flies. 7 s flight (burning trail + scorch as before),
        R again = detonate early, else it detonates itself: heavy blast, shove, 1 s stun, 3 s burning ground. Then she is reborn in
        normal gameplay (1.3 s, invulnerable): fire column, embers gather into her white-hot body from the feet up, it cools, the fire
-       wings break into falling feathers. A fatal hit during the flight = the same blast + rebirth at 40% health (once). ---------- */
+       wings break into falling feathers. A fatal hit during the flight = the same blast + rebirth at FULL health, spare life untouched. ---------- */
   let psrc=null,pld=0;const PSC=9.6,PY=2.5,PT=7,TL=6,PY0=.14,PZ0=.1;
   const angd=(a,b)=>{const d=a-b;return Math.atan2(Math.sin(d),Math.cos(d));};
   function pload(){if(pld)return;pld=1;new THREE.GLTFLoader().load('heroes/ashra_phoenix.glb?v=1',g=>{psrc=g.scene;},undefined,()=>{pld=0;});}
@@ -5013,8 +5013,9 @@ void main() {`;
     end(){if(ov){world.remove(ov.o);ov.mA.dispose();ov.mB.dispose();}if(S!==S0)return;P.ashF=0;S.cx=1;}});}
   // R pressed again while she flies
   function again(){if(PH&&PH.on&&PH.t>.6){det(PH,0);return true;}return !!(PH&&PH.on);}
-  // a fatal hit while a phoenix: the same blast, and she rises from her own ashes at 40% health
-  function reborn(){P.hp=Math.max(1,P.maxHp*.4);P.inv=Math.max(P.inv,2);P.ashR=0;hitStop(.08);if(PH&&PH.on)det(PH,1);else{SL('ash_cry',1,.9)||AU.play('ult');boom({K:Math.sqrt(P.area||1),S0:S},1);}}
+  // a fatal hit while a phoenix: the same blast, and she rises from her own ashes at FULL health (px4, his ask). hurtP calls this
+  // before Second Wind, so the spare life is never spent on it
+  function reborn(){P.hp=P.maxHp;P.inv=Math.max(P.inv,2);P.ashR=0;hitStop(.08);if(PH&&PH.on)det(PH,1);else{SL('ash_cry',1,.9)||AU.play('ult');boom({K:Math.sqrt(P.area||1),S0:S},1);}}
   /* ---------- F: Feather Requiem (started on the first beat) ---------- */
   function start(){const K=Math.sqrt(P.area||1),R=10*K,x0=P.x,z0=P.z,S0=S,TI=2.55;AU.play('ult');addTrauma(.15);SL('ash_cry',.8,1.15);P.ashE=S.t+4.4;
    if(!FT)FT=vtex('feather');const foes=S.tg.filter(e=>!e.dead&&e.kind==='mob'&&Math.hypot(e.x-x0,e.z-z0)<R);const stuck=new Map(),fs=[];
