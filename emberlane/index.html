@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-drg3b',NETV=4;
+const BUILD='2026-12-08-kz3',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -4514,9 +4514,8 @@ void main() {`;
  /* Dec 8 (herowork21, Luxury hero skill generation): Kurogane's ultimate + super combo.
     R "Iaido Stance" (replaces Fenrir's Howl): he sheathes his blade for 6 s, a thin crimson circle follows him; any foe inside is cut
       instantly (~6 cuts a second, a glowing slash line through each), then one last draw cuts everything inside along one line.
-    F "Moonlit Iaido" (normal gameplay, no cinematic): the field darkens under a pale moon, petals fall, every foe near him freezes;
-      he flashes from foe to foe leaving cuts hanging in the air at the same angle, returns, stands still, sheathes with a click,
-      and every line snaps at once.
+    F "Moonlit Iaido" v2 (kz3): the world stops and goes dark; you walk freely and carve frozen foes (any foe, any number of times),
+      every cut hangs in the air; he sheathes and every cut bursts in blood.
     His foe reaction: big foes (brutes, elites, boss) are sliced in two along the cut and the halves slide apart; small foes freeze
     with a glowing cut and burst into crimson petals blown along it. */
  const KZ=(()=>{const SL=(n,v,r)=>AU.smp?AU.smp(n,v,r):false;const RED=0xff2a3a,PK=0xff7a8a,WH=0xfff2f2;let n=0;
@@ -4566,28 +4565,60 @@ void main() {`;
      // the last draw: one line across the whole circle, everything inside is cut along it
      const a=(P.face||0)+PI/2;line(P.x,P.z,a,RAD*2.3,.35,{w:.9});AU.play('slam');SL('kz_final',1)||AU.play('swing');after(.45,()=>SL('kz_click',1));addTrauma(.35);hitStop(.05);shock(P.x,P.z,RAD,RED,.35);
      for(const e of S.tg)if(inR(e,P.x,P.z,RAD))cut(e,a,70*pw('r'),{st:.8});}});}
-  /* ---------- F: Moonlit Iaido (started on the first beat) ---------- */
-  function start(){const K=Math.sqrt(P.area||1),R=9.5*K,x0=P.x,z0=P.z,A=rnd(0,2*PI),T=3.4;AU.play('ult');SL('kz_draw',.8);
-   // night: a dark veil on the ground around him (foes and hero stay lit = moonlight), a pale moon up the screen, falling petals
-   const vm=new THREE.MeshBasicMaterial({color:0x050812,transparent:true,opacity:0,depthWrite:false}),veil=new THREE.Mesh(G.p,vm);veil.rotation.x=-PI/2;veil.position.set(x0,.12,z0);veil.scale.set(60,60,1);veil.userData.nb=1;veil.renderOrder=3;world.add(veil);
-   const mo=new THREE.Sprite(new THREE.SpriteMaterial({map:vtex('glow'),color:0xdfe8ff,transparent:true,opacity:0,depthWrite:false}));mo.position.set(x0,9,z0-9);mo.scale.set(6,6,1);mo.userData.noOL=1;world.add(mo);
-   fxAdd({dur:T+.6,mesh:mo,own:mo.material,up(f){const t=f.t,a=t<.35?t/.35:t>T?Math.max(0,1-(t-T)/.6):1;vm.opacity=.62*a;mo.material.opacity=.85*a;mo.position.set(x0,9,z0-9);
-     if(Math.random()<.6){const q=rnd(0,2*PI),r=rnd(0,R);gp(x0+Math.sin(q)*r,rnd(3,5),z0+Math.cos(q)*r,Math.random()<.7?PK:WH,{v:[rnd(-.5,.5),-rnd(.6,1.1),rnd(-.5,.5)],du:rnd(2,3),s:rnd(.12,.2),s1:.1,dr:.3,g:0});}},end(){world.remove(veil);vm.dispose();}});
-   // stillness: every foe in range freezes
-   after(.12,()=>{for(const e of S.tg)if(inR(e,x0,z0,R)){e.stun=Math.max(e.stun||0,T+.4);e._ps=e.stun;e.slow=Math.max(e.slow||0,T+1);}addTrauma(.1);});
-   // the flashes: nearest foes, chained by distance, every cut at the SAME angle A, all hanging until the sheath
-   const tg=[],L=[];let cx=x0,cz=z0;const pool=S.tg.filter(e=>inR(e,x0,z0,R));
-   for(let i=0;i<10&&pool.length;i++){let bi=0,bd=1e9;pool.forEach((e,j)=>{const d=Math.hypot(e.x-cx,e.z-cz);if(d<bd){bd=d;bi=j;}});const e=pool.splice(bi,1)[0];tg.push(e);cx=e.x;cz=e.z;}
-   let px=x0,pz=z0;tg.forEach((e,i)=>after(.35+i*.14,()=>{if(e.dead)return;const tx=e.x,tz=e.z,ta=Math.atan2(tx-px,tz-pz),dd=Math.hypot(tx-px,tz-pz);
-     line((px+tx)/2,(pz+tz)/2,ta,dd,.08,{w:.14,y:.9,c:0xffb0b8});P.x=tx-Math.sin(ta)*.9;P.z=tz-Math.cos(ta)*.9;P.face=ta;P.inv=Math.max(P.inv||0,.5);px=P.x;pz=P.z;
-     L.push(line(tx,tz,A,2.6+(e.r||.4)*2,T-(.35+i*.14)+.1,{w:.5}));gp(tx,1.1,tz,WH,{v:[0,0,0],du:.1,s:1,s1:.2,dr:1,g:0});SL(i%2?'kz_slash1':'kz_slash2',.7,rnd(.95,1.25))||AU.play('swing');}));
-   // back to where he started, stillness, the click of the sheath, and every line snaps
-   const tb=.35+tg.length*.14+.1;after(tb,()=>{line((px+x0)/2,(pz+z0)/2,Math.atan2(x0-px,z0-pz),Math.hypot(x0-px,z0-pz),.08,{w:.14,y:.9,c:0xffb0b8});P.x=x0;P.z=z0;P.face=A+PI/2;});
-   after(T-.25,()=>{SL('kz_click',1.1)||AU.play('pop');gp(P.x,1.2,P.z,WH,{v:[0,0,0],du:.12,s:.7,s1:.1,dr:1,g:0});});
-   after(T,()=>{L.forEach(F=>F.flash=1.2);AU.play('slam');SL('kz_final',1)||AU.play('boom');addTrauma(.45);hitStop(.07);line(x0,z0,A,R*2.2,.3,{w:1.1});
-     for(const e of S.tg){if(!inR(e,x0,z0,R+.5))continue;cut(e,A,(tg.includes(e)?200:120)*pw('r'),{st:1});}});}
+  /* ---------- F: Moonlit Iaido v2 (Dec 8 kz3, Damian: "he should be able to walk freely around the area to slash paused mobs and then
+     slashes explode in blood ... slash single enemy or single area multiple times if he wishes, it must be immersive and cool and dark") ----------
+     The world stops: every foe on screen freezes (and anything that walks in). The ground goes black under a pale moon, a crimson vignette
+     closes in, ash and petals fall, a heartbeat. He walks freely (faster) and his blade cuts whatever is within reach ~9 times a second:
+     stand by one foe and it is carved again and again, stand in a crowd and the crowd is carved; every cut hangs in the air at a new angle.
+     Then he sheathes (click) and every hanging cut bursts: each foe explodes in blood, more blood the more times it was cut. */
+  function blood(x,z,k){k=Math.min(5,k);const n_=Math.round(16+k*10),C=[0x9a0012,0xd0102e,0x5a0008];
+   for(let i=0;i<n_;i++){const q=rnd(0,2*PI),v=rnd(1.5,4.5)*(1+k*.12);gp(x+rnd(-.25,.25),rnd(.6,1.5),z+rnd(-.25,.25),C[i%3],{v:[Math.sin(q)*v,rnd(1.8,4.8),Math.cos(q)*v],du:rnd(.6,1.2),s:rnd(.2,.46),s1:.08,dr:.93,g:-6});}
+   BX.smoke(x,.9,z,3+Math.round(k*1.5),1.4+k*.2,0x5a0008,{a:.6,sp:2});decal(x,z,1+k*.42,0x7a000a,'burst',7,{a:.9});decal(x,z,.6+k*.25,0x3a0004,'disc',7,{a:.75});gp(x,1,z,0xff3048,{v:[0,0,0],du:.12,s:1.5+k*.35,s1:.3,dr:1,g:0});}
+  function overlay(){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:none';
+   o.innerHTML='<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 34%,rgba(18,0,4,.55) 66%,rgba(30,0,6,.92) 100%)"></div>'+
+    '<div class="kzr" style="position:absolute;inset:0;background:rgba(200,0,24,.0)"></div>'+
+    '<div class="kzc" style="position:absolute;left:0;right:0;top:21%;text-align:center;font-family:Georgia,\'Times New Roman\',serif;color:#fff;text-shadow:0 0 14px #ff1030,0 0 3px #000;opacity:0">'+
+    '<div class="kzn" style="font-size:64px;line-height:1;font-weight:700;letter-spacing:1px">0</div><div style="font-size:13px;letter-spacing:6px;color:#ffb3bd">CUTS</div></div>';
+   document.body.appendChild(o);return o;}
+  let ON=0;function start(){ON=1;after(5.5,()=>{ON=0;});const K=Math.sqrt(P.area||1),R=15*K,RCH=3.1*K,T=5.5,DMG=44*pw('r'),cuts=new Map,CL=[];let tot=0,cd=.15,hb=.2,last=performance.now(),done=0;
+   AU.play('ult');SL('kz_draw',.85);addTrauma(.2);P.inv=0;const S0=S;
+   // night: black veil on the ground under him (foes and hero stay lit = moonlight), a pale moon, ash + petals, crimson vignette, cut counter
+   const vm=new THREE.MeshBasicMaterial({color:0x020308,transparent:true,opacity:0,depthWrite:false}),veil=new THREE.Mesh(G.p,vm);veil.rotation.x=-PI/2;veil.scale.set(70,70,1);veil.userData.nb=1;veil.renderOrder=3;world.add(veil);
+   const mo=new THREE.Sprite(new THREE.SpriteMaterial({map:vtex('glow'),color:0xe8eeff,transparent:true,opacity:0,depthWrite:false}));mo.scale.set(7,7,1);mo.userData.noOL=1;world.add(mo);
+   const ov=overlay(),ovR=ov.querySelector('.kzr'),ovC=ov.querySelector('.kzc'),ovN=ov.querySelector('.kzn');let pulse=0;
+   const wd=setInterval(()=>{if(performance.now()-last>700||done){ov.remove();clearInterval(wd);}},300);
+   const frz=(e,left)=>{e.stun=Math.max(e.stun||0,left+.35);e._ps=e.stun;e.slow=Math.max(e.slow||0,left+.6);};
+   fxAdd({dur:T+.9,mesh:mo,own:mo.material,up(f,k,dt){dt=dt||.016;if(S!==S0){done=1;return;}last=performance.now();if(!ov.isConnected)document.body.appendChild(ov);
+     const t=f.t,a=t<.3?t/.3:t>T+.15?Math.max(0,1-(t-T-.15)/.75):1;vm.opacity=.8*a;mo.material.opacity=.8*a;veil.position.set(P.x,.12,P.z);mo.position.set(P.x,9,P.z-9);
+     ov.style.opacity=a;ovC.style.opacity=t<T+.1?Math.min(1,tot)*a:a;pulse=Math.max(0,pulse-dt*6);ovN.style.transform='scale('+(1+pulse*.25)+')';
+     if(Math.random()<.7){const q=rnd(0,2*PI),r=rnd(0,12);gp(P.x+Math.sin(q)*r,rnd(3,5),P.z+Math.cos(q)*r,Math.random()<.45?0x2a2a30:(Math.random()<.6?RED:PK),{v:[rnd(-.4,.4),-rnd(.5,1),rnd(-.4,.4)],du:rnd(2,3),s:rnd(.1,.18),s1:.08,dr:.3,g:0});}
+     if(t>=T)return;
+     // stillness: anything on screen is frozen until the payoff; a heartbeat under it
+     for(const e of S.tg)if(inR(e,P.x,P.z,R))frz(e,T-t);
+     hb-=dt;if(hb<=0){hb=.85;AU.play('beat');}
+     // free walk, a little faster than normal
+     if(S.moving){P.x=clamp(P.x+(P.vx||0)*dt*.35,B0.x0,B0.x1);P.z=clamp(P.z+(P.vz||0)*dt*.35,B0.z0,B0.z1);}
+     if(P.inv>0&&P.inv<3)P.inv=0;
+     // the blade: every ~0.11 s cut something within reach. Walking: the foe most in front. Standing: the least-cut foe in reach
+     // (a lone foe is carved again and again, a crowd is carved all round). Every cut hangs at a fresh angle until the payoff
+     cd-=dt;if(cd<=0&&t<T-.45){const fx=P.mdir?P.mdir[0]:0,fz=P.mdir?P.mdir[1]:1;let b=null,bs=1e9;
+      for(const e of S.tg){if(!inR(e,P.x,P.z,RCH))continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1e-3;
+       const sc=S.moving?d*(1.6-(dx*fx+dz*fz)/d):(cuts.get(e)||0)*3+d;if(sc<bs){bs=sc;b=e;}}
+      if(b){cd=.085;const c=(cuts.get(b)||0)+1;cuts.set(b,c);tot++;pulse=1;ovN.textContent=tot;const ta=Math.atan2(b.x-P.x,b.z-P.z),ca=rnd(0,PI);P.face=ta;P.atkA=1;P.atkN=(P.atkN||0)+1;
+       CL.push({e:b,F:line(b.x+rnd(-.25,.25),b.z+rnd(-.25,.25),ca,3.4+(b.r||.4)*2.8,T-t+.05,{w:.42,y:rnd(.8,1.8),c:0xff4a62})});decal(b.x,b.z,.7+Math.min(c,6)*.12,RED,'xslash',T-t+.1,{a:.55,rot:ca});
+       line((P.x+b.x)/2,(P.z+b.z)/2,ta+rnd(-.5,.5)+PI/2,1.8,.05,{w:.16,y:1,c:0xffd0d6});gp(b.x,1.1,b.z,WH,{v:[0,0,0],du:.08,s:.8,s1:.1,dr:1,g:0});
+       for(let i=0;i<3;i++)gp(b.x,1.1,b.z,i?RED:WH,{v:[rnd(-3,3),rnd(1,3),rnd(-3,3)],du:.3,s:.14,s1:0,dr:.85,g:-3});
+       SL(tot%2?'kz_slash1':'kz_slash2',.6,rnd(.9,1.3))||AU.play('swing');if(tot%6===0)addTrauma(.04);}else cd=.04;}},
+    end(){world.remove(veil);vm.dispose();done=1;}});
+   // the sheath: stillness, a glint, the click; then every hanging cut bursts in blood
+   after(T-.4,()=>{if(S!==S0)return;gp(P.x,1.3,P.z,WH,{v:[0,0,0],du:.14,s:.9,s1:.1,dr:1,g:0});SL('kz_click',1.1)||AU.play('pop');});
+   after(T,()=>{if(S!==S0)return;AU.play('slam');SL('kz_final',1)||AU.play('boom');addTrauma(.55);hitStop(.09);
+     ovR.style.background='rgba(200,0,24,.32)';setTimeout(()=>{ovR.style.transition='background .6s';ovR.style.background='rgba(200,0,24,0)';},90);
+     CL.forEach(o=>o.F.flash=1.4);
+     cuts.forEach((c,e)=>after(rnd(0,.16),()=>{if(e.dead)return;const a=rnd(0,PI);e.flown=1;damage(e,c*DMG);
+       if(e.dead){if(BIG[e.type])split(e,a);blood(e.x,e.z,1+c*.6);}else{e.flown=0;blood(e.x,e.z,.4+c*.3);stunS(e,1);}}));});}
   const reset=()=>{n=0;};function beat(){if(n++===0)start();}function fin(){}
-  return{reset,beat,fin,ult,cut};})();
+  return{reset,beat,fin,ult,cut,get on(){return ON}};})();
  /* =================================== HALVARD =================================== */
  const ST=0x6aa0e0,STL=0xbcd6f0,IR=0x5a606c,SP=0xffa040;
  const LNK=new THREE.TorusGeometry(.17,.048,5,10);
@@ -4863,7 +4894,7 @@ function pTick(dt,mx,mz,rem){if(P.down){NET.downTick(dt);return;}
  const t=nearest(P.x,P.z,H.auto==='melee'?meleeR()*P.area+.3:H.range);
  if(t)P.face=Math.atan2(t.x-P.x,t.z-P.z);else if(S.moving)P.face=Math.atan2(P.mdir[0],P.mdir[1]);
  P.atkT-=dt*P.as*(P.buff.haste?2:1)*(P.buff.swift?1.3:1)*(P.buff.tempo?1.3:1)*(P.buff.mark?1.5:1)*(P.buff.beast?1.45:1);
- if(P.atkT<=0&&t){P.atkT=1;if(HW.drk&&HW.drk.swim)HW.drk.bite(t);else auto(t);}else if(P.atkT<0)P.atkT=0;
+ if(P.atkT<=0&&t){P.atkT=1;if(HW.kz&&HW.kz.on){}else if(HW.drk&&HW.drk.swim)HW.drk.bite(t);else auto(t);}else if(P.atkT<0)P.atkT=0;
  for(const k of['q','e','r','f'])P.cd[k]=Math.max(0,(P.cd[k]||0)-dt);
  if(P.lotus)lotusTick(dt);if(P.buff.storm){P.stormT-=dt;if(P.stormT<=0){P.stormT=.25;aoe(P.x,P.z,4.5*P.area,16*pw('r'));AU.play('swing');if(H.id==='nyx')sparks(P.x,P.z,0xd07aff,6,{sp:6,up:[1,3],sz:.14});}}
  if(P.rend){P.rend.t-=dt;if(P.rend.t<=0){const big=!!P.buff.beast,rad=(big?5.5:4.2)*P.area,arc=big?2*PI:PI*.95,dd=(big?30:20)*pw('q'),i=3-P.rend.n;for(const e of S.tg){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,dist=Math.hypot(dx,dz);if(dist<rad+e.r&&(big||dist<1.3+e.r||angDiff(Math.atan2(dx,dz),P.face)<arc/2))damage(e,dd);}
@@ -5504,7 +5535,7 @@ var SC=(()=>{
   mirelle:['Grand Elixir','Cloud, Brew, Cloud, Plague Bloom, then toxic clouds burst on 8 foes at once'],
   zarek:['Singularity','Rift, Phase, Rift, Event Horizon, then 6 gravity rifts open around you'],
   solenne:['Dawnbreaker','Toss, Sanctuary, Toss, Judgement, then you and your friend heal 40% and 12 beams of light sweep out'],
-  samurai:['Moonlit Iaido','The field falls still under a pale moon. He flashes through the pack leaving cuts hanging in the air, sheathes his blade, and every cut lands at once'],
+  samurai:['Moonlit Iaido','The world stops under a pale moon. Walk freely and carve frozen foes as many times as you like; every cut hangs in the air until you sheathe, then they all burst in blood'],
   vesper:['Sanguine Requiem','Reaper dance: two spins, a reverse sweep and a rising cut, then a giant blood scythe smashes the pack. Every hit drinks blood back: heal 25% and more'],
   astrid:['Hall of Heroes','Spear, Dive, Spear, Valhalla\'s Call, then 12 golden spears rain down'],
   ignar:['Wyrmfire Cataclysm','Breath, Charge, Breath, Dragon Burst, then the dragon rains 10 fireballs'],
