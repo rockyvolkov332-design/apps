@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-drg2',NETV=4;
+const BUILD='2026-12-08-drg2b',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -4060,7 +4060,7 @@ void main() {`;
    addTrauma(.55);hitStop(.08);AU.play('roar');AU.play('ult');banner('Black Dragon Form','+50% health · nothing can slow you');spawn();}
   function spawn(){if(D.g&&D.g.parent)D.g.parent.remove(D.g);if(D.sn){D.sn.dispose();D.sn=null;}D.on=1;D.k=0;D.tk=.25;D.br=.7;D.bt=0;if(src){const a=P.vface??P.face;D.sn=DSN.make(src,LB);D.g=D.sn.g;D.sn.reset(P.x,-.6,P.z,a);D.h={x:P.x,y:-.6,z:P.z,a,tgt:null,dt:0,cool:.5,boom:0};D.sn.step(.016);world.add(D.g);BLM.tag(D.g);return;}const g=mkMesh(D.U);D.g=g;g.position.set(P.x,0,P.z);g.rotation.y=P.vface??P.face;g.scale.setScalar(.01);world.add(g);BLM.tag(g);}
   // the dragon follows Ignar: grows in, hovers and sways, turns to where he walks (or to its breath target), burns and breathes
-  function form(dt){const g=D.g;if(!g)return;if(D.sn){swim(dt);return;}D.k=Math.min(1,D.k+dt/.5);const end=P.buff.drake<.45?Math.max(.01,P.buff.drake/.45):1,s=SC*(D.k<1?Math.max(.01,easeOutBack(D.k)):1)*end;g.scale.setScalar(s);
+  function form(dt){const g=D.g;if(!g)return;if(!D.sn&&src&&P.buff.drake>1){if(g.parent)g.parent.remove(g);const a=P.vface??P.face;D.sn=DSN.make(src,LB);D.g=D.sn.g;D.sn.reset(P.x,-.6,P.z,a);D.h={x:P.x,y:-.6,z:P.z,a,tgt:null,dt:0,cool:.5,boom:0};D.k=0;D.sn.step(.016);world.add(D.g);BLM.tag(D.g);BX.fire(P.x,.6,P.z,12,1.8,FI,{up:2});}if(D.sn){swim(dt);return;}D.k=Math.min(1,D.k+dt/.5);const end=P.buff.drake<.45?Math.max(.01,P.buff.drake/.45):1,s=SC*(D.k<1?Math.max(.01,easeOutBack(D.k)):1)*end;g.scale.setScalar(s);
    const q=Math.min(1,dt*14);g.position.x+=(P.x-g.position.x)*q;g.position.z+=(P.z-g.position.z)*q;g.position.y=.35+Math.sin(S.t*2.2)*.16;
    D.bt-=dt;const want=D.bt>0?D.ba:(P.vface??P.face);g.rotation.y+=angDiffS(want,g.rotation.y)*Math.min(1,dt*(D.bt>0?12:7));g.rotation.z=Math.sin(S.t*1.7)*.05;D.U.T.value+=dt*(S.moving?1.7:1);
    const fa=g.rotation.y,fx=Math.sin(fa),fz=Math.cos(fa);
