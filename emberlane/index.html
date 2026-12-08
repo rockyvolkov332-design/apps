@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs4',NETV=4;
+const BUILD='2026-12-08-vs4+ko1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1353,7 +1353,7 @@ buildBoard(STG);
 
 /* heroes */
 const HEROES={
- kael:{id:'kael',name:'Kael',role:'Blade Warden',tag:'Melee bruiser who spins through crowds.',c1:0x2f6fb5,c2:0xc9d3e0,aura:0xdff1ff,hp:170,spd:6,as:1.25,auto:'melee',dmgA:24,range:3.4,multi:'Wider sword arc',
+ kael:{id:'kael',name:'Kael',ht:1.72,role:'Blade Warden',tag:'Oathbound knight who spins through crowds.',c1:0x2f6fb5,c2:0xc9d3e0,aura:0xdff1ff,hp:170,spd:6,as:1.25,auto:'melee',dmgA:24,range:3.4,multi:'Wider sword arc',
   q:{n:'Whirl',cd:5,d:'Spin, hitting everything around you'},e:{n:'Shield Charge',cd:6,d:'Charge shield-first, dragging foes along, then stun them'},r:{n:'Bladestorm',cd:35,d:'5s blade tornado that pulls the horde in'}},
  lyra:{id:'lyra',name:'Lyra',role:'Star Mage',tag:'Fragile caster with huge area damage.',c1:0x6b3fa0,c2:0x3b2a6b,aura:0xc9a2ff,hp:115,spd:6.2,as:1.15,auto:'bolt',dmgA:21,range:13,multi:'+1 arcane bolt',
   q:{n:'Frost Orb',cd:6,d:'Hurl an orb that freezes foes where it lands and ices the ground'},e:{n:'Blink',cd:5,d:'Teleport a short distance'},r:{n:'Starfall',cd:35,d:'Rain 14 meteors on the horde'}},
@@ -1537,7 +1537,7 @@ function trimClip(c,a,b,name,filter){const tr=[];for(const t of c.tracks){if(fil
  const sz=t.getValueSize(),ti=[],v=[];for(let i=0;i<t.times.length;i++){const x=t.times[i];if(x<a-1e-4||x>b+1e-4)continue;ti.push(x-a);for(let k=0;k<sz;k++)v.push(t.values[i*sz+k]);}
  if(ti.length)tr.push(new t.constructor(t.name,ti,v));}return new THREE.AnimationClip(name,b-a,tr);}
 function loadHero(id){const LT=(f)=>window.WU?WU.after(f,6):setTimeout(f,400);if(id==='rook')LT(()=>loadHero('wolf'));if(id==='morv')LT(()=>{loadHero('skel');loadHero('golem');});if(id==='samurai')LT(()=>loadHero('samwolf'));if(id==='ignar')setTimeout(()=>loadHero('emberwing'),400);if(HM[id]||!THREE.GLTFLoader||!HCLIP[id])return;HM[id]={loading:1};if(id==='ignar')try{HW.drk.load();}catch(e){}if(id==='vesper')try{VSC.load();}catch(e){}
- new THREE.GLTFLoader().load('heroes/'+id+'.glb'+(id==='samwolf'?'?v=rig1':''),g=>{HM[id]=g;GR.lp(id,1);
+ new THREE.GLTFLoader().load('heroes/'+id+'.glb'+(id==='samwolf'?'?v=rig1':id==='kael'?'?v=oath1':''),g=>{HM[id]=g;GR.lp(id,1);
   if(hero&&H&&H.id===id&&!hero.rig.glb&&S&&!S.over){const nh=glbHero(H);nh.position.copy(hero.position);world.remove(hero);world.add(nh);hero=nh;}},x=>{if(x&&x.total)GR.lp(id,x.loaded/x.total);},()=>{HM[id]={fail:1};GR.lp(id,1);});}
 const olSkin=new THREE.MeshBasicMaterial({color:0x1a1024,side:THREE.BackSide,skinning:true});
 olSkin.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*OLW;').replace('void main() {','uniform float OLW;\nvoid main() {');sh.uniforms.OLW=olSkin.userData.w;};
@@ -1560,9 +1560,7 @@ function glbHero(h){const G0=HM[h.id],g=new THREE.Group(),b=new THREE.Group();g.
  R.nAtk=(C.atk||[]).length;
  // weapons in the hands (scale undoes the armature's centimetre scale)
  const hand=(nm,obj,pos,rot)=>{const bn=m.getObjectByName(nm);if(!bn)return;const ws=new THREE.Vector3();bn.getWorldScale(ws);const w=new THREE.Group();w.add(obj);w.scale.setScalar((obj.userData.k||.5)/ws.x);w.position.set(...pos.map(v=>v/ws.x));w.rotation.set(...rot);bn.add(w);R.hand[nm]=w;};
- if(h.id==='kael'){const sw=new THREE.Group();sw.add(mk(G.b,Tn(0xe6edf5),[.09,.05,1.15],[0,0,.68]));sw.add(mk(G.b,Tn(0xffd27a),[.38,.08,.08],[0,0,.08]));sw.add(mk(G.y,Tn(0x5b3d2a),[.04,.04,.22],[0,0,-.06],[PI/2,0,0]));outline(sw,.1);sw.userData.k=.62;
-  hand('RightHand',sw,[0,.09,.02],[PI/2,0,0]);
-  const sh=new THREE.Group();sh.add(mk(G.y,Tn(0x2f6fb5),[.36,.06,.36],null,[0,0,PI/2]));sh.add(mk(G.y,Tn(0xffd27a),[.39,.04,.39],[.005,0,0],[0,0,PI/2]));sh.add(mk(G.s,Tn(0xffd27a),[.07,.1,.1],[-.05,0,0]));outline(sh,.1);sh.userData.k=.42;hand('LeftHand',sh,[-.05,.06,0],[0,0,0]);}
+ if(h.id==='kael')KOS.attach(m,R);
  const pole=()=>{const st=new THREE.Group();st.add(mk(G.y,Tn(0x6b4a2b),[.045,1.9,.045],[0,.35,0]));return st;};
  if(h.id==='lyra'){const st=pole();R.orb=mk(G.s,Bm(0xd8bcff),[.16,.16,.16],[0,1.33,0]);st.add(R.orb);const gl=glow(0xc9a2ff,.6,.55);gl.position.y=1.33;st.add(gl);outline(st,.1);st.userData.k=.62;hand('RightHand',st,[0,.07,.02],[PI,0,0]);}
  if(h.id==='tova'){const st=pole();st.add(mk(G.b,Tn(h.c2),[.3,.2,.2],[0,1.28,0]));R.orb=mk(G.o,Bm(0xcff6ff),[.13,.2,.13],[0,1.52,0]);st.add(R.orb);const gl=glow(0x9fe8ff,.6,.55);gl.position.y=1.5;st.add(gl);outline(st,.1);st.userData.k=.62;hand('RightHand',st,[0,.07,.02],[PI,0,0]);}
@@ -2933,12 +2931,27 @@ function trailMk(get,c,n){const N=n||12,pos=new Float32Array(N*6),colA=new Float
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(colA,3));geo.setIndex(idx);
  const mt=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});const m=new THREE.Mesh(geo,mt);m.frustumCulled=false;scene.add(m);
  return{get,N,pts:[],m,geo,mt,c:new THREE.Color(c),on:0};}
+ /* Dec 8 ko1 (kael_oath, Damian: "make kael exactly this model"): Kael = Meshy "Ironclad Oathbearer". The statue's longsword
+    (heroes/kael_sword.glb: grip at origin, blade +Z, pommel-to-tip 1, z -0.30..0.70) sits on RightHand with the bind-pose matrix
+    that puts it exactly where the statue held it (kael_oath/attach.cjs). Code sword stands in until it loads. */
+ const KOS=window.KOS=(()=>{let geo=null,ld=0;const LP=[-11.6901,8.1590,-0.4925],LQ=[0.766674,-0.271975,-0.519963,-0.260535],LS=132.4926;
+  function mat(m){let map=null;m.traverse(o=>{if(!map&&o.isMesh&&o.material&&o.material.map)map=o.material.map;});
+   return new THREE.MeshToonMaterial({map,color:0xffffff,gradientMap:gradTex,emissive:0x0a0e14});}
+  function fill(sg,m){while(sg.children.length)sg.remove(sg.children[0]);
+   if(geo){sg.add(new THREE.Mesh(geo,mat(m)));sg.userData.sw=1;}
+   else{const f=new THREE.Group();f.add(mk(G.b,Tn(0xe6edf5),[.06,.025,.68],[0,0,.36]));f.add(mk(G.b,Tn(0xffd27a),[.22,.05,.05],[0,0,.0]));f.add(mk(G.y,Tn(0x5b3d2a),[.03,.03,.28],[0,0,-.16],[Math.PI/2,0,0]));sg.add(f);}
+   try{outline(sg,.1);}catch(e){}}
+  function attach(m,R){const bn=m.getObjectByName('RightHand');if(!bn)return;const w=new THREE.Group(),sg=new THREE.Group();
+   w.position.set(...LP);w.quaternion.set(...LQ);w.scale.setScalar(LS);w.add(sg);bn.add(w);R.hand.RightHand=w;R.kosM=m;R.kosG=sg;fill(sg,m);load(R);}
+  function load(R){if(geo){return;}if(ld){return;}ld=1;new THREE.GLTFLoader().load('heroes/kael_sword.glb?v=1',g=>{g.scene.traverse(o=>{if(o.isMesh&&!geo)geo=o.geometry;});
+   try{const r=hero&&hero.rig;if(r&&r.kosG&&!r.kosG.userData.sw)fill(r.kosG,r.kosM);}catch(e){}},undefined,()=>{});}
+  return{attach,get ok(){return !!geo}};})();
 function trailsSetup(){TR.list.forEach(t=>{scene.remove(t.m);t.geo.dispose();t.mt.dispose();});TR.list=[];TR.for=hero;if(!hero||!hero.rig||!hero.rig.glb)return;
  const R=hero.rig,h=HEROES[H.id],c=h.aura;const inner=nm=>R.hand[nm]&&R.hand[nm].children[0];
  const objPts=(o,b,t)=>()=>{o.updateWorldMatrix(true,false);return[_v1.set(...b).applyMatrix4(o.matrixWorld).clone(),_v2.set(...t).applyMatrix4(o.matrixWorld).clone()];};
  const bonePts=(fa,ha,ext)=>{const A=hero.body.getObjectByName(fa),B=hero.body.getObjectByName(ha);if(!A||!B)return null;return()=>{const a=A.getWorldPosition(new THREE.Vector3()),b=B.getWorldPosition(new THREE.Vector3());return[b.clone(),b.clone().add(b.clone().sub(a).multiplyScalar(ext))];};};
  const add=(g,col,n)=>{if(g)TR.list.push(trailMk(g,col,n));};
- if(H.id==='kael'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.2],[0,0,1.28]),0x9fd8ff,14);
+ if(H.id==='kael'&&inner('RightHand'))add(objPts(inner('RightHand'),[0,0,.12],[0,0,.70]),0x9fd8ff,14);
  if(H.id==='nyx')['RightHand','LeftHand'].forEach(nm=>inner(nm)&&add(objPts(inner(nm),[0,0,.12],[0,0,.7]),0xc060ff,10));
  if(H.id==='rook')[['RightForeArm','RightHand'],['LeftForeArm','LeftHand']].forEach(([a,b])=>add(bonePts(a,b,P.buff&&P.buff.beast?1.6:.9),0xffa040,10));
  if(H.id==='lyra'||H.id==='tova'){const o=inner('RightHand');if(o)add(objPts(o,[0,1.05,0],[0,1.45,0]),c,12);}
