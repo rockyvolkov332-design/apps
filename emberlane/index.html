@@ -708,7 +708,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-heroes26',NETV=4;
+const BUILD='2026-12-08-warm1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1201,7 +1201,7 @@ setTimeout(()=>loadHero(pick),0);
 function trimClip(c,a,b,name,filter){const tr=[];for(const t of c.tracks){if(filter&&!filter(t.name.split('.')[0]))continue;
  const sz=t.getValueSize(),ti=[],v=[];for(let i=0;i<t.times.length;i++){const x=t.times[i];if(x<a-1e-4||x>b+1e-4)continue;ti.push(x-a);for(let k=0;k<sz;k++)v.push(t.values[i*sz+k]);}
  if(ti.length)tr.push(new t.constructor(t.name,ti,v));}return new THREE.AnimationClip(name,b-a,tr);}
-function loadHero(id){if(id==='rook')setTimeout(()=>loadHero('wolf'),400);if(id==='morv')setTimeout(()=>{loadHero('skel');loadHero('golem');},400);if(id==='samurai')setTimeout(()=>loadHero('samwolf'),400);if(id==='ignar')setTimeout(()=>loadHero('emberwing'),400);if(HM[id]||!THREE.GLTFLoader||!HCLIP[id])return;HM[id]={loading:1};
+function loadHero(id){const LT=(f)=>window.WU?WU.after(f,6):setTimeout(f,400);if(id==='rook')LT(()=>loadHero('wolf'));if(id==='morv')LT(()=>{loadHero('skel');loadHero('golem');});if(id==='samurai')LT(()=>loadHero('samwolf'));if(id==='ignar')setTimeout(()=>loadHero('emberwing'),400);if(HM[id]||!THREE.GLTFLoader||!HCLIP[id])return;HM[id]={loading:1};
  new THREE.GLTFLoader().load('heroes/'+id+'.glb'+(id==='samwolf'?'?v=rig1':''),g=>{HM[id]=g;GR.lp(id,1);
   if(hero&&H&&H.id===id&&!hero.rig.glb&&S&&!S.over){const nh=glbHero(H);nh.position.copy(hero.position);world.remove(hero);world.add(nh);hero=nh;}},x=>{if(x&&x.total)GR.lp(id,x.loaded/x.total);},()=>{HM[id]={fail:1};GR.lp(id,1);});}
 const olSkin=new THREE.MeshBasicMaterial({color:0x1a1024,side:THREE.BackSide,skinning:true});
@@ -1352,11 +1352,31 @@ function bakeMob(k,g){let sm=null;g.scene.traverse(o=>{if(o.isSkinnedMesh&&!sm)s
  const im=pool(bg,body,CAP),io=pool(bg,ol,CAP);io.instanceMatrix=im.instanceMatrix;colored(im);
  const runRate=1/(run.duration||1);return{im,io,anim,runRate,ht:MHT[k],dbg:[y0,y1,V,sw.array.constructor.name,sw.normalized,si.array.constructor.name]};}
 // first load: the hero model goes first (it used to arrive last on slow phones), with the grunt beside it; the other creeps follow two at a time, early types first
+// warm1 (fixes/warmup.py): FX/shader warm-up at run start, late creep loads on the first run, real-time + hitch tracking
+window.WU=(()=>{const o={S:null,t0:0,mx:0,fr:0,sum:0,sent:0,w:{}};
+ const first=()=>{try{return META.runs===0&&!(NET&&NET.on);}catch(e){return false;}};
+ o.late=()=>{try{return !(S&&!S.over&&first()&&!S.paused&&S.t<15);}catch(e){return true;}};
+ o.warm=()=>{const X=9e3,F=[()=>ring(X,X,1,0xffffff,.05),()=>sparks(X,X,0xffffff,2),()=>sparks(X,X,0x553322,2),()=>GP.burst(X,1,X,0xffffff,2),()=>slashFx(X,X,0,1,0xffffff)];
+  for(const f of F)try{f();}catch(e){}try{renderer.compile(scene,cam);}catch(e){}};
+ const bk=(v,cuts,names)=>{for(let i=0;i<cuts.length;i++)if(v<cuts[i])return names[i];return names[names.length-1];};
+ const send=()=>{if(o.sent||!o.fr)return;o.sent=1;try{TRK.once('Hitch_'+bk(o.mx,[100,300,700,1500],['lt100','100to300','300to700','700to1500','1500plus']));
+  const fps=o.fr/Math.max(.001,o.sum/1000);TRK.once('Fps10_'+bk(fps,[15,30,50],['lt15','15to30','30to50','50plus']));}catch(e){}};
+ o.tick=raw=>{try{if(!S){o.S=null;return;}
+  if(S!==o.S){o.S=S;o.t0=performance.now();o.mx=0;o.fr=0;o.sum=0;o.w={};o.on=first()&&!o.sent;o.warm();return;}
+  if(!o.on||S.over)return;const wt=(performance.now()-o.t0)/1000;
+  if(wt<=10.5&&document.visibilityState==='visible'){o.fr++;o.sum+=raw;if(raw>o.mx)o.mx=raw;}
+  for(const m of [3,6,10])if(!o.w[m]&&wt>=m){o.w[m]=1;TRK.once('Wall_'+m+'s');}
+  if(wt>=10){send();o.on=false;}}catch(e){}};
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&o.on)send();});
+ // companion models (Rook's beast, Morvane's dead, Kurogane's wolf): first run waits until battle clock >= sec, a pause, the end, or 20 s
+ o.after=(fn,sec)=>{const t0=Date.now();(function w(){let go;try{go=!first()?true:S?(S.over||S.paused||S.t>=sec):false;}catch(e){go=true;}
+  if(go||Date.now()-t0>20000)fn();else setTimeout(w,200);})();};
+ return o;})();
 function loadMobs(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
  const one=k=>new Promise(res=>L.load('mobs/'+k+'.glb',g=>{try{if(BIG[k])MBIG[k]=g;else{const r=bakeMob(k,g);if(r)MV[k]=r;}}catch(e){console.warn('mob',k,e);}res();},null,()=>res()));
  const Q=['runner','archer','brute','bomber','elite','boss'];let go=false;const t0=Date.now();one('grunt');
  const run=async()=>{for(let i=0;i<Q.length;i+=2)await Promise.all(Q.slice(i,i+2).map(one));};
- (function wait(){if(go)return;if(Object.values(HM).some(h=>h&&!h.loading)||Date.now()-t0>6000){go=true;run();}else setTimeout(wait,120);})();}
+ (function wait(){if(go)return;if((Object.values(HM).some(h=>h&&!h.loading)||Date.now()-t0>6000)&&(!window.WU||WU.late())){go=true;run();}else setTimeout(wait,120);})();}
 function bigGlb(k){const G0=MBIG[k],g=new THREE.Group(),b=new THREE.Group();g.add(b);g.add(shadow(.6*MOB[k].size));g.body=b;
  const m=THREE.SkeletonUtils.clone(G0.scene);m.updateMatrixWorld(true);const he=m.getObjectByName('head_end')||m.getObjectByName('Head'),hv=new THREE.Vector3();if(he)he.getWorldPosition(hv);m.scale.setScalar(MHT[k]*.86/Math.max(.1,hv.y||MHT[k]));b.add(m);
  m.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol){o.frustumCulled=false;const map=o.material.map;if(map)map.encoding=THREE.LinearEncoding;
@@ -3878,7 +3898,7 @@ function drawHeroBar(){_v.set(P.x,2.75,P.z).project(cam);if(_v.z>1)return;const 
  const cx=bx-9,cy=by+h/2;nctx.beginPath();nctx.arc(cx,cy,9,0,7);nctx.fillStyle='#241737';nctx.fill();nctx.lineWidth=2;nctx.strokeStyle='#ffd27a';nctx.stroke();
  nctx.fillStyle='#ffd27a';nctx.font='800 11px "Nunito Sans",system-ui,sans-serif';nctx.textAlign='center';nctx.textBaseline='middle';nctx.fillText(S.lvl,cx,cy+.5);}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);WU.tick(now-last);last=now;
  if(window.__manual){requestAnimationFrame(frame);return;} // debug recorder drives frames itself
  NET.frame(dt);cardTick(dt);if(S&&(!S.paused||NET.coopPick())&&!S.over&&!NET.hold()){update(dt*TS);hud(dt);GR.tick(dt);SW.tick();}
  if(S&&S.over&&hero&&hero.rig.mix)hero.rig.mix.update(dt);
