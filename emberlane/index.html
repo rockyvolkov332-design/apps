@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-sc19',NETV=4;
+const BUILD='2026-12-08-sc19m',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1375,7 +1375,7 @@ HEROES.chrono={id:'chrono',name:'Chrono',role:'Clockwork Sage',tag:'Bends time: 
 HEROES.oak={id:'oak',name:'Oakhart',role:'Grove Warden',tag:'Ancient tree guardian. Roots the horde and outlasts it.',c1:0x6b4a2b,c2:0x6bd43a,aura:0x9dff6a,hp:200,spd:5.8,as:1.05,auto:'melee',dmgA:24,range:3.2,multi:'Wider branch sweep',ht:2.2,
   q:{n:'Thorn Burst',cd:6,d:'Thorns erupt around you and root nearby foes'},e:{n:'Living Bark',cd:10,d:'Bark armour for 4s: half damage, heals you, thorns hurt foes nearby'},r:{n:'Overgrowth',cd:40,d:'Vines seize every foe in a huge area for 5s and slowly crush them'}};
 HEROES.rime={id:'rime',name:'Rime',role:'Frost Duelist',tag:'Ice-blade duelist. Freezes the horde, then shatters it.',c1:0x2a4a8a,c2:0xdff4ff,aura:0x8fe8ff,hp:115,spd:6.6,as:1.35,auto:'frost',dmgA:17,range:11,multi:'+1 frost crescent',
-  q:{n:'Glacial Lance',cd:6,d:'A line of ice spikes bursts forward and freezes every foe it touches'},e:{n:'Frost Step',cd:7,d:'Blink away, leaving an ice double that explodes and freezes foes'},r:{n:'Absolute Zero',cd:42,d:'A blizzard follows you for 5s, freezing foes solid, then everything shatters'}};
+  q:{n:'Glacial Lance',cd:6,d:'A line of ice spikes bursts forward and freezes every foe it touches'},e:{n:'Frost Step',cd:7,d:'Blink away, leaving an ice double that explodes and freezes foes'},r:{n:'Glacial Mirrors',cd:42,d:'Six ice mirrors rise around you for 6 s. They fire ice shards at foes and copy your Glacial Lance; foes they kill turn into ice panes and shatter. Then the mirrors burst'}};
 HEROES.juno={id:'juno',name:'Juno',role:'Gear Gunner',tag:'Inventor with a rapid hand-cannon, turrets and rockets.',c1:0x1e6a6a,c2:0xd9a440,aura:0xffa040,hp:120,spd:6.5,as:2.2,auto:'gun',dmgA:10,range:13,multi:'+1 bullet',
   q:{n:'Gear Turret',cd:9,d:'Drop a brass turret that shoots the nearest foe for 8s'},e:{n:'Rocket Jump',cd:7,d:'Blast off on your rocket pack; explosions where you leave and land'},r:{n:'Rocket Barrage',cd:40,d:'18 rockets rain down on the foes around you'}};
 HEROES.goran={id:'goran',name:'Goran',role:'Stone Monk',tag:'Granite-fisted monk. Every third blow shakes the ground.',c1:0xb04a2a,c2:0xd8c09a,aura:0xffb040,hp:190,spd:5.9,as:1.15,auto:'melee',dmgA:23,range:3.2,multi:'Wider fist sweep',
@@ -3215,7 +3215,7 @@ const HY=(()=>{
    if(i%2)decal(x,z,1.25,0x8fe8ff,'burst',.5,{a:.65});sparks(x,z,0xe8fbff,2,{sp:3,up:[2,5],sz:.13});
    if(i===n){flare(x,1,z,2.2,0xbff4ff,.18);shock(x,z,2.2,0xe8fbff,.3);}}});
   AU.play('frost');}
- function rimeQ(){const a=aim(14);iceLine(P.x,P.z,a,12,44*pw('q'),0);slashFx(P.x,P.z,a,3,0x8fe8ff,{arc:1,swing:0,dur:.22,y:1.1,tex:'ringsoft'});
+ function rimeQ(){const a=aim(14);iceLine(P.x,P.z,a,12,44*pw('q'),0);if(HW.rz)HW.rz.echo(iceLine,30*pw('q'));slashFx(P.x,P.z,a,3,0x8fe8ff,{arc:1,swing:0,dur:.22,y:1.1,tex:'ringsoft'});
   flare(P.x+Math.sin(a),1.1,P.z+Math.cos(a),2.4,0xe8fbff,.15);sparks(P.x,P.z,0xbff4ff,8,{sp:5,up:[1,4],sz:.14});addTrauma(.12);}
  function rimeE(){const[dx,dz]=dirOr(),sx=P.x,sz=P.z;ghost(0x8fe8ff,.7);blinkTo(dx,dz,7);P.inv=Math.max(P.inv,.35);
   const r=3.2*P.area,d=30*pw('e');const m=new THREE.Group(),core=mk(G.o,Bm(0xe8fbff),[.5,1.1,.5]);m.add(core);m.position.set(sx,1.1,sz);world.add(m);
@@ -3743,7 +3743,7 @@ const HW=(()=>{
   const FAM={rime:'ice',goran:'crack',halvard:'crack',nefra:'crack',rook:'crack',juno:'crack',solenne:'holy',lyra:'holy',seren:'holy',chrono:'holy',
    nyx:'sin',zarek:'sin',lisette:'sin',morv:'sin',oak:'leaf',brann:'leaf',mirelle:'leaf',lark:'leaf',kael:'sword',samurai:'sword',ashra:'sword',marrow:'sword',
    astrid:'spear',tova:'spear',ignar:'spear'};
-  const SKIP={ignar:{q:1,r:1}};   // Ignar: breath already reads, his R is the dragon form
+  const SKIP={ignar:{q:1,r:1},rime:{r:1}};   // Ignar: breath already reads, his R is the dragon form
   const ROCK={nefra:[0xc9a25a,0xffd27a,0xd8c08a]};   // sand empress: sandstone, gold cracks, sand dust
   const COL={chrono:0xffd27a};   // clockwork sage: gold (his aura is near-white and washes out)
   const MIST={mirelle:0};   // her own ultimate is already a cloud
@@ -4302,7 +4302,7 @@ const HW=(()=>{
    FB('ice_cluster',{x,z,y:.12,s:6.4*Math.sqrt(P.area),dur:4.6,ez:.32,op:1,fi:.03,fo:.22,ro:3});burst(x,.8,z,12,5,null,null,1.5,1.6);floor('crack',x,z,3.2,5,{a:.8,grow:.2,s0:.3,out:.85});for(let i=0;i<4;i++)gp(x+rnd(-1,1),rnd(.3,1),z+rnd(-1,1),0x9fc4dc,{v:[rnd(-1.5,1.5),rnd(.2,.8),rnd(-1.5,1.5)],du:rnd(.9,1.5),s:rnd(.8,1.1),s1:2,dr:1,g:0});shock(x,z,2.6,0xe8fbff,.3);}
   // ---- AI-filmed ice flipbooks (Dec 8 sc19 v4): ice_frost (radial frost burst), ice_cluster (urchin crystal), ice_ring (ring wall + fog) ----
   const ICE=[0x1b3550,0x86b6d8,0xf4fbff],FB=(n,o)=>(typeof VF!=='undefined'&&VF.fb)?VF.fb(n,Object.assign({mode:'g',add:false,c:ICE,gm:.9},o)):null;
-  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['ice_frost','ice_cluster','ice_ring'].forEach(VF.tex);};
+  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['ice_frost','ice_cluster','ice_ring','ice_shatter'].forEach(VF.tex);};
   // ---- Damian Dec 8: "make the ice shards keep falling like in the reference in chaotic order" ----
   // after the 8 big spears, smaller ones keep raining in random order, size and place over the whole ring until ~5.3 s
   function rain(F,cx,cz,R,K){const NR=34;for(let i=0;i<NR;i++){const t=rnd(1.05,5.3),q=rnd(0,2*PI),r=R*1.08*Math.sqrt(Math.random()),sc=rnd(.42,.95);
@@ -4340,10 +4340,57 @@ const HW=(()=>{
     for(const e of S.tg){if(e.dead||e.kind==='hero')continue;const d=Math.hypot(e.x-cx,e.z-cz);if(d>R*1.2)continue;
      const wall=Math.abs(d-R)<1.4*K;if(!hitIce(e,(wall?100:55)*pw('r')))freezeIn(e,wall?3:2.2);}});
    after(RT,()=>{blocks=new Map;});}
+  /* ---- Rime ULTIMATE "Glacial Mirrors" (Dec 8, Luxury hero skill generation; replaces Absolute Zero) ----
+     1) frost stamp under him  2) six tall ice mirrors burst out of the ground in a ring and slowly turn around him, following him
+     3) for 6 s every mirror fires ice shards at the nearest foe (3 hits = locked in ice); casting Glacial Lance makes every mirror
+        cast its own lance  4) foes the mirrors kill turn into a thin ice pane that cracks and shatters like glass
+     5) at the end all six mirrors burst into skidding glass, hitting and freezing what stands next to them. */
+  let MG=null,MIR=null;
+  function geoM(){if(MG)return MG;const sh=new THREE.Shape();[[-.8,0],[.8,0],[.95,2.1],[.42,3.7],[-.25,3.25],[-.92,2.0]].forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));sh.closePath();
+   let g=new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelThickness:.06,bevelSize:.07,bevelSegments:1});g.translate(0,0,-.08);g=g.toNonIndexed();g.computeVertexNormals();return MG=g;}
+  // mirror glass: see-through deep blue, bright fresnel rim, a sheen band sweeping up across the pane
+  function mmat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,uniforms:{uT:{value:0},uGl:{value:0},uPh:{value:rnd(0,6)}},
+    vertexShader:`varying vec3 vN;varying vec3 vW;varying float vY;void main(){vY=position.y;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`uniform float uT;uniform float uGl;uniform float uPh;varying vec3 vN;varying vec3 vW;varying float vY;
+     void main(){vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-abs(dot(N,V)),2.2);float h=clamp(vY/3.7,0.,1.);
+      float sp=pow(max(dot(reflect(-normalize(vec3(.45,.85,.3)),N),V),0.),30.);
+      float b=fract(vY*.22+vW.x*.05+vW.z*.05-uT*.55+uPh);float sh=smoothstep(.0,.06,b)*(1.-smoothstep(.06,.16,b));
+      vec3 col=mix(vec3(.07,.2,.34),vec3(.55,.82,1.),.25+.6*h)+vec3(.85,.97,1.)*(fr*1.1+sh*1.3+sp*1.6)+vec3(.6,.9,1.)*uGl;
+      gl_FragColor=vec4(col,clamp(.34+.55*fr+.5*sh+.5*sp+.35*uGl,0.,1.));}`});}
+  let EG=null;const geoE=()=>EG||(EG=new THREE.EdgesGeometry(geoM(),25));
+  const mOn=()=>!!(MIR&&MIR.on&&MIR.s===S);
+  function pane(x,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.6),mat({op:.85,c1:0x6a9cc8,c2:0xf6fcff,h:1.6,side:THREE.DoubleSide,dw:false}));m.userData.noOL=1;
+   m.position.set(x,.85,z);m.rotation.y=Math.atan2(cam.position.x-x,cam.position.z-z);world.add(m);gp(x,.9,z,0xffffff,{v:[0,0,0],du:.15,s:1.3,s1:.2,dr:1,g:0});
+   fxAdd({dur:.32,mesh:m,own:m.material,up(f,k){m.material.uniforms.uGl.value=k*k*1.2;m.scale.set(1+k*.06,1+k*.06,1);},
+    end(){m.geometry.dispose();burst(x,.9,z,9,4.5,null,null,.9,1.2);FB('ice_shatter',{mode:'b',x,y:1,z,s:2.8,dur:.7,ez:.8,add:true,gm:1.4,op:.9,fi:.02,fo:.4,c:[0x2a5a86,0x9fd6ff,0xffffff],lq:0});}});}
+  function mHit(e,d){e.flown=1;damage(e,d);if(e.dead){pane(e.x,e.z);return 1;}e.flown=0;e.mch=(e.mch||0)+1;if(e.mch>=3){e.mch=0;freezeIn(e,1.8);}return 0;}
+  function near(x,z,r){let b=null,bd=r;for(const e of S.tg){if(e.dead||e.kind==='hero')continue;const d=Math.hypot(e.x-x,e.z-z);if(d<bd){bd=d;b=e;}}return b;}
+  function shard(m,e){const x0=m.x,z0=m.z,y0=1.9,o=new THREE.Mesh(geoC(),cmat());o.userData.noOL=1;o.scale.set(.32,1.3,.32);world.add(o);const V=new THREE.Vector3();
+   m.mt.uniforms.uGl.value=.9;fxAdd({dur:.17,mesh:o,own:o.material,up(f,k){const tx=e.x,tz=e.z;o.position.set(x0+(tx-x0)*k,y0+(.7-y0)*k,z0+(tz-z0)*k);V.set(tx-x0,.7-y0,tz-z0).normalize();o.quaternion.setFromUnitVectors(UP,V);
+     if(Math.random()<.7)gp(o.position.x,o.position.y,o.position.z,0xdff6ff,{v:[0,0,0],du:.22,s:.28,s1:0,dr:1,g:0});},
+    end(){if(e.dead)return;burst(e.x,.8,e.z,3,2.5,x0,z0,.6);gp(e.x,.9,e.z,0xe8fbff,{v:[0,0,0],du:.14,s:.9,s1:.2,dr:1,g:0});mHit(e,26*pw('r'));}});}
+  function ult(){const T=6.4,N=6,K=Math.sqrt(P.area||1),RAD=4.3*K,a0=rnd(0,2*PI),L=[];AU.play('frost');addTrauma(.25);
+   floor('crack',P.x,P.z,5.5*K,1.8,{a:.85,grow:.25,s0:.2,out:.6});floor('disc',P.x,P.z,RAD*1.15,T,{a:.35,c:0xa9c6da,grow:.4,s0:.3,out:.9});
+   FB('ice_frost',{x:P.x,z:P.z,y:.09,s:RAD*2.6,dur:1.6,ez:.35,op:.7,fi:.02,fo:.45,c:[0x15283c,0x7aa6c8,0xeaf6ff],ro:2});glowUp(T);
+   MIR={on:1,s:S,L,t:0};
+   for(let i=0;i<N;i++){const mt=mmat(),g=new THREE.Mesh(geoM(),mt);g.userData.noOL=1;g.renderOrder=8;const ed=new THREE.LineSegments(geoE(),new THREE.LineBasicMaterial({color:0xeefaff,transparent:true,opacity:.85,depthWrite:false}));ed.userData.noOL=1;g.add(ed);g.scale.set(.01,.01,.01);world.add(g);
+    const m={g,mt,a:a0+i/N*2*PI,x:P.x,z:P.z,cd:.55+i*.09,dl:i*.07,up:0,tilt:rnd(-.08,.08)};L.push(m);}
+   fxAdd({dur:T,mesh:O3(),up(f,k,dt){dt=dt||.016;MIR.t=f.t;for(const m of L){m.a+=.38*dt;m.x=P.x+Math.sin(m.a)*RAD;m.z=P.z+Math.cos(m.a)*RAD;const u=f.t-m.dl;
+      if(u<0)continue;if(!m.up){m.up=1;burst(m.x,.4,m.z,8,4,P.x,P.z,1.1,1.3);shock(m.x,m.z,1.6,0xe8fbff,.25);gp(m.x,1.5,m.z,0xffffff,{v:[0,0,0],du:.18,s:2.2,s1:.4,dr:1,g:0});addTrauma(.06);if(m===L[0]||m===L[3])AU.play('slam');}
+      const r=u<.26?easeOutBack(u/.26):1,sk=k>.97?0:1;m.mt.uniforms.uT.value=f.t;m.g.scale.set(1.35*r,1.35*r*sk,1.35*r);m.g.position.set(m.x,0,m.z);m.g.rotation.set(m.tilt,m.a,0,'YXZ');
+      m.mt.uniforms.uGl.value=Math.max(.12+.08*Math.sin(f.t*5+m.a*3),m.mt.uniforms.uGl.value-dt*3);
+      if(Math.random()<.25)gp(m.x+rnd(-.7,.7),rnd(.3,3.4),m.z+rnd(-.7,.7),Math.random()<.5?0xbff0ff:0xffffff,{v:[0,rnd(.3,1),0],du:rnd(.4,.7),s:.18,s1:0,dr:1,g:0});
+      if(u>.35){m.cd-=dt;if(m.cd<=0){const e=near(m.x,m.z,10*K);if(e){shard(m,e);m.cd=.42+rnd(0,.12);if(Math.random()<.35)AU.play('frost');}else m.cd=.15;}}}},
+    end(){MIR.on=0;AU.play('boom');AU.play('frost');addTrauma(.35);hitStop(.04);
+     for(const m of L){FB('ice_shatter',{mode:'v',x:m.x,y:2.5,z:m.z,s:6.4,dur:.9,ez:.8,add:true,gm:1.4,op:.95,fi:.02,fo:.45,c:[0x2a5a86,0x9fd6ff,0xffffff]});
+      burst(m.x,1.6,m.z,18,6,P.x,P.z,1.2,1.4);shock(m.x,m.z,2.6,0xe8fbff,.3);floor('crack',m.x,m.z,2.4,1.6,{a:.7,grow:.15,s0:.3,out:.6});world.remove(m.g);m.mt.dispose();m.g.children[0].material.dispose();
+      for(const e of S.tg){if(e.dead||e.kind==='hero')continue;if(Math.hypot(e.x-m.x,e.z-m.z)<2.8*K+(e.r||.4)){if(!mHit(e,70*pw('r')))freezeIn(e,1.5);}}}}});}
+  // Glacial Lance cast while the mirrors stand: every mirror casts its own lance at its nearest foe (or straight out)
+  function echo(line,d){if(!mOn())return;for(const m of MIR.L){if(!m.up)continue;const e=near(m.x,m.z,12),a=e?Math.atan2(e.x-m.x,e.z-m.z):m.a;m.mt.uniforms.uGl.value=1.1;line(m.x,m.z,a,9,d,.05);}}
   const reset=()=>{n=0;};
   function beat(){if(n++===0)start();}
   function fin(){}
-  return{reset,beat,fin,pre,freezeIn,get blocks(){return blocks},get crys(){return []}};})();
+  return{reset,beat,fin,pre,ult,echo,mOn,freezeIn,get blocks(){return blocks},get crys(){return []}};})();
  /* =================================== HALVARD =================================== */
  const ST=0x6aa0e0,STL=0xbcd6f0,IR=0x5a606c,SP=0xffa040;
  const LNK=new THREE.TorusGeometry(.17,.048,5,10);
@@ -4488,7 +4535,7 @@ const SK={
  oak:{q(){HX.thorns();},
   e(){HX.bark();},
   r(){HX.overgrowth();}},
- rime:{q(){HY.rime.q();},e(){HY.rime.e();},r(){HY.rime.r();}},
+ rime:{q(){HY.rime.q();},e(){HY.rime.e();},r(){if(HW.rz)HW.rz.ult();else HY.rime.r();}},
  juno:{q(){HY.juno.q();},e(){HY.juno.e();},r(){HY.juno.r();}},
  goran:{q(){HY.goran.q();},e(){HY.goran.e();},r(){HY.goran.r();}},
  marrow:{q(){HV.marrow.q();},e(){HV.marrow.e();},r(){HV.marrow.r();}},
