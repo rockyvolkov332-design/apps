@@ -333,7 +333,7 @@ body.tstop #tut,body.tstop #tutHand,body.tstop #lvT{visibility:hidden}
 .dl{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .dd{border-radius:12px;padding:8px 2px;background:rgba(0,0,0,.3);border:1px solid var(--line);display:grid;gap:2px;justify-items:center}
 .dd small{color:var(--mute);font-size:11px;font-weight:700}.dd b{font-size:18px;font-family:Cinzel,serif}.dd .emb::before{width:9px;height:9px}
-.dd.got{opacity:.5}.dd.got b{color:#8fff8a}.dd.now{border-color:var(--gold);background:rgba(255,210,122,.16);box-shadow:0 0 16px rgba(255,210,122,.35)}.dd.d7{grid-column:span 2;background:linear-gradient(135deg,rgba(255,122,69,.25),rgba(255,210,122,.15))}
+.dd.got{opacity:.5}.dd.got b{color:#8fff8a}.dd.now{border-color:var(--gold);background:rgba(255,210,122,.16);box-shadow:0 0 16px rgba(255,210,122,.35)}.dd i.di{font-style:normal;font-size:22px;line-height:1.1}.dd em{font-style:normal;font-size:10.5px;color:var(--mute);line-height:1.15;text-align:center;padding:0 3px}.dd.d7 em{color:#ffd27a}.dd.now em{color:#fff}.dlt{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(255,210,122,.10);border:1px solid rgba(255,210,122,.35);font-size:14px;line-height:1.35}.dlt b{color:#ffd27a}.scp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;max-height:46vh;overflow:auto;padding:2px}.scp button{border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);padding:6px 4px;display:grid;gap:3px;justify-items:center;color:inherit;font:inherit;cursor:pointer}.scp button img{width:52px;height:52px;border-radius:10px;object-fit:cover}.scp button b{font-size:12px}.scp button small{font-size:10px;color:var(--mute);line-height:1.15;text-align:center}.scp button.cf{border-color:var(--gold);background:rgba(255,210,122,.18);box-shadow:0 0 14px rgba(255,210,122,.35)}.dlchest{font-size:64px;text-align:center;margin:8px 0;animation:dlpop .6s cubic-bezier(.2,1.6,.4,1)}@keyframes dlpop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}.dd.d7{grid-column:span 2;background:linear-gradient(135deg,rgba(255,122,69,.25),rgba(255,210,122,.15))}
 .ql{display:grid;gap:8px;text-align:left}
 .qi{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
 .qi b{font-size:14px}.qi>i{grid-column:1/-1;height:7px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden}.qi>i>i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),var(--gold));border-radius:4px}
@@ -5781,7 +5781,7 @@ function end(win){if(NET.endGuard(win))return;if(S.beast){S.beast=0;delete P.buf
   $('#endE').textContent=(win?'Victory':'Defeat')+' · '+STG.n+' · '+H.name;$('#endT').textContent=win?(STG.goal==='king'?'The '+KING()+' is dethroned':'The '+CORE().toLowerCase()+' shatters'):'The tide took you';
   if(NET.on){$('#endE').textContent=(win?'Victory':'Defeat')+(NET.duel?' · Duel':' · Co-op · '+STG.n)+' · '+H.name;if(NET.duel)$('#endT').textContent=win?'You won the duel':'Your rival won this one';}$('#res').innerHTML=[[tm,'Time'],[S.kills,'Kills'],[S.lvl,'Level'],[S.maxStreak,'Best streak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');}
  track(win?'Win':'Defeat',{hero:H.id,secs:s,kills:S.kills,endless:S.endless?1:0,stage:STG.id});if(win&&!S.endless&&!WL.on)TRK.stage(STG.id,1);
- S.bonusEmbers=0;{const dk=(S&&S.diffK)||'normal';if(dk!=='normal'&&gain>0){const g2=Math.round(gain*PR.DIFF[dk].em);why.push(PR.DIFF[dk].n+' bonus '+(g2-gain));gain=g2;}}if(rk('tit')&&gain>0){const g3=Math.round(gain*(1+.05*rk('tit')));if(g3>gain)why.push('Ember Tithe '+(g3-gain));gain=g3;}META.embers+=gain;S.gain=gain;META.runs++;saveMeta();
+ S.bonusEmbers=0;{const dk=(S&&S.diffK)||'normal';if(dk!=='normal'&&gain>0){const g2=Math.round(gain*PR.DIFF[dk].em);why.push(PR.DIFF[dk].n+' bonus '+(g2-gain));gain=g2;}}if(rk('tit')&&gain>0){const g3=Math.round(gain*(1+.05*rk('tit')));if(g3>gain)why.push('Ember Tithe '+(g3-gain));gain=g3;}if(META.boost&&META.boost.rush&&gain>0){why.push('Ember Rush +'+gain);gain*=2;META.boost.rush--;}META.embers+=gain;S.gain=gain;META.runs++;saveMeta();
  $('#embGain').textContent='+0 embers';$('#embWhy').textContent=(why.join(' · ')||'Kill creeps and topple towers to earn embers')+(S.evos.length?' · Evolved: '+S.evos.join(', '):'');
  $('#endless').hidden=!(win&&!S.endless);if(S.endless)$('#endStars').innerHTML='';{const nx=win&&!S.endless&&SI<STAGES.length-1;$('#next').hidden=!nx;if(nx)$('#next').textContent='Next: '+STAGES[SI+1].n+' →';}
  if(WL.on){$('#endless').hidden=true;$('#next').hidden=true;}HX.clr();GR.onEnd(win,s);PR.onEnd(win,s);
@@ -5881,15 +5881,46 @@ const GR=(()=>{
  let toastT=0;
  const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);};
 
- /* ---- daily login reward: 7-day ladder, resets if a day is missed ---- */
- const DLR=[15,20,25,30,40,50,80];
+ /* ---- daily login reward: 7-day ladder, resets if a day is missed (DL2 daily v2: varied bonuses) ---- */
+ const DLR=[{t:'e',v:20},{t:'rer',v:2},{t:'e',v:40},{t:'rush'},{t:'e',v:60},{t:'chest'},{t:'sc'}];
+ const DLT={rer:['🎲','+2 rerolls','<b>+2 boon rerolls</b> in your next battle.'],rush:['🔥','2× embers','<b>Ember Rush:</b> your next battle pays double embers.'],chest:['🎁','Lucky chest','<b>Lucky chest:</b> 60, 100 or 200 embers. Open it and see.'],sc:['⭐','Free super combo','<b>Free super combo:</b> pick any hero and get their super combo for good (worth '+800+' embers).']};
+ const bst=()=>META.boost||(META.boost={});
+ const sct=()=>bst().sct||0;
  function dl(){const t=dayN(),d=META.dl||{last:-9,streak:0},can=d.last!==t,next=can?(d.last===t-1?d.streak%7+1:1):d.streak;return{t,d,can,next};}
- function openDaily(){const{can,next,d}=dl(),cur=can?next:d.streak;
-  gs(`<div class="eyebrow">Daily reward</div><h2>Day ${cur} of 7</h2><p class="lead">Come back every day for bigger rewards. Miss a day and it starts again.</p>
-  <div class="dl">${DLR.map((v,i)=>{const n=i+1,got=n<cur||(!can&&n===cur),now=can&&n===cur;return `<div class="dd${got?' got':''}${now?' now':''}${n===7?' d7':''}"><small>Day ${n}</small><b>${got?'✓':v}</b>${got?'':'<span class="emb"></span>'}</div>`;}).join('')}</div>
-  ${can?`<button class="big" id="dlClaim">Claim ${DLR[cur-1]} embers</button>`:'<p class="note">Claimed today. Your next reward unlocks tomorrow.</p>'}`);
-  const b=$('#dlClaim');if(b)b.onclick=()=>{const s=dl();if(!s.can)return;META.dl={last:s.t,streak:s.next};const v=DLR[s.next-1];META.embers+=v;saveMeta();AU.play('buy');vib([20,30,40]);track('DailyReward',{day:s.next,embers:v});gsClose();renderHeroes();menu();banner('+'+v+' embers','Daily reward · day '+s.next);};}
-
+ const dlTxt=r=>r.t==='e'?`<b>${r.v} embers</b> to spend in the Forge.`:DLT[r.t][2];
+ function openDaily(){const{can,next,d}=dl(),cur=can?next:d.streak,today=DLR[cur-1];
+  if(sct()){openPick();return;}
+  gs(`<div class="eyebrow">Daily reward</div><h2>Day ${cur} of 7</h2><p class="lead">Come back every day for a new reward. Miss a day and it starts again.</p>
+  <div class="dl">${DLR.map((r,i)=>{const n=i+1,got=n<cur||(!can&&n===cur),now=can&&n===cur,T=DLT[r.t];return `<div class="dd${got?' got':''}${now?' now':''}${n===7?' d7':''}"><small>Day ${n}</small>${got?'<b>✓</b>':r.t==='e'?`<b>${r.v}</b><span class="emb"></span>`:`<i class="di">${T[0]}</i><em>${T[1]}</em>`}</div>`;}).join('')}</div>
+  ${can?`<div class="dlt">Today: ${dlTxt(today)}</div><button class="big" id="dlClaim">${today.t==='e'?'Claim '+today.v+' embers':today.t==='chest'?'Open the chest':today.t==='sc'?'Pick my super combo':today.t==='rer'?'Claim 2 rerolls':'Claim Ember Rush'}</button>`:`<p class="note">Claimed today. Tomorrow: ${dlTxt(DLR[cur%7])}</p>`}`);
+  const b=$('#dlClaim');if(b)b.onclick=claim;}
+ function claim(){const s=dl();if(!s.can)return;META.dl={last:s.t,streak:s.next};const r=DLR[s.next-1],B=bst();let v=0;
+  if(r.t==='e'){v=r.v;META.embers+=v;}
+  else if(r.t==='rer')B.rer=(B.rer||0)+r.v;
+  else if(r.t==='rush')B.rush=(B.rush||0)+1;
+  else if(r.t==='chest'){const x=Math.random();v=x<.15?200:x<.5?100:60;META.embers+=v;}
+  else if(r.t==='sc')B.sct=(B.sct||0)+1;
+  saveMeta();AU.play('buy');vib([20,30,40]);track('DailyReward',{day:s.next,kind:r.t,embers:v});renderHeroes();menu();
+  if(r.t==='chest'){gs(`<div class="eyebrow">Daily reward · day ${s.next}</div><h2>Lucky chest</h2><div class="dlchest">🎁</div><p class="lead" style="text-align:center"><b class="emb">+${v}</b> embers${v===200?' · jackpot!':''}</p><button class="big" id="dlOk">Nice</button>`);$('#dlOk').onclick=()=>{AU.play('ui');gsClose();};return;}
+  if(r.t==='sc'){openPick();return;}
+  gsClose();
+  if(r.t==='e')banner('+'+v+' embers','Daily reward · day '+s.next);
+  else if(r.t==='rer')banner('+2 rerolls','Ready in your next battle');
+  else banner('Ember Rush','Your next battle pays double embers');}
+ /* free super combo: pick any playable hero you don't own it for; kept until used */
+ let pcf=null;
+ function openPick(){const c=Object.values(HEROES).filter(h=>!SC.own(h.id)&&!isLocked(h));
+  if(!c.length){const B=bst();B.sct=Math.max(0,(B.sct||1)-1);META.embers+=300;saveMeta();renderHeroes();menu();
+   gs(`<div class="eyebrow">Daily reward</div><h2>You own every super combo</h2><p class="lead">So here are <b class="emb">300</b> embers instead.</p><button class="big" id="dlOk">Nice</button>`);$('#dlOk').onclick=()=>{AU.play('ui');gsClose();};return;}
+  gs(`<div class="eyebrow">Daily reward · day 7</div><h2>Pick a free super combo</h2><p class="lead">Choose any hero. Their super combo is yours for good. Tap a hero, then tap again to confirm.</p>
+  <div class="scp">${c.map(h=>`<button data-id="${h.id}"${pcf===h.id?' class="cf"':''}><img src="portraits/${h.id}.jpg" alt=""><b>${esc(h.name)}</b><small>${pcf===h.id?'Tap again ✓':esc(h.f.n)}</small></button>`).join('')}</div>
+  <p class="note">Not sure yet? Close this and pick later from the Daily button.</p>`);
+  $('#gsB .scp').onclick=e=>{const t=e.target.closest('button[data-id]');if(!t)return;const id=t.dataset.id;
+   if(pcf!==id){pcf=id;AU.play('ui');openPick();return;}
+   const B=bst();if(!B.sct)return;B.sct--;META.sc=Object.assign({},META.sc,{[id]:1});pcf=null;saveMeta();AU.play('ready');vib([40,30,80]);track('DailySuperCombo',{hero:id});
+   gsClose();renderHeroes();menu();banner(HEROES[id].f.n,'Free super combo · '+HEROES[id].name+' · press F in battle');};}
+ /* used at run start / end */
+ function boostStart(){const B=bst();if(B.rer){S.rerolls+=B.rer;const n=B.rer;B.rer=0;saveMeta();setTimeout(()=>toast('Daily bonus: +'+n+' rerolls this battle'),1500);}}
  /* ---- daily quests: 3 a day from a pool, picked by the date so everyone gets the same ---- */
  const QP=[
   {id:'kills',n:'Defeat 400 creeps',t:400,f:r=>r.kills,e:25},
@@ -5961,7 +5992,7 @@ const GR=(()=>{
 
  /* ---- lobby state ---- */
  function menu(){const d=dl(),q=quests(),r=dcRec();
-  $('#dailyBtn .dot').hidden=!d.can;
+  $('#dailyBtn .dot').hidden=!(d.can||sct());
   const qn=q.l.filter(x=>x.done).length;$('#questLbl').textContent='Quests '+qn+'/3';$('#questBtn .dot').hidden=qn>=3;
   $('#dcBtn .dot').hidden=!!r.runs;
   $('#instBtn').hidden=!canInstall();
@@ -6003,7 +6034,7 @@ const GR=(()=>{
 
  /* ---- run start / end ---- */
  let ownedAtStart=[],lastRun=null,card=null;
- function onStart(){ownedAtStart=owned();card=null;lastElite=99;S.ults=0;S.shrU=0;S.dc=dcOn;
+ function onStart(){try{boostStart();}catch(e){}ownedAtStart=owned();card=null;lastElite=99;S.ults=0;S.shrU=0;S.dc=dcOn;
   if(dcOn){const m=dcOn.mod;
    if(m==='glass'){P.dmg*=1.5;P.maxHp=Math.round(P.maxHp*.7);P.hp=P.maxHp;}
    else if(m==='rush'){S.eliteT=30;S.eliteGap=45;}
