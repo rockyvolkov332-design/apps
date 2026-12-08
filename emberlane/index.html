@@ -709,7 +709,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs2',NETV=4;
+const BUILD='2026-12-08-sr2',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1364,7 +1364,7 @@ const HEROES={
  rook:{id:'rook',name:'Rook',role:'Feral Shifter',tag:'Claw brawler who turns into a wolverine.',c1:0x8a5a2b,c2:0xc96a2b,aura:0xffa860,hp:165,spd:6.3,as:1.6,auto:'melee',dmgA:17,range:3,multi:'Wider claw swipe',
   q:{n:'Rend',cd:5,d:'Three fast claw slashes in front of you'},e:{n:'Pounce',cd:6,d:'Leap forward, mauling what you land on'},r:{n:'Wolverine Form',cd:40,d:'Become a giant wolverine for 8s: huge claws, lifesteal, tougher hide'}},
  seren:{id:'seren',name:'Seren',role:'Tide Priestess',tag:'Water healer who outlasts the horde.',c1:0x1f8a8a,c2:0xe8f6f4,aura:0x7ff0e0,hp:140,spd:6.2,as:1.3,auto:'tide',dmgA:19,range:12,multi:'+1 water orb',
-  q:{n:'Healing Spring',cd:9,d:'A spring at your feet heals you and slows foes standing in it'},e:{n:'Bubble',cd:7,d:'Become untouchable and push foes away'},r:{n:'Monsoon',cd:35,d:'A storm follows you for 7 s. The rain heals you and your friend, and foes that run into the puddles slip, skid and fall'}},
+  q:{n:'Healing Spring',cd:9,d:'A spring at your feet heals you and slows foes standing in it'},e:{n:'Bubble',cd:7,d:'Become untouchable and push foes away'},r:{n:'Maelstrom',cd:35,d:'A giant whirlpool tears open around you and a waterspout rises from its eye. Every foe near it is swept round and dragged to the centre to be pulled under, then the vortex erupts in a huge burst of water'}},
  nyx:{id:'nyx',name:'Nyx',role:'Shadow Blade',tag:'Assassin who marks prey and blinks from kill to kill.',c1:0x4a2a6b,c2:0xc0c6d8,aura:0xd07aff,hp:120,spd:7,as:2,auto:'melee',dmgA:13,range:2.8,crit:.25,multi:'Wider dagger arc',
   q:{n:'Shadow Daggers',cd:5,d:'Throw 3 homing daggers that mark foes, then fly back to you'},e:{n:'Shadow Step',cd:6,d:'Blink behind a foe. Strike a marked foe and it resets'},r:{n:'Shadow Clones',cd:35,d:'Four shadow copies of you rise for 7 s and copy every strike, dagger and step. Foes they kill are swallowed by shadow'}}
 };
@@ -4723,7 +4723,7 @@ void main() {`;
       a giant spirit whale swims through the dome and swallows the bubbles, then the dome crashes down as a wave. */
  const SR=(()=>{const SL=(n,v,r)=>AU.smp?AU.smp(n,v,r):false,AQ=0x7ff0e0,AQL=0xd8fff8,WC=[0x0a3a52,0x3fc8d8,0xe8fffb];
   const FB=(n,o)=>(typeof VF!=='undefined'&&VF.fb)?VF.fb(n,Object.assign({c:WC},o)):null;
-  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['sr_whale','sr_splash'].forEach(VF.tex);['sr_rain','sr_slip','sr_bubble','sr_whale'].forEach(n=>AU.sload&&AU.sload(n));};
+  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['sr_whale','sr_splash','sr_vortex','sr_spout','sr_erupt'].forEach(VF.tex);['sr_rain','sr_slip','sr_bubble','sr_whale','sr_whirl','sr_erupt','sr_gulp'].forEach(n=>AU.sload&&AU.sload(n));};
   let n=0,PUD=null,MON=null;
   let SOFT=null;function softTex(){if(SOFT)return SOFT;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.65,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return SOFT=new THREE.CanvasTexture(c);}
   function pudTex(){if(PUD)return PUD;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.translate(128,128);
@@ -4743,30 +4743,36 @@ void main() {`;
    e.stun=Math.max(e.stun||0,.95);e._ps=e.stun;e.ltT=0;if(VF.toss)VF.toss(e,.8,undefined,undefined,1);
    const x0=e.x,z0=e.z,L=1.9;fxAdd({dur:.38,mesh:O3(),up(f,k){if(e.dead)return;const q=1-(1-k)*(1-k);e.x=clamp(x0+dx*L*q,B0.x0,B0.x1);e.z=clamp(z0+dz*L*q,B0.z0,B0.z1);
      if(Math.random()<.5)gp(e.x,.15,e.z,AQL,{v:[rnd(-1,1),rnd(1,2),rnd(-1,1)],du:.3,s:.18,s1:0,dr:0,g:-8});},end(){if(!e.dead)splash(e.x,e.z,.9);}});}
-  /* ---------- R: Monsoon ---------- */
-  function puddle(M){const K=Math.sqrt(P.area||1),a=rnd(0,2*PI),r=rnd(1.2,M.R*.92),x=clamp(P.x+Math.sin(a)*r,B0.x0,B0.x1),z=clamp(P.z+Math.cos(a)*r,B0.z0,B0.z1),pr=rnd(1.1,1.7)*K;
-   const mt=new THREE.MeshBasicMaterial({map:pudTex(),transparent:true,opacity:0,depthWrite:false}),m=new THREE.Mesh(G.p,mt);m.rotation.set(-PI/2,0,rnd(0,2*PI));m.position.set(x,.07,z);m.userData.nb=1;m.userData.noOL=1;world.add(m);
-   const p={x,z,r:pr};M.pud.push(p);
-   fxAdd({dur:3.4,mesh:m,own:mt,up(f,k){const s=pr*2*(f.t<.3?easeOut(f.t/.3):1);m.scale.set(s,s,1);mt.opacity=.82*(k>.8?(1-k)/.2:1);},end(){const i=M.pud.indexOf(p);if(i>=0)M.pud.splice(i,1);}});}
-  function ult(){if(MON&&MON.on)return;const T=7,K=Math.sqrt(P.area||1),R=7*K;AU.play('ult');SL('sr_rain',.9);addTrauma(.12);
-   const M={on:1,R,pud:[],t:0,hk:0,pk:0,dk:0,snd:2.4};MON=M;
-   // the cloud: dark rolling smoke above her; rain: thin falling streaks recycled around her
-   const rm=new THREE.MeshBasicMaterial({color:0xcffcff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),drops=[],grp=O3();world.add(grp);
-   for(let i=0;i<80;i++){const d=new THREE.Mesh(G.b,rm);d.scale.set(.035,1.25,.035);d.userData.nb=1;d.userData.noOL=1;grp.add(d);const a=rnd(0,2*PI),r=Math.sqrt(Math.random())*R;drops.push({m:d,x:Math.sin(a)*r,z:Math.cos(a)*r,y:rnd(0,9),v:rnd(24,30)});}
-   const wm=new THREE.MeshBasicMaterial({color:0x06283a,map:softTex(),transparent:true,opacity:0,depthWrite:false}),wet=new THREE.Mesh(G.p,wm);wet.rotation.x=-PI/2;wet.scale.set(R*2.4,R*2.4,1);wet.userData.nb=1;wet.renderOrder=1;world.add(wet);
-   fxAdd({dur:T,mesh:grp,own:rm,up(f,k,dt){dt=dt||.016;if(!M.on)return;M.t=f.t;const a=f.t<.4?f.t/.4:f.t>T-.5?(T-f.t)/.5:1;rm.opacity=.55*a;wm.opacity=.42*a;wet.position.set(P.x,.06,P.z);
-     for(const d of drops){d.y-=d.v*dt;if(d.y<0){if(Math.random()<.25)gp(P.x+d.x,.1,P.z+d.z,AQL,{v:[0,1.2,0],du:.18,s:.14,s1:.02,dr:0,g:0});const q=rnd(0,2*PI),r=Math.sqrt(Math.random())*R;d.x=Math.sin(q)*r;d.z=Math.cos(q)*r;d.y=rnd(8,10);}
-      d.m.position.set(P.x+d.x,d.y,P.z+d.z);}
-     if(Math.random()<.35){const q=rnd(0,2*PI),r=rnd(0,R*.8);BX.smoke(P.x+Math.sin(q)*r,rnd(7,8.5),P.z+Math.cos(q)*r,1,2.2,0x1a2a36,{a:.55,up:.1});}
-     // rain heals her and her friend, stings foes under the cloud
-     M.hk-=dt;if(M.hk<=0){M.hk=.5;const h=P.maxHp*.018;P.hp=Math.min(P.maxHp,P.hp+h);NET.teamHeal(.018,R+2);addNum(P.x,2.7,P.z,Math.round(h),'#8fffe0',.9);}
-     M.pk-=dt;if(M.pk<=0&&f.t<T-1){M.pk=.32;if(M.pud.length<9)puddle(M);}
-     for(const p of M.pud)if(Math.random()<dt*7){const q=rnd(0,2*PI),rr=rnd(0,p.r*.8);ripple(p.x+Math.sin(q)*rr,p.z+Math.cos(q)*rr,rnd(.3,.6));}
-     if(Math.random()<dt*16){const q=rnd(0,2*PI),rr=Math.sqrt(Math.random())*R;ripple(P.x+Math.sin(q)*rr,P.z+Math.cos(q)*rr,rnd(.2,.4));}
-     M.snd-=dt;if(M.snd<=0){M.snd=2.3;SL('sr_rain',.6,rnd(.95,1.05));}
-     // anything that runs into a puddle slips
-     for(const p of M.pud)for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;if(Math.hypot(e.x-p.x,e.z-p.z)<p.r+(e.r||.4)*.6)slip(e,p.x,p.z,22*pw('r'));}},
-    end(){M.on=0;world.remove(grp);world.remove(wet);wm.dispose();if(MON===M)MON=null;}});}
+  /* ---------- R: Maelstrom (herowork30, Damian Dec 8: "completely change it, ocean vortex in the Rime super combo style") ----------
+     A giant whirlpool tears open on the ground where she casts (AI flipbook vfx/sr_vortex, two counter-speed layers) and a waterspout
+     twists up out of its eye (vfx/sr_spout). Every foe near it is caught in the current and dragged round and round toward the centre,
+     where the sea pulls it under. At the end the vortex collapses and erupts in a huge burst of water (vfx/sr_erupt) that throws the rest. */
+  function ult(){if(MON&&MON.on)return;const T=6.6,K=Math.sqrt(P.area||1),R=7.5*K,x0=P.x,z0=P.z,S0=S,TB=T-1.15;AU.play('ult');SL('sr_whirl',1)||SL('sr_rain',.9,.7);addTrauma(.25);
+   const M={on:1,tk:.3,snd:2.2,dr:new Map()};MON=M;const WV=[0x031a2c,0x1f86b4,0xe2fbff];
+   const wm=new THREE.MeshBasicMaterial({color:0x021622,map:softTex(),transparent:true,opacity:0,depthWrite:false}),wet=new THREE.Mesh(G.p,wm);wet.rotation.x=-PI/2;wet.position.set(x0,.05,z0);wet.userData.nb=1;wet.userData.noOL=1;wet.renderOrder=1;world.add(wet);
+   FB('sr_vortex',{mode:'g',x:x0,z:z0,y:.09,s:R*2.35,dur:TB+.25,loop:1.7,op:1,fi:.05,fo:.06,spin:-1.3,g0:.35,g1:1,c:WV,ro:2});
+   FB('sr_vortex',{mode:'g',x:x0,z:z0,y:.1,s:R*1.35,dur:TB+.2,loop:1.1,op:.75,fi:.08,fo:.06,spin:-2.6,g0:.2,g1:1,c:WV,ro:3});
+   decal(x0,z0,R*1.05,AQ,'ringsoft',TB,{a:.45,hold:1,grow:0});
+   after(.45,()=>{if(S===S0)FB('sr_spout',{mode:'b',x:x0,y:4.8*K,z:z0-.4,s:6.2*K,ar:1.7,dur:TB-.45,loop:1.25,op:1.7,gm:1.25,fi:.15,fo:.06,g0:.3,g1:1,c:WV});});
+   fxAdd({dur:T,mesh:wet,own:wm,up(f,k,dt){dt=dt||.016;if(S!==S0)return;const t=f.t,g=Math.min(1,t/.6);wet.scale.set(R*2.6*g,R*2.6*g,1);wm.opacity=t<TB?.7*g:Math.max(0,.7*(1-(t-TB)/.5));
+     if(t>=TB){if(!M.boom){M.boom=1;addTrauma(.6);hitStop(.08);AU.play('slam');SL('sr_erupt',1)||SL('sr_slip',1,.6);
+       FB('sr_erupt',{mode:'b',x:x0,y:4.2*K,z:z0,s:11*K,dur:1.3,ez:.75,op:1.2,fi:.02,fo:.35,c:WV});FB('sr_splash',{mode:'g',x:x0,y:.14,z:z0,s:R*2.2,dur:.9,fi:.02,fo:.5});
+       decal(x0,z0,R*1.4,AQL,'ringsoft',.7,{a:.7,grow:.8});for(let i=0;i<40;i++){const a=rnd(0,2*PI),v=rnd(4,10);gp(x0+Math.sin(a),1,z0+Math.cos(a),i%2?AQ:AQL,{v:[Math.sin(a)*v,rnd(6,13),Math.cos(a)*v],du:1,s:rnd(.2,.4),s1:.05,dr:0,g:-16});}
+       for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;const d=Math.hypot(e.x-x0,e.z-z0);if(d>R*1.25)continue;e.flown=1;damage(e,110*pw('r'));if(e.dead){splash(e.x,e.z,1.3);continue;}e.flown=0;e.stun=Math.max(e.stun||0,.6);e._ps=e.stun;if(!BIG[e.type]&&VF.toss)VF.toss(e,1.2,undefined,undefined,1);}}return;}
+     // spray flung off the spinning rim
+     for(let i=0;i<2;i++){const a=rnd(0,2*PI),r=R*rnd(.75,1),tx=Math.cos(a),tz=-Math.sin(a);gp(x0+Math.sin(a)*r,.3,z0+Math.cos(a)*r,i?AQL:AQ,{v:[-tx*5,rnd(1.5,3.5),-tz*5],du:.55,s:rnd(.15,.3),s1:.04,dr:0,g:-9});}
+     // mist and spray thrown off the top of the waterspout, so the column dissolves into the air
+     if(t>.9){for(let i=0;i<3;i++){const a=rnd(0,2*PI),v=rnd(.8,2.6),h=rnd(5.2,8.2)*K;gp(x0+Math.sin(a)*rnd(.3,1.2),h,z0-.4+Math.cos(a)*rnd(.3,1.2),i?AQL:AQ,{v:[Math.sin(a)*v,rnd(.4,1.6),Math.cos(a)*v],du:rnd(.6,1),s:rnd(.25,.55),s1:.02,dr:0,g:-3});}}
+     // the current: everything near the vortex is swept round and sucked toward the eye
+     for(const e of S.tg){if(e.dead||e.kind!=='mob'||e.type==='boss')continue;let dx=e.x-x0,dz=e.z-z0,d=Math.hypot(dx,dz);if(d>R*1.7||d<.01)continue;const big=!!BIG[e.type];
+      if(d<R){e.slow=Math.max(e.slow||0,.6);if(!big){e.stun=Math.max(e.stun||0,.25);e._ps=e.stun;e.ltT=0;}}
+      const w=(big?1.2:3.2)*(1.3-.8*Math.min(1,d/R))*g,ang=Math.atan2(dx,dz)-w*dt/Math.max(1,d)*1.6,nd=Math.max(.9,d-(big?.9:2.6)*dt*g);
+      e.x=clamp(x0+Math.sin(ang)*nd,B0.x0,B0.x1);e.z=clamp(z0+Math.cos(ang)*nd,B0.z0,B0.z1);
+      // pulled under at the eye
+      if(nd<1.6&&!big){const l=M.dr.get(e)||0;if(S.t-l>.9){M.dr.set(e,S.t);if(S.t-(M.gs||0)>.35){M.gs=S.t;SL('sr_gulp',.6,rnd(.9,1.15));}e.flown=1;damage(e,45*pw('r'));if(e.dead)splash(e.x,e.z,1.1);else e.flown=0;}}}
+     M.tk-=dt;if(M.tk<=0){M.tk=.6;let got=0;for(const e of S.tg){if(e.dead||e.kind!=='mob')continue;if(Math.hypot(e.x-x0,e.z-z0)>R)continue;e.flown=1;damage(e,16*pw('r'));if(e.dead)splash(e.x,e.z,1);else e.flown=0;got++;}
+      if(got){const h=P.maxHp*Math.min(.025,got*.004);P.hp=Math.min(P.maxHp,P.hp+h);}}},
+    end(){M.on=0;world.remove(wet);wm.dispose();if(MON===M)MON=null;}});}
   /* ---------- F: Abyssal Tide ---------- */
   const DVS='varying vec3 vN,vV;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}';
   const DFS=`uniform float uT,uA;varying vec3 vN,vV,vW;void main(){float f=pow(1.-abs(dot(vN,vV)),2.2);
