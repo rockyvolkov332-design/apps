@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
-<link rel="preload" as="image" href="portraits/kael.jpg">
+<link rel="preload" as="image" href="portraits/kael.jpg?v=ko2">
 <script>window.__be=[];addEventListener('error',function(e){if(window.__be.length<3)window.__be.push((e.message||'err')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -651,7 +651,7 @@ body:not(.touch) .sk .key{font-size:13px;top:4px;background:rgba(0,0,0,.55);padd
 </section>
 <div id="ultCut" aria-hidden="true"><div class="ucb"><div class="ucl"></div><img id="ucImg" alt=""><div class="uct"><small id="ucRole"></small><b id="ucName"></b></div></div></div>
 
-<section class="screen" id="qp" hidden><div class="qp"><img class="qpart" src="portraits/kael.jpg" alt=""><div class="qpin"><div class="logo"><b>Emberlane</b><small>Anime hero survivors</small></div><div class="fcard" id="qpFriend" hidden></div><button class="big battle" id="qpGo">▶ Play now</button><div class="qpl"><i id="qpBar"></i></div><small id="qpLd">Loading hero…</small><button class="ghost" id="qpHeroes">Choose a hero</button></div></div></section>
+<section class="screen" id="qp" hidden><div class="qp"><img class="qpart" src="portraits/kael.jpg?v=ko2" alt=""><div class="qpin"><div class="logo"><b>Emberlane</b><small>Anime hero survivors</small></div><div class="fcard" id="qpFriend" hidden></div><button class="big battle" id="qpGo">▶ Play now</button><div class="qpl"><i id="qpBar"></i></div><small id="qpLd">Loading hero…</small><button class="ghost" id="qpHeroes">Choose a hero</button></div></div></section>
 <div class="gsheet" id="gs" hidden role="dialog" aria-modal="true"><div class="gsc"><button class="ico gx" id="gsX" aria-label="Close">✕</button><div id="gsB"></div></div></div>
 <div id="toast" role="status"></div><div id="lvT" aria-live="polite"></div><div id="tstop"></div>
 <section class="screen" id="lvl" hidden>
@@ -710,7 +710,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs4+ko1+drg6+lx4',NETV=4;
+const BUILD='2026-12-08-vs4+ko1+drg6+lx4+ko2',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -734,7 +734,7 @@ const TRK=(()=>{const K='emberlane-trk',today=()=>{const d=new Date();return Mat
   // tier/difficulty/mode tracking: named once-per-device events so Meta counts unique players per tier (it can't break down params)
   tried(kind,val,p){st.tr=st.tr||{};const L=st.tr[kind]=st.tr[kind]||[];if(L.indexOf(val)<0){L.push(val);sv();if(L.length===2)once('Tried2'+kind,p);if(L.length===3)once('Tried3'+kind,p);}},
   once,base};})();
-const skIc=(id,k)=>'skicons/'+id+'-'+k+'.webp';
+/* ko2 (kael art) */const skIc=(id,k)=>'skicons/'+id+'-'+k+'.webp'+(id==='kael'?'?v=ko2':'');
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const B0={x0:-25,x1:25,z0:-76,z1:62};
 const stage=$('#stage');
@@ -1355,7 +1355,7 @@ buildBoard(STG);
 /* heroes */
 const HEROES={
  kael:{id:'kael',name:'Kael',ht:1.72,role:'Blade Warden',tag:'Oathbound knight who spins through crowds.',c1:0x2f6fb5,c2:0xc9d3e0,aura:0xdff1ff,hp:170,spd:6,as:1.25,auto:'melee',dmgA:24,range:3.4,multi:'Wider sword arc',
-  q:{n:'Whirl',cd:5,d:'Spin, hitting everything around you'},e:{n:'Shield Charge',cd:6,d:'Charge shield-first, dragging foes along, then stun them'},r:{n:'Sword Cathedral',cd:35,d:'12 giant ghost swords plunge in a ring and pin every foe inside for 7 s. They rip free one by one and orbit you, cutting, then all fly into foes'}},
+  q:{n:'Whirl',cd:5,d:'Spin, hitting everything around you'},e:{n:'Oath Charge',cd:6,d:'Charge shoulder-first with your sword low, dragging foes along, then stun them'},r:{n:'Sword Cathedral',cd:35,d:'12 giant ghost swords plunge in a ring and pin every foe inside for 7 s. They rip free one by one and orbit you, cutting, then all fly into foes'}},
  lyra:{id:'lyra',name:'Lyra',role:'Star Mage',tag:'Fragile caster with huge area damage.',c1:0x6b3fa0,c2:0x3b2a6b,aura:0xc9a2ff,hp:115,spd:6.2,as:1.15,auto:'bolt',dmgA:21,range:13,multi:'+1 arcane bolt',
   q:{n:'Frost Orb',cd:6,d:'Hurl an orb that freezes foes where it lands and ices the ground'},e:{n:'Blink',cd:5,d:'Teleport a short distance'},r:{n:'Constellation',cd:35,d:'For 6 s you tap foes as stars and glowing lines join them into a star sign. Then it ignites and a meteor drops on every star'}},
  brann:{id:'brann',name:'Brann',role:'Wild Ranger',tag:'Fast archer, piercing shots from range.',c1:0x3f7a3a,c2:0x6b4a2b,aura:0xffd27a,hp:130,spd:6.7,as:1.7,auto:'arrow',dmgA:15,range:15,multi:'+1 arrow per shot',
