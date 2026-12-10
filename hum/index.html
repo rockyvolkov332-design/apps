@@ -1,25 +1,197 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soleplate: vibration plate workouts</title><link rel="stylesheet" href="../style.css"><script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soleplate: vibration plate workouts</title>
+<meta name="description" content="Guided sessions for the vibration plate you already own: the level to set, where to stand, and a four-week plan. First session free.">
+<meta name="theme-color" content="#121110">
+<meta name="apple-itunes-app" content="app-id=6841041960">
+<meta property="og:title" content="Soleplate: your plate, with a plan">
+<meta property="og:description" content="Guided sessions for any vibration plate. First session free.">
+<meta property="og:image" content="https://rockyvolkov332-design.github.io/apps/hum/img/foot.webp">
+<link rel="icon" href="img/favicon.svg">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="img/foot.webp" as="image">
+<link rel="preload" href="fonts/InstrumentSans-600.ttf" as="font" type="font/ttf" crossorigin>
+<script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','891039499761550');fbq('track','PageView');
-</script></head><body><main>
-<h1>Soleplate</h1><p class="meta">Vibration plate workouts for your plate.</p>
-<p><a class="store-btn" href="https://apps.apple.com/app/apple-store/id6841041960?pt=129540122&ct=web_direct&mt=8" style="display:inline-block;background:#121110;color:#EBE1CC;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:600">Download on the App Store</a></p>
-<p>Soleplate is a coach for any vibration plate: see-saw, linear or 3D, any brand. Tell it how your plate moves, its highest level and when it switches itself off, and every session is fitted to it: the moves, the level to set, where to put your feet and how long, all inside your plate's timer.</p>
-<p>Four-week plans for stronger legs, balance, keeping muscle, recovery after runs and walks, or ten minutes a day. Spoken coaching, a moving demo of every move, and levels that adjust when you say a session was too easy or too hard. No account; everything stays on your phone.</p>
-<p><a class="store-btn" href="https://apps.apple.com/app/apple-store/id6841041960?pt=129540122&ct=web_direct&mt=8" style="display:inline-block;background:#121110;color:#EBE1CC;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:600">Download on the App Store</a></p>
-<nav><a href="./">Soleplate</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a><a href="terms.html">Terms</a></nav><footer>© 2026 Rokki Volkov · Auckland, New Zealand · <a href="mailto:hautelimited332@gmail.com">hautelimited332@gmail.com</a></footer></main><script>
+</script>
+<style>
+@font-face{font-family:IS;src:url(fonts/InstrumentSans-400.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:IS;src:url(fonts/InstrumentSans-600.ttf) format("truetype");font-weight:600;font-display:swap}
+:root{--night:#121110;--sand:#EBE1CC;--sandm:#EBE1CCB3;--stone:#F3F2EE;--ink:#17140F;--inkm:#17140FA8;--teal:#17786B;--tealn:#63D3BF;--line:#17140F1A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--stone);color:var(--ink);font:400 18px/1.5 IS,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+/* hero */
+.hero{position:relative;min-height:100svh;background:var(--night) url(img/foot.webp) center 30%/cover no-repeat;color:var(--sand);display:flex;flex-direction:column}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#12111000 30%,#121110e6 62%,#121110 100%)}
+.hero>*{position:relative;z-index:1}
+.top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 18px) 22px 0;max-width:1080px;margin:0 auto;width:100%}
+.top img{width:36px;height:36px;border-radius:9px}
+.top b{font-weight:600;font-size:21px;letter-spacing:-.03em}
+.hero .wrap{margin-top:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 34px);width:100%}
+h1{font-weight:600;font-size:clamp(42px,11vw,76px);line-height:.98;letter-spacing:-.035em;margin:0 0 16px;max-width:12ch}
+h1 em{font-style:normal;color:var(--tealn)}
+.lede{font-size:20px;color:var(--sandm);margin:0 0 26px;max-width:30ch}
+
+/* App Store button */
+.store{display:inline-flex;align-items:center;gap:12px;background:var(--sand);color:var(--night);text-decoration:none;border-radius:16px;padding:14px 26px 14px 20px;min-height:64px;font-weight:600;transition:transform .15s ease}
+.store:active{transform:scale(.97)}
+.store svg{width:28px;height:28px;flex:none}
+.store span{display:flex;flex-direction:column;line-height:1.1}
+.store small{font-size:13px;font-weight:400;opacity:.75}
+.store strong{font-size:21px;letter-spacing:-.01em}
+.store.dark{background:var(--night);color:var(--sand)}
+.fine{font-size:15px;color:var(--sandm);margin:14px 0 0}
+.fine.d{color:var(--inkm)}
+
+/* sections */
+section{padding:64px 0}
+h2{font-weight:600;font-size:clamp(32px,7vw,48px);line-height:1.02;letter-spacing:-.03em;margin:0 0 14px}
+.sub{color:var(--inkm);margin:0 0 28px;max-width:34ch;font-size:19px}
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 22px 18px;margin:0 -22px;scrollbar-width:none}
+.shots::-webkit-scrollbar{display:none}
+.shots img{flex:none;width:min(62vw,260px);height:auto;aspect-ratio:1320/2868;border-radius:22px;scroll-snap-align:center;background:#e9e7e1;box-shadow:0 10px 30px #17140f1f}
+.hint{font-size:14px;color:var(--inkm);margin:4px 0 0}
+.points{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.points li{background:#fff;border-radius:18px;padding:20px 20px 20px 66px;position:relative;border:1px solid var(--line)}
+.points li b{display:block;font-weight:600;font-size:20px;letter-spacing:-.01em;margin-bottom:2px}
+.points li span{color:var(--inkm)}
+.points li:before{content:attr(data-n);position:absolute;left:20px;top:18px;font-weight:600;font-size:30px;line-height:1;color:var(--teal)}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0;padding:0 20px}
+summary{cursor:pointer;list-style:none;font-weight:600;font-size:19px;padding:18px 28px 18px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:0;top:14px;font-size:26px;font-weight:400;color:var(--teal)}
+details[open] summary:after{content:"–"}
+details p{margin:0 0 18px;color:var(--inkm)}
+.end{background:var(--night);color:var(--sand);text-align:left}
+.end h2{color:var(--sand)}
+footer{padding:28px 0 calc(env(safe-area-inset-bottom) + 96px);font-size:14px;color:var(--inkm)}
+footer nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+
+/* sticky bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);background:#121110f2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .3s ease}
+.bar.on{transform:none}
+.bar img{width:44px;height:44px;border-radius:11px}
+.bar div{flex:1;color:var(--sand);line-height:1.2}
+.bar div b{display:block;font-weight:600}
+.bar div small{color:var(--sandm);font-size:13px}
+.bar a{background:var(--sand);color:var(--night);text-decoration:none;font-weight:600;border-radius:12px;padding:12px 18px;font-size:17px}
+@media (min-width:860px){
+  .hero{background-position:right 30%;background-size:auto 120%}
+  .hero:after{background:linear-gradient(90deg,#121110 40%,#12111000 80%)}
+  .hero .wrap{margin-top:auto;margin-bottom:auto}
+  .shots{margin:0;padding:4px 0 18px}
+  .points{grid-template-columns:repeat(3,1fr)}
+  .bar{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="top"><img src="img/icon.png" alt="" width="36" height="36"><b>soleplate</b></div>
+  <div class="wrap">
+    <h1>You bought the plate. <em>Now you’ll use it.</em></h1>
+    <p class="lede">Short guided sessions for the vibration plate you already own. The level to set, where to stand, and a four-week plan.</p>
+    <a class="store" href="https://apps.apple.com/app/apple-store/id6841041960?pt=129540122&amp;ct=web_direct&amp;mt=8" data-pos="hero">
+      <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+      <span><small>Download on the</small><strong>App Store</strong></span>
+    </a>
+    <p class="fine">First session free · No account · For iPhone</p>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap">
+      <h2>Every session tells you exactly what to do.</h2>
+      <p class="sub">Set your plate to the number on screen, stand where the sand shows, and follow the coach.</p>
+      <div class="shots" aria-label="App screenshots">
+        <img src="img/01-any-plate.webp" alt="Works with any vibration plate" width="560" height="1217" loading="lazy">
+        <img src="img/02-level.webp" alt="Set your plate to 8: the level in big numbers" width="560" height="1217" loading="lazy">
+        <img src="img/04-coach.webp" alt="A coach for every move" width="560" height="1217" loading="lazy">
+        <img src="img/03-plan.webp" alt="Four weeks, planned" width="560" height="1217" loading="lazy">
+        <img src="img/05-moves.webp" alt="The move library" width="560" height="1217" loading="lazy">
+        <img src="img/06-progress.webp" alt="Your progress" width="560" height="1217" loading="lazy">
+      </div>
+      <p class="hint">Swipe to see more →</p>
+    </div>
+  </section>
+
+  <section id="why" style="padding-top:8px">
+    <div class="wrap">
+      <ul class="points">
+        <li data-n="1"><b>Fits your plate</b><span>See-saw, linear or 3D, any brand. Tell it your top level and timer once.</span></li>
+        <li data-n="2"><b>10 minutes a session</b><span>Three a week for four weeks. It starts gentle and builds up.</span></li>
+        <li data-n="3"><b>Adjusts to you</b><span>Say a session was too easy or too hard and the next one changes.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:8px">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Will it work with my plate?</summary><p>Yes. Pick your plate from the list, or type in its highest level and how long it runs before it switches off. Every session is fitted to that.</p></details>
+      <details><summary>What does it cost?</summary><p>Your first session is free, no card needed. Soleplate Plus unlocks the full plan and the move library; you'll see the price in the app before you choose.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. There's no sign-up and everything stays on your phone.</p></details>
+      <details><summary>Is it on Android?</summary><p>Right now Soleplate is on iPhone. An Android version is on the way.</p></details>
+    </div>
+  </section>
+
+  <section class="end" id="get">
+    <div class="wrap">
+      <h2>Your plate, with a plan.</h2>
+      <p class="lede">Try your first session tonight. It takes ten minutes.</p>
+      <a class="store" href="https://apps.apple.com/app/apple-store/id6841041960?pt=129540122&amp;ct=web_direct&amp;mt=8" data-pos="end">
+        <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+        <span><small>Download on the</small><strong>App Store</strong></span>
+      </a>
+      <p class="fine">Check with your doctor before starting a new exercise routine.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav><a href="privacy.html">Privacy</a><a href="support.html">Support</a><a href="terms.html">Terms</a></nav>
+    © 2026 Rokki Volkov · Auckland, New Zealand · <a href="mailto:hautelimited332@gmail.com">hautelimited332@gmail.com</a>
+  </div>
+</footer>
+
+<div class="bar" id="bar">
+  <img src="img/icon.png" alt="" width="44" height="44">
+  <div><b>Soleplate</b><small>First session free</small></div>
+  <a class="store-bar" href="https://apps.apple.com/app/apple-store/id6841041960?pt=129540122&amp;ct=web_direct&amp;mt=8" data-pos="bar">Get the app</a>
+</div>
+
+<script>
 (function(){
   var q=new URLSearchParams(location.search);
-  var src=(q.get('utm_source')||'direct').replace(/[^a-z0-9_]/gi,'').slice(0,12);
-  var ad=(q.get('utm_content')||'none').replace(/[^a-z0-9_]/gi,'').slice(0,26);
-  var ct=(src+'_'+ad).slice(0,40);
-  var url='https://apps.apple.com/app/apple-store/id6841041960?pt=129540122&ct='+encodeURIComponent(ct)+'&mt=8';
-  document.querySelectorAll('a.store-btn').forEach(function(a,i){
+  var src=(q.get('utm_source')||'web').replace(/[^a-z0-9_]/gi,'').slice(0,12);
+  var ad=(q.get('utm_content')||'direct').replace(/[^a-z0-9_]/gi,'').slice(0,26);
+  var url='https://apps.apple.com/app/apple-store/id6841041960?pt=129540122&ct='+encodeURIComponent((src+'_'+ad).slice(0,40))+'&mt=8';
+  document.querySelectorAll('a.store,a.store-bar').forEach(function(a){
     a.href=url;
     a.addEventListener('click',function(){
-      try{fbq('track','Lead',{content_name:'soleplate_app_store',ad:ad,button:i+1});
-          fbq('trackCustom','AppStoreClick',{ad:ad,source:src,button:i+1});}catch(e){}
+      try{fbq('track','Lead',{content_name:'soleplate_app_store',ad:ad,button:a.dataset.pos});
+          fbq('trackCustom','AppStoreClick',{ad:ad,source:src,button:a.dataset.pos});}catch(e){}
     });
   });
+  var bar=document.getElementById('bar'),hero=document.querySelector('.hero'),end=document.querySelector('.end');
+  if('IntersectionObserver' in window){
+    var hv=true,ev=false;
+    var upd=function(){bar.classList.toggle('on',!hv&&!ev)};
+    new IntersectionObserver(function(e){hv=e[0].isIntersecting;upd()},{threshold:.15}).observe(hero);
+    new IntersectionObserver(function(e){ev=e[0].isIntersecting;upd()},{threshold:.3}).observe(end);
+  }
 })();
-</script></body></html>
+</script>
+</body>
+</html>
