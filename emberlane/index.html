@@ -1359,7 +1359,7 @@ const HEROES={
  lyra:{id:'lyra',name:'Lyra',role:'Star Mage',tag:'Fragile caster with huge area damage.',c1:0x6b3fa0,c2:0x3b2a6b,aura:0xc9a2ff,hp:115,spd:6.2,as:1.15,auto:'bolt',dmgA:21,range:13,multi:'+1 arcane bolt',
   q:{n:'Frost Orb',cd:6,d:'Hurl an orb that freezes foes where it lands and ices the ground'},e:{n:'Blink',cd:5,d:'Teleport a short distance'},r:{n:'Constellation',cd:35,d:'For 6 s you tap foes as stars and glowing lines join them into a star sign. Then it ignites and a meteor drops on every star'}},
  brann:{id:'brann',name:'Brann',role:'Wild Ranger',tag:'Fast archer, piercing shots from range.',c1:0x3f7a3a,c2:0x6b4a2b,aura:0xffd27a,hp:130,spd:6.7,as:1.7,auto:'arrow',dmgA:15,range:15,multi:'+1 arrow per shot',
-  q:{n:'Volley',cd:5,d:'Fire a fan of 9 piercing arrows'},e:{n:'Roll & Snare',cd:5,d:'Dodge roll, shoot faster, and leave a snare that roots foes'},r:{n:'Spirit Hawk',cd:35,d:'A giant golden hawk circles you for 7 s, dives on the strongest foe, lifts it high and drops it into the pack'}},
+  q:{n:'Volley',cd:5,d:'Fire a fan of 9 piercing arrows'},e:{n:'Roll & Snare',cd:5,d:'Dodge roll, shoot faster, and leave a snare that roots foes'},r:{n:'Gale Piercer',cd:35,d:'A giant spirit bow forms in your hands and pulls the wind into one arrow. It tears through every foe in a long line inside a spiralling gale, then bursts into 12 seeker arrows'}},
  tova:{id:'tova',name:'Tova',role:'Storm Caller',tag:'Lightning that jumps from foe to foe.',c1:0x2a6f8f,c2:0xe8c860,aura:0x9fe8ff,hp:135,spd:6.3,as:1.2,auto:'chain',dmgA:19,range:12,multi:'+1 chain jump',locked:'tova',
   q:{n:'Ball Lightning',cd:7,d:'A crackling orb drifts forward zapping everything near it, then bursts'},e:{n:'Ride the Bolt',cd:6,d:'Lightning dash that shocks what it passes'},r:{n:'Eye of the Storm',cd:35,d:'A storm cloud spins over you for 7 s. You are the lightning rod: bolts arc from you into foes in a turning web while the cloud strikes the pack'}},
  rook:{id:'rook',name:'Rook',role:'Feral Shifter',tag:'Claw brawler who turns into a wolverine.',c1:0x8a5a2b,c2:0xc96a2b,aura:0xffa860,hp:165,spd:6.3,as:1.6,auto:'melee',dmgA:17,range:3,multi:'Wider claw swipe',
@@ -2338,7 +2338,7 @@ const VX=(()=>{
   arrow:{mk(o){const g=new THREE.Group(),gold=o.col===0xffd27a;g.add(mk(G.y,Tn(0x8a5a2b),[.028,.95,.028],[0,0,-.1],[PI/2,0,0]));g.add(mk(G.c,Tn(0xe6edf5),[.07,.22,.07],[0,0,.46],[PI/2,0,0]));
     for(const r of[0,PI/2])g.add(mk(G.p,sm('fl',()=>new THREE.MeshBasicMaterial({color:0xf6eddf,side:THREE.DoubleSide})),[.16,.22,1],[0,0,-.48],[0,PI/2,r]));
     const st=new THREE.Mesh(G.p,sm('stk'+(gold?1:0),()=>addM(gold?0xffc040:0xfff1c8,'streak',gold?1:.75)));st.scale.set(gold?.32:.2,gold?2.2:1.6,1);st.rotation.x=PI/2;st.position.z=gold?-1.3:-.95;g.add(st);
-    if(gold)g.add(sprS(0xffb030,'glow',.9));return g;},
+    if(gold){g.add(sprS(0xffb030,'glow',1.1));g.scale.setScalar(1.45);}return g;},
    tk(p){if(p.col===0xffd27a&&Math.random()<.7)gp(p.mx,p.my,p.mz,0xffe08a,{v:[rnd(-.3,.3),rnd(0,.6),rnd(-.3,.3)],du:.3,s:.35,s1:0});},
    hit(p,x,z){flare(x,1.1,z,1.1,p.col===0xffd27a?0xffd27a:0xfff1c8,.12);GP.burst(x,1.1,z,0xfff1c8,4,{sp:3,up:[1,3],s:.32,c2:0xffa040});}}
  };
@@ -3070,7 +3070,7 @@ function auto(t,echo){if(!echo)try{afShot(t);}catch(_){}if(WL.on&&!echo)WL.onAut
  else if(H.auto==='note'){HW.larkAuto(t,d,mark);}
  else if(H.auto==='thread'){HW.lisAuto(t,d,mark);}
  else if(H.auto==='clock'){const ts=nearestN(1+P.multi,H.range);ts.forEach(e=>fire(P.x,P.z,Math.atan2(e.x-P.x,e.z-P.z),19,d,{aoe:1.5*P.area,vk:'clock',from:'orb'}));AU.play('bolt');}
- else{const n=1+P.multi+(mark?2:0),a=Math.atan2(t.x-P.x,t.z-P.z);for(let i=0;i<n;i++)fire(P.x,P.z,a+(i-(n-1)/2)*.12,28,d,{type:'arrow',pierce:mark?4:1,from:'L',col:mark?0xffd27a:0});AU.play('arrow');}}
+ else{const n=1+P.multi+(mark?2:0),a=Math.atan2(t.x-P.x,t.z-P.z);for(let i=0;i<n;i++)fire(P.x,P.z,a+(i-(n-1)/2)*.12,28,d,{type:'arrow',pierce:mark?4:1,from:'L',col:(mark||H.id==='brann')?0xffd27a:0});AU.play('arrow');}}
 const dirOr=()=>S.moving?P.mdir:[Math.sin(P.face),Math.cos(P.face)];
 function blinkTo(dx,dz,dist){P.x=clamp(P.x+dx*dist,B0.x0,B0.x1);P.z=clamp(P.z+dz*dist,B0.z0,B0.z1);}
 function squash(sx,sy,dur){P.sq=[sx,sy];P.sqT=dur||.18;P.sqD=dur||.18;}
@@ -6174,7 +6174,7 @@ void main() {`;
       pinning every foe; then a root grows out of every arrow. All arrows = one instanced draw, all roots = one instanced draw. */
  const BR=(()=>{const SL=(n,v,r)=>AU.smp?AU.smp(n,v,r):false,GD=0xffcf5a,GL=0xfff2b0,GN=0x5aff8a,GC=[0x2a1404,0xe0a030,0xfff6d8],RC=[0x061a06,0x48c040,0xe0ffc8];
   const FB=(n,o,c)=>(typeof VF!=='undefined'&&VF.fb)?VF.fb(n,Object.assign({c:c||GC},o)):null;
-  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['br_hawk','br_roots'].forEach(VF.tex);['br_hawk','br_rain'].forEach(n=>AU.sload&&AU.sload(n));};
+  const pre=()=>{if(typeof VF!=='undefined'&&VF.tex)['br_roots'].forEach(VF.tex);['kz_draw','as_lance','kz_swipe1','kz_swipe2','kz_swipe3','kz_cut1','gr_crack','ash_charge'].forEach(n=>AU.sload&&AU.sload(n));};
   const KEEP=(x,z)=>typeof keep==='function'?keep(x,z):[x,z];
   let n=0,RN=0;
   /* ---------- geometry (built once) ---------- */
@@ -6218,120 +6218,113 @@ void main() {`;
    after(.3,()=>{if(S!==S0)return;if(rich)LK.glow(bx,1,bz,{s:2.6*m,c:GD,T:.25});sparks(bx,bz,GD,6,{sp:3,up:[1,3],sz:.12});});
    after(1.7,()=>{if(S!==S0)return;LK.burst(bx,.6,bz,4,{k:'leaf',c1:0x1f8a3a,c2:0x9aff9a,sp:3,up:1,g:7,sc:2.2,T:1.2});});}
   function hit(e,d){if(e.dead)return 0;e.flown=1;damage(e,d);if(e.dead){react(e);return 1;}e.flown=0;return 0;}
-  /* ---------- R: Spirit Hawk ---------- */
-  function mkHawk(){const grp=new THREE.Group(),DS=THREE.DoubleSide,mB=LK.mat({c1:0x4a2804,c2:0x8a5410,h:.5,gl:0,sp:.3,side:DS}),mW=LK.mat({c1:0xb26206,c2:0xf0a81e,h:.5,gl:.03,sp:.4,side:DS}),
-    mE=LK.mat({c1:0xffc83a,c2:0xfff0a0,h:.3,gl:.3,sp:.6,side:DS}),mK=LK.mat({c1:0x1c0d02,c2:0x3a1c04,h:.5,gl:0,sp:.1,side:DS}),mH=LK.mat({c1:0xe8c070,c2:0xfff0c0,h:.5,gl:.12,side:DS});
-   const part=(par,g,mt,sx,sy,sz,px,py,pz)=>{const m=new THREE.Mesh(g,mt);m.scale.set(sx,sy,sz);m.position.set(px,py,pz);par.add(m);return m;};
-   // body (dark brown-gold), pale head, dark beak
-   part(grp,LK.geo('orb'),mB,.62,.5,1.75,0,0,0);part(grp,LK.geo('orb'),mH,.44,.42,.5,0,.18,1.85);part(grp,bgeo(),mK,1,1,1,0,.12,2.5);
-   // fanned tail: 5 feathers, dark tips
-   for(let i=-2;i<=2;i++){const t=part(grp,LK.geo('blade'),i%2?mW:mB,1.9,2.9-Math.abs(i)*.25,1,i*.2,0,-1.25);t.rotation.set(-PI/2,0,-i*.3);
-    const d=part(grp,LK.geo('blade'),mK,1.5,.9,1,i*.2-Math.sin(i*.3)*2,.03,-1.25-Math.cos(i*.3)*2);d.rotation.set(-PI/2,0,-i*.3);}
-   // long narrow swept wings: shoulder -> inner (2.2) -> elbow -> outer (2.5) + 4 dark finger feathers; bright gold leading edge
-   const W=[];for(const s of[1,-1]){const sh=new THREE.Object3D();sh.position.set(s*.45,.1,.55);sh.scale.x=s;grp.add(sh);
-    part(sh,igeo(),mW,2.2,.14,1.15,0,0,-.2);part(sh,igeo(),mE,2.2,.17,.26,0,.01,.38);
-    const el=new THREE.Object3D();el.position.set(2.2,0,0);sh.add(el);const out=part(el,wgeo(),mW,2.5,1,1.15,0,0,-.2);
-    const le=part(el,igeo(),mE,2.1,.17,.24,0,.01,.3);le.rotation.y=.2;
-    for(let i=0;i<4;i++){const f=part(el,wgeo(),mK,1.5-i*.12,.7,.34,1.1+i*.38,-.02,-.3-i*.05);f.rotation.y=.95-i*.2;}
-    W.push({sh,el,out});}
-   grp.traverse(o=>{o.frustumCulled=false;o.userData.noOL=1;});grp.rotation.order='YXZ';
-   return{grp,W,mats:[mB,mW,mE,mK,mH]};}
-  function dense(x,z,R,not){const L=LK.foes(x,z,R);let b=null,bn=0;for(let i=0;i<L.length&&i<30;i++){const a=L[i];if(a===not)continue;let c=0;for(const o of L)if(o!==not&&Math.hypot(o.x-a.x,o.z-a.z)<3.2)c++;if(c>bn){bn=c;b=a;}}return b;}
-  function slash(x,z,yaw){const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=fz,rz=-fx;for(let i=-1;i<=1;i++){const cx=x+rx*i*.75,cz=z+rz*i*.75;LK.line(cx-fx*1.9,1.4,cz-fz*1.9,cx+fx*1.9,1,cz+fz*1.9,{c:i?GD:0xffffff,w:.5,T:.34,grow:.08});}}
-  function ult(){const T=7,K=Math.sqrt(P.area||1),S0=S,RO=5.5*K;AU.play('ult');SL('br_hawk',1)||AU.play('roar');addTrauma(.2);P.lxE=Math.max(P.lxE||0,S.t+.6);
-   LK.dark(P.x,P.z,9.5*K,T+.4,.45,{follow:1});LK.aura(T,GD);LK.floor('rune',P.x,P.z,RO,T,{c:GD,add:true,a:.55,spin:.3,follow:1,grow:.4,s0:.2});LK.ring(P.x,P.z,RO*1.2,{c:GD,T:.5});
-   const H=mkHawk(),grp=H.grp;world.add(grp);
-   const hk={x:P.x,z:P.z-RO,y:13,a:PI,yaw:PI/2,bank:0,pit:0,fold:0,st:'circle',t:0,tg:null,fl:0};let nd=.4,fe=.3,sh=.1,hs=0,gone=0;
-   LK.glow(hk.x,7,hk.z,{s:3.2,c:GD,T:.35,a:.6});LK.burst(hk.x,7,hk.z,14,{k:'leaf',c1:0xff9a1a,c2:0xfff2b0,sp:5,up:.5,g:4,sc:2.6,T:1.8});
-   const me=null;
-   const sm=new THREE.MeshBasicMaterial({map:LK.tex('dark'),transparent:true,opacity:.8,depthWrite:false}),sd=new THREE.Mesh(G.p,sm);sd.rotation.x=-PI/2;sd.userData.nb=1;sd.userData.noOL=1;sd.renderOrder=1;world.add(sd);
-   const TR=[LK.rope({w:.3,c:GD}),LK.rope({w:.22,c:GD}),LK.rope({w:.3,c:GD}),LK.rope({w:.22,c:GD})],HI=[[],[]],TAL=[LK.rope({w:.36,c:GL,kind:'chain'}),LK.rope({w:.36,c:GL,kind:'chain'})],V=new THREE.Vector3();TAL.forEach(r=>r.op(0));
-   const strike=e=>{const x=e.x,z=e.z;addTrauma(.2);if(!hs){hs=1;hitStop(.04);}AU.play('slam');LK.ring(x,z,2.6*K,{c:GD,T:.4});LK.glow(x,1.2,z,{s:2.8,c:GD,T:.22,a:.7});
-     LK.floor('crack',x,z,2.8*K,1.8,{c:0x20140a,a:.9,grow:.15,s0:.3,out:.6});LK.floor('star',x,z,1.8*K,.3,{c:GD,add:true,a:.9,grow:.12,s0:.3,out:.3});
-     LK.burst(x,.4,z,12,{k:'rock',c1:0x4a3824,c2:0xc8a878,sp:6,up:1.2,sc:1.5});LK.burst(x,1.2,z,6,{k:'leaf',c1:0xff9a1a,c2:0xfff2b0,sp:4,up:.8,g:5,sc:2.4});slash(x,z,hk.yaw);FB('br_hawk',{mode:'g',x,y:.12,z,s:7*K,dur:.7,loop:.7,fi:.05,fo:.5,op:1.2,gm:1.2,rot:hk.yaw+PI});
-     hit(e,130*pw('r'));for(const o of LK.foes(x,z,2.6*K)){if(o===e)continue;hit(o,60*pw('r'));if(!o.dead)stunS(o,.4);}};
-   const land=e=>{if(S!==S0||e.dead)return;const x=e.x,z=e.z;AU.play('slam');addTrauma(.25);LK.ring(x,z,2.8*K,{c:GD,T:.45});LK.glow(x,1,z,{s:3,c:GD,T:.25,a:.7});
-     LK.floor('crack',x,z,2.8*K,1.8,{c:0x20140a,a:.9,grow:.15,s0:.3,out:.6});LK.burst(x,.4,z,12,{k:'rock',c1:0x4a3824,c2:0xc8a878,sp:6.5,up:1.3,sc:1.5});BX.smoke(x,.3,z,4,1.5,0x5a4a2a,{a:.5,up:.5});
-     hit(e,150*pw('r'));for(const o of LK.foes(x,z,2.6*K)){if(o===e)continue;hit(o,90*pw('r'));if(!o.dead)stunS(o,.6);}};
-   fxAdd({dur:T+2.4,mesh:sd,own:sm,up(f,k,dt){dt=dt||.016;if(S!==S0||gone)return;const t=f.t,px=hk.x,pz=hk.z;nd-=dt;let flap=7,tb=0,tp=0,tf=0,ty=null;
-     if(hk.st==='circle'||hk.st==='mark'){hk.a+=1.6*dt;const tx=P.x+Math.sin(hk.a)*RO,tz=P.z+Math.cos(hk.a)*RO,q=Math.min(1,dt*4.5);hk.x+=(tx-hk.x)*q;hk.z+=(tz-hk.z)*q;hk.y+=(7-hk.y)*Math.min(1,dt*3.5);tb=-.44;
-      if(hk.st==='mark'){hk.t+=dt;tf=.55;const e=hk.tg;if(!e||e.dead){hk.st='circle';nd=.1;}else if(hk.t>=.32){hk.st='dive';hk.t=0;hk.ox=hk.x;hk.oz=hk.z;hk.oy=hk.y;SL('br_hawk',.8,rnd(1,1.15));LK.line(hk.x,hk.y,hk.z,e.x,1.5,e.z,{c:GL,w:.55,T:.4,grow:.24});}}
-      else{if(nd<=0&&t<T-1.75){let b=null,bh=0;for(const e of S.tg){if(e.dead||e.kind==='hero')continue;if(Math.hypot(e.x-P.x,e.z-P.z)>11*K)continue;const hp=e.hp*(BIG[e.type]?2:1);if(hp>bh){bh=hp;b=e;}}
-        if(b){hk.st='mark';hk.t=0;hk.tg=b;nd=1.6;LK.floor('ring',b.x,b.z,1.9,.75,{c:GD,add:true,a:1,grow:.3,s0:1.9,rot:0});LK.floor('ring',b.x,b.z,1.9,.75,{c:0xff7a1a,a:.9,grow:.3,s0:1.9,rot:0,y:.05});LK.paint(b,[2,1.5,.3],.7);}else nd=.25;}
-       if(t>=T-.55){hk.st='leave';hk.t=0;hk.lr=Math.hypot(hk.x-P.x,hk.z-P.z);}}}
-     else if(hk.st==='dive'){hk.t+=dt;const e=hk.tg,q=Math.min(1,hk.t/.26),u=q*q;hk.x=hk.ox+(e.x-hk.ox)*u;hk.z=hk.oz+(e.z-hk.oz)*u;hk.y=hk.oy+(1.9-hk.oy)*u;tf=1;tp=.85;ty=Math.atan2(e.x-hk.ox,e.z-hk.oz);
-      if(q>=1){const big=!!BIG[e.type]||e.kind!=='mob';hk.cx=hk.x;hk.cz=hk.z;hk.px=Math.sin(hk.yaw);hk.pz=Math.cos(hk.yaw);if(e.dead){hk.st='pull';hk.t=0;}else{strike(e);
-        if(e.dead){hk.st='pull';hk.t=0;}else if(big){hk.st='rake';hk.t=0;hk.rk=0;}
-        else{hk.st='carry';hk.t=0;const d=dense(P.x,P.z,11*K,e);let dx=d?d.x-e.x:Math.sin(hk.yaw),dz=d?d.z-e.z:Math.cos(hk.yaw);const L=Math.hypot(dx,dz)||1,go=d?Math.min(L,6):4;dx/=L;dz/=L;hk.cx=e.x;hk.cz=e.z;hk.dx=dx*go;hk.dz=dz*go;
-         let rel=null;LK.hold(e,1.12,(e,t2,k2,dt2)=>{if(t2<.7&&hk.st==='carry'){const g=Math.min(1,t2/.15);e.x=hk.x;e.z=hk.z+1.5*g;e.lky=Math.max(0,hk.y-4);e.lks=1+.3*g;e.lkrx=Math.sin(t2*15)*.4;e.rot=hk.yaw;rel=null;}
-           else{if(!rel)rel={y:e.lky||0,t:t2};const u2=Math.min(1,(t2-rel.t)/Math.max(.05,1.12-rel.t));e.lky=rel.y*(1-u2*u2);e.lks=1.3;e.lkrx=(e.lkrx||0)+dt2*11;}},land);}}}}
-     else if(hk.st==='pull'){hk.t+=dt;const q=easeOut(Math.min(1,hk.t/.18));hk.x=hk.cx+hk.px*4*q;hk.z=hk.cz+hk.pz*4*q;hk.y=1.9+4.6*q;flap=13;tp=-.4;ty=Math.atan2(hk.px,hk.pz);if(hk.t>=.22)hk.st='circle';}
-     else if(hk.st==='carry'){hk.t+=dt;const q=Math.min(1,hk.t/.7),qe=easeOut(q),c=KEEP(hk.cx+hk.dx*qe,hk.cz+hk.dz*qe-2.2*easeOut(Math.min(1,hk.t/.15)));hk.x=c[0];hk.z=c[1];hk.y=1.9+6.1*easeOut(Math.min(1,hk.t/.28));flap=13;tp=-.35;ty=Math.atan2(hk.dx,hk.dz);
-      const e=hk.tg;if(e&&!e.dead){for(let i=0;i<2;i++){const o=(i?-.35:.35);TAL[i].set(hk.x+Math.cos(hk.yaw)*o,hk.y-.3,hk.z-Math.sin(hk.yaw)*o,e.x+o*.5,(e.lky||0)+1.9,e.z);TAL[i].op(1);}}
-      if(q>=1||!e||e.dead){hk.st='circle';TAL.forEach(r=>r.op(0));if(e&&!e.dead)LK.line(e.x,hk.y-2,e.z,e.x,.3,e.z,{c:GD,w:.4,T:.45});}}
-     else if(hk.st==='rake'){hk.t+=dt;const e=hk.tg;flap=14;tp=.5;if(e&&!e.dead){hk.x=e.x;hk.z=e.z-2.6+.9*Math.abs(Math.sin(hk.t/.16*PI));hk.y=3.2+1.2*Math.abs(Math.cos(hk.t/.16*PI));ty=0;
-       while(hk.rk<3&&hk.t>=hk.rk*.16+.08){hk.rk++;slash(e.x,e.z,hk.yaw+hk.rk*1.1);LK.burst(e.x,1.2,e.z,5,{k:'shard',c1:0xff9a1a,c2:0xfff2b0,sp:5,sc:1.2,T:.9});LK.glow(e.x,1.5,e.z,{s:2.2,c:GD,T:.15,a:.7});addTrauma(.1);AU.play('hit');hit(e,60*pw('r'));if(e.dead)break;e.slow=Math.max(e.slow||0,1.2);}}
-      if(hk.t>.56||!e||e.dead)hk.st='circle';}
-     else if(hk.st==='leave'){hk.t+=dt;const q=Math.min(1,hk.t/.6);hk.a+=4.2*dt;const r=hk.lr*(1-.75*q);hk.x=P.x+Math.sin(hk.a)*r;hk.z=P.z+Math.cos(hk.a)*r;hk.y=7+7*q*q;flap=12;tp=-.5;tb=-.7;
-      if(q>=1){gone=1;LK.glow(hk.x,hk.y,hk.z,{s:3.5,c:GD,T:.35,a:.6});LK.burst(hk.x,hk.y,hk.z,30,{k:'leaf',c1:0xff9a1a,c2:0xfff2b0,sp:7,up:.6,g:5,sc:2.8,T:2});LK.burst(hk.x,hk.y,hk.z,12,{k:'shard',c1:0xff9a1a,c2:0xfff2b0,sp:9,up:.8,sc:1.3,T:1.2});
-       SL('br_hawk',.6,1.25);grp.visible=false;sd.visible=false;TR.forEach(r=>r.op(0));f.t=f.dur;return;}}
-     // heading, bank, pitch, wings
-     const mvx=hk.x-px,mvz=hk.z-pz;if(ty===null&&Math.hypot(mvx,mvz)>.004)ty=Math.atan2(mvx,mvz);if(ty!==null){const d=Math.atan2(Math.sin(ty-hk.yaw),Math.cos(ty-hk.yaw));hk.yaw+=d*Math.min(1,dt*12);}
-     const ql=Math.min(1,dt*10);hk.bank+=(tb-hk.bank)*ql;hk.pit+=(tp-hk.pit)*Math.min(1,dt*14);hk.fold+=(tf-hk.fold)*Math.min(1,dt*16);hk.fl+=dt*flap;
-     grp.position.set(hk.x,hk.y,hk.z);grp.rotation.set(hk.pit,hk.yaw,hk.bank);const fo=hk.fold,sa=(1-fo)*.32*Math.sin(hk.fl)-.9*fo,ea=(1-fo)*.3*Math.sin(hk.fl-.6)-.3*fo;
-     for(const w of H.W){w.sh.rotation.set(0,.1+.1*Math.sin(hk.fl+.5)*(1-fo)+.7*fo,sa);w.el.rotation.set(0,.32+.7*fo,ea);}
-     const fa=t<.25?t/.25:1;const s0=Math.min(1,t/.3);grp.scale.setScalar(.3+.7*easeOutBack(s0));
-     
-     sd.position.set(hk.x,.07,hk.z);const ss=1+hk.y*.05;sd.scale.set(10*ss*(1-.5*hk.fold),4.5*ss,1);sd.rotation.z=hk.yaw;sm.opacity=.8*fa*Math.max(.4,1-hk.y/26);
-     // wingtip trails
-     grp.updateMatrixWorld(true);for(let i=0;i<2;i++){H.W[i].out.localToWorld(V.set(1,0,0));const h=HI[i];h.unshift([V.x,V.y,V.z,t]);while(h.length>12)h.pop();const a=h[0],b=h[Math.min(h.length-1,4)],c=h[Math.min(h.length-1,9)];
-      TR[i*2].set(a[0],a[1],a[2],b[0],b[1],b[2]);TR[i*2].op(.4*fa);TR[i*2+1].set(b[0],b[1],b[2],c[0],c[1],c[2]);TR[i*2+1].op(.18*fa);}
-     // shed feathers + feather arrows on foes near him
-     sh-=dt;if(sh<=0){sh=.15;LK.burst(hk.x,hk.y-.3,hk.z,1,{k:'leaf',c1:0xff9a1a,c2:0xfff2b0,sp:1.2,up:.15,g:3,sc:2.6,T:1.7});}
-     fe-=dt;if(fe<=0&&hk.st!=='leave'&&hk.st!=='dive'){fe=.22;let o=null,c=0;for(const e of S.tg){if(e.dead||e.kind==='hero'||e===hk.tg)continue;if(Math.hypot(e.x-P.x,e.z-P.z)<9*K&&Math.random()<1/++c)o=e;}
-      if(o){const oo=o,ax=o.x+rnd(-.25,.25),az=o.z+rnd(-.25,.25);arrow(ax,az,{y0:hk.y-.6,ox:hk.x-ax,oz:hk.z-az,tf:.18,len:2.1,w:1.5,T:1.1});
-       after(.18,()=>{if(S!==S0||oo.dead)return;hit(oo,30*pw('r'));if(!oo.dead){stunS(oo,.3);LK.paint(oo,[1.5,1.2,.5],.3);}sparks(oo.x,oo.z,GD,4,{sp:2.5,up:[1,2.5],sz:.1});});}}},
-    end(){world.remove(grp);H.mats.forEach(m=>m.dispose());TR.forEach(r=>r.kill());TAL.forEach(r=>r.kill());}});}
-  /* ---------- F: Rain of the Wild (started on the first beat) ---------- */
-  function start(){const K=Math.sqrt(P.area||1),R=10*K,x0=P.x,z0=P.z,S0=S,T=3.6,TS=3.3,died=[];AU.play('arrow');addTrauma(.12);P.lxE=S.t+T;
-   LK.dark(x0,z0,R*1.3,T+.3,.6);LK.aura(T,GD);
-   const fh=(e,d)=>{const x=e.x,z=e.z;if(hit(e,d)){if(died.length<14)died.push([x,z]);return 1;}return 0;};
-   // 1) one fat arrow into the sky
-   LK.beam(x0,z0,{h:22,w:.85,c:GD,T:.6});LK.floor('star',x0,z0,3.4,.8,{c:GD,add:true,a:.95,grow:.2,s0:.3,out:.4});LK.ring(x0,z0,4.5,{c:GD,T:.4});
-   LK.prop(LK.geo('blade'),LK.mat({c1:0xff9a1a,c2:0xfff2b0,h:1,gl:.6}),.32,(m,t)=>{const q=Math.min(1,t/.3);m.position.set(x0,1.5+20*q,z0-q*2);m.scale.set(1.8,3.6,1.8);m.rotation.x=-.25;});
-   for(let i=0;i<8;i++)after(i*.03,()=>{if(S!==S0)return;gp(x0,1.5+i*1.6,z0,GL,{v:[0,18,0],du:.3,s:.6,s1:.1,dr:0,g:0});});
-   after(.3,()=>{if(S!==S0)return;LK.glow(x0,13,z0,{s:8,c:GL,T:.5});LK.glow(x0,13,z0,{s:17,c:GD,T:.6,a:.5});LK.burst(x0,13,z0,16,{k:'shard',c1:0xff9a1a,c2:0xfff2b0,sp:11,up:.3,sc:1.4,T:1});});
-   after(.45,()=>{if(S!==S0)return;SL('br_rain',1)||AU.play('arrow');});
-   // 2) THE WAVE: ~170 arrows, the front sweeps from the bottom of the field to the top
-   const DW=1.6,NAR=170,AR=[];
-   for(let i=0;i<NAR;i++){const dz=R-2*R*(i+Math.random())/NAR,hw=Math.sqrt(Math.max(0,R*R*1.08-dz*dz)),x=x0+rnd(-hw,hw),z=z0+dz,tl=.5+(R-dz)/(2*R)*DW;AR.push({x,z,tl});
-    arrow(x,z,{dl:tl-.22,tf:.22,y0:14,ox:rnd(-1,1),oz:-5,len:2.5,w:1.5,T:TS-tl+rnd(0,.12)});}
-   const bm=new THREE.MeshBasicMaterial({map:LK.tex('scorch'),color:0x0e0903,transparent:true,opacity:0,depthWrite:false}),bd=new THREE.Mesh(G.p,bm);bd.rotation.x=-PI/2;bd.userData.nb=1;bd.userData.noOL=1;bd.renderOrder=1;bd.frustumCulled=false;world.add(bd);
-   const fr=LK.rope({w:.9,c:GD}),fr2=LK.rope({w:.3,c:0xffffff});fr.op(0);fr2.op(0);let ai=0;const pin=new Map;
-   const pinFoe=(e,t)=>{const big=!!BIG[e.type],na=big?5:3,left=Math.max(.4,TS-t),m=big?2:1;pin.set(e,1);if(big)e.slow=Math.max(e.slow||0,left);else stunS(e,left);LK.paint(e,[1.4,1.1,.4],left);
-     decal(e.x,e.z,(e.r||.5)+.6,GD,'ringsoft',left,{a:.7});
-     for(let i=0;i<na;i++){arrow(e.x+rnd(-.4,.4)*m,e.z+rnd(-.4,.4)*m,{dl:i*.06,tf:.16,y0:12,ox:rnd(-1,1),oz:-4.5,len:2.6,w:1.7,T:left});
-      if(i<3)after(.16+i*.06,()=>{if(S!==S0||e.dead)return;sparks(e.x,e.z,GD,3,{sp:2.5,up:[1,2.5],sz:.1});fh(e,45*pw('r'));});}};
-   fxAdd({dur:.5+DW+.08,mesh:bd,own:bm,up(f,k,dt){if(S!==S0)return;const t=f.t;if(t<.5)return;const u=Math.min(1,(t-.5)/DW),dz=R-2*R*u,zf=z0+dz,hw=Math.sqrt(Math.max(.01,R*R*1.08-dz*dz)),a=u<.06?u/.06:u>.94?Math.max(0,(1-u)/.06):1;
-     bd.position.set(x0,.07,zf+1.6);bd.scale.set(hw*2.3,5.5,1);bm.opacity=.75*a;fr.set(x0-hw,.3,zf,x0+hw,.3,zf);fr.op(.9*a);fr2.set(x0-hw,.32,zf,x0+hw,.32,zf);fr2.op(a);
-     while(ai<NAR&&AR[ai].tl<=t){const q=AR[ai++];gp(q.x,.3,q.z,GL,{v:[rnd(-1,1),rnd(2,4),rnd(-1,1)],du:.35,s:.5,s1:.05,dr:1,g:6});gp(q.x,.2,q.z,0xc8a878,{v:[rnd(-1.5,1.5),rnd(1,2.5),rnd(-1.5,1.5)],du:.5,s:.45,s1:.9,dr:1,g:2});
-      if(ai%4===0)BX.smoke(q.x,.3,q.z,1,1.2,0x6a5638,{a:.4,up:.4});if(ai%3===0)LK.burst(q.x,.2,q.z,2,{k:'rock',c1:0x4a3824,c2:0xc8a878,sp:3.5,up:.8,sc:1,T:1});
-      if(ai%8===0)LK.line(q.x,14,q.z-5,q.x,.2,q.z,{c:GD,w:.32,T:.22});if(ai%7===0)AU.play('arrow');if(ai%15===0)AU.play('hit');if(ai%20===0)addTrauma(.05);}
-     for(const e of S.tg){if(e.dead||e.kind==='hero'||pin.has(e))continue;if(e.z<zf-(e.r||.5))continue;if(Math.hypot(e.x-x0,e.z-z0)>R*1.05+(e.r||.5))continue;pinFoe(e,t);}},
-    end(){fr.kill();fr2.kill();}});
-   // 4) ROOTS out of every arrow, as a wave outward from Brann
-   after(2.4,()=>{if(S!==S0)return;addTrauma(.5);hitStop(.08);AU.play('slam');
-    LK.floor('web',x0,z0,R*1.02,1.25,{c:0x2fae45,a:.9,grow:.45,s0:.08,out:.7});LK.floor('disc',x0,z0,R,1.2,{c:0x0e3a14,a:.5,grow:.45,s0:.08,out:.7,y:.055});LK.ring(x0,z0,R,{c:GN,T:.55});LK.glow(x0,1,z0,{s:7,c:GN,T:.4});
-    for(const q of AR){const d=Math.hypot(q.x-x0,q.z-z0),dl=Math.min(.5,d/R*.5);root(q.x+rnd(-.3,.3),q.z+rnd(-.3,.3),rnd(0,2*PI),rnd(.3,1.1),rnd(1.6,2.8),rnd(1.5,2.1),dl,.9-dl+rnd(0,.1));}
-    let nf=0;for(const e of pin.keys()){if(e.dead)continue;const d=Math.hypot(e.x-x0,e.z-z0),dl=Math.min(.5,d/R*.5),rr=(e.r||.5)+.6;
-     for(let i=0;i<3;i++){const a=i/3*2*PI+rnd(-.4,.4);root(e.x+Math.sin(a)*rr,e.z+Math.cos(a)*rr,a+PI,rnd(.8,1.1),rnd(1.8,2.4),1.8,dl+i*.04,.9-dl);}
-     if(nf++<8)FB('br_roots',{mode:'b',x:e.x,y:1.6,z:e.z,s:6.2,dur:1.1,fi:.04,fo:.35,op:1.2},RC);}
-    for(let j=0;j<5;j++){const q=AR[Math.floor(rnd(0,NAR))];FB('br_roots',{mode:'b',x:q.x,y:1.6,z:q.z,s:6.5,dur:1.1,fi:.04,fo:.35,op:1.2},RC);}
-    for(let j=0;j<6;j++){const q=AR[Math.floor(rnd(0,NAR))];after(Math.min(.5,Math.hypot(q.x-x0,q.z-z0)/R*.5),()=>{if(S!==S0)return;LK.burst(q.x,.8,q.z,10,{k:'leaf',c1:0x1f8a3a,c2:0x9aff9a,sp:5,up:1.3,g:7,sc:2.4,T:1.5});});}
-    for(const e of pin.keys()){if(e.dead)continue;fh(e,160*pw('r'));if(!e.dead){stunS(e,1.2);LK.paint(e,[.5,1.5,.6],1.2);}}});
-   // 5) everything sinks; flowers of light where foes died
-   after(TS,()=>{if(S!==S0)return;for(const d of died)LK.glow(d[0],1,d[1],{s:2.8,c:GN,T:.5});
-    for(let j=0;j<16;j++){const q=AR[Math.floor(rnd(0,NAR))];gp(q.x,.4,q.z,GN,{v:[0,rnd(1.5,3),0],du:.6,s:.5,s1:0,dr:1,g:0});}});}
+  /* ---------- Dec 9 br2 (Damian: "for brann completely change his ulti and super combo, ulti says he calls a hawk but he calls a
+     phoenix ... add immersive ultimate and super combo as flashy as possible"). No bird in either any more: both are pure archery.
+     R "Gale Piercer": a giant spirit bow forms flat on the field in front of him, the wind is sucked into one arrow (slow motion on
+       the last pull), then it tears down the densest line of foes inside a spiralling gale and bursts into 12 seeker arrows.
+     F "Wild Hunt Starfall": he leaps high above the field as the world turns gold, six comet arrows crash onto the biggest packs and
+       thorns erupt from each crater, then one giant arrow plunges into the hunt sigil, blasts every foe into the air and pins them. */
+  const BGN=0x9bea5a,GW=0xfff6d8;
+  // planted arrow: works with the lx4 helper arrow(x,z,dur,tilt) and the lx5 one arrow(x,z,{T,...})
+  const pinA=(x,z,T)=>arrow.length>=4?arrow(x,z,T):arrow(x,z,{T,tf:.1});
+  const am=(ms,c,tex,op)=>{const m=new THREE.MeshBasicMaterial({color:c,map:tex?vtex(tex):null,transparent:true,opacity:op??1,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});ms.push(m);return m;};
+  // a big glowing spirit arrow pointing +z (sc 1 = about 2.4 m long)
+  function bigArrow(ms,sc,col,tail){const g=new THREE.Group(),cm=col||GD;
+   const sh=new THREE.Mesh(G.y,am(ms,GW,null,1));sh.scale.set(.07*sc,1.7*sc,.07*sc);sh.rotation.x=PI/2;g.add(sh);
+   const hd=new THREE.Mesh(G.c,am(ms,0xffffff,null,1));hd.scale.set(.2*sc,.5*sc,.2*sc);hd.rotation.x=PI/2;hd.position.z=1.05*sc;g.add(hd);
+   for(const r of[0,PI/2]){const f=new THREE.Mesh(G.p,am(ms,BGN,null,.95));f.scale.set(.42*sc,.6*sc,1);f.rotation.set(0,PI/2,r);f.position.z=-.75*sc;g.add(f);}
+   const st=new THREE.Mesh(G.p,am(ms,cm,'streak',1));const tl=tail??3.2;if(tl>0){st.scale.set(1*sc,tl*sc,1);st.rotation.x=PI/2;st.position.z=-(tl/2+.5)*sc;g.add(st);}
+   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:vtex('glow'),color:cm,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));ms.push(gl.material);gl.scale.set(2.6*sc,2.6*sc,1);gl.position.z=.9*sc;g.add(gl);
+   return g;}
+  const foes=()=>S.tg.filter(e=>!e.dead&&e.kind!=='hero');
+  // slow motion that a hit-stop can't cut short: held by the effect's own update, released at the end
+  const slow=v=>{if(typeof NET!=='undefined'&&NET.on)return;TS=v;};
+  function bestAim(K){let best=P.face,bc=-1;const F=foes();for(const e of F){if(Math.hypot(e.x-P.x,e.z-P.z)>22*K)continue;const a=Math.atan2(e.x-P.x,e.z-P.z),dx=Math.sin(a),dz=Math.cos(a);let c=0;
+    for(const o of F){const ox=o.x-P.x,oz=o.z-P.z,al=ox*dx+oz*dz;if(al<0||al>30*K)continue;if(Math.abs(-ox*dz+oz*dx)<2.4*K)c+=BIG[o.type]?3:1;}if(c>bc){bc=c;best=a;}}return best;}
+  /* ---------- R: Gale Piercer ---------- */
+  function ult(){const K=Math.sqrt(P.area||1),S0=S,TD=.7,a=bestAim(K),dx=Math.sin(a),dz=Math.cos(a),L=30*K,Wd=2.4*K,SP=52,ms=[];
+   AU.play('ult');SL('kz_draw',.9,.75)||AU.play('arrow');addTrauma(.12);P.face=a;P.vface=a;P.root=Math.max(P.root||0,TD+.3);P.lxE=S.t+TD+.5;P.inv=Math.max(P.inv||0,TD+.4);
+   const bow=new THREE.Group(),R0=2.7;
+   const arc=new THREE.Mesh(new THREE.TorusGeometry(R0,.16,6,30,PI),am(ms,0xffe9a0,null,1));arc.rotation.x=PI/2;bow.add(arc);
+   const arc2=new THREE.Mesh(new THREE.TorusGeometry(R0,.55,6,30,PI),am(ms,BGN,'glow',.45));arc2.rotation.x=PI/2;bow.add(arc2);
+   const sm=am(ms,0xffffff,null,1),s1=new THREE.Mesh(G.b,sm),s2=new THREE.Mesh(G.b,sm);bow.add(s1,s2);
+   const na=bigArrow(ms,1.6,0,0);bow.add(na);const bx=P.x+dx*1.5,bz=P.z+dz*1.5;bow.position.set(bx,1.3,bz);bow.rotation.y=a;bow.scale.setScalar(.01);world.add(bow);
+   const str=pull=>{for(const[s,sx]of[[s1,R0],[s2,-R0]]){const vx=-sx,vz=-pull;s.position.set(sx+vx/2,0,vz/2);s.scale.set(.05,.05,Math.hypot(vx,vz));s.rotation.y=Math.atan2(vx,vz);}};
+   const fa=bigArrow(ms,2.3);fa.visible=false;fa.rotation.y=a;world.add(fa);
+   const RG=[];let fired=0,dist=0,nextR=0,burst=0;const hitS=new Set;
+   const ring=(x,z)=>{const m=am(ms,RG.length%2?BGN:GD,null,.9),r=new THREE.Mesh(new THREE.TorusGeometry(1,.07,5,26),m);r.position.set(x,1.3,z);r.rotation.y=a;r.scale.setScalar(.9*K);world.add(r);RG.push({r,m,t:0,s:rnd(-1,1)<0?-1:1});};
+   const tg=new THREE.Mesh(G.p,am(ms,GD,'ringsoft',.0));tg.rotation.x=-PI/2;tg.scale.set(14,14,1);tg.position.set(bx,.06,bz);world.add(tg);
+   fxAdd({dur:TD+L/SP+1.1,mesh:O3(),up(f,k,dt){dt=dt||.016;if(S!==S0)return;const t=f.t;
+     if(t<TD){const u=t/TD,e=1-Math.pow(1-Math.min(1,u*1.6),3);bow.scale.setScalar(Math.max(.01,e));const pull=.2+2*u*u;str(pull);na.position.z=-pull+.9*1.6;
+      arc.material.opacity=.75+.25*Math.sin(t*40);tg.material.opacity=.3*u;tg.scale.set(14*(1-u)+2,14*(1-u)+2,1);
+      if(Math.random()<.6){const q=rnd(0,2*PI),r=rnd(5,8);const px=bx+Math.sin(q)*r,pz=bz+Math.cos(q)*r;gp(px,rnd(.6,2),pz,Math.random()<.5?BGN:GL,{v:[(bx-px)*2.6,0,(bz-pz)*2.6],du:.28,s:.16,s1:.02,dr:0,g:0});}
+      if(u>.72)slow(.55);if(Math.random()<.3)sparks(P.x,P.z,GD,2,{sp:2,up:[1,3],sz:.1});}
+     else if(!fired){fired=1;slow(1);world.remove(bow);world.remove(tg);hitStop(.06);addTrauma(.6);SL('as_lance',1)||AU.play('boom');SL('kz_swipe2',.9,.7);
+      flare(bx,1.3,bz,6,GW,.25);shock(bx,bz,3.5*K,GD,.35);GP.burst(bx,1.3,bz,GL,24,{sp:7,up:[0,3],s:.5,g:0});fa.visible=true;}
+     if(fired&&!burst){const d0=dist;dist=Math.min(L,(t-TD)*SP);const fx=bx+dx*dist,fz=bz+dz*dist;fa.position.set(fx,1.3,fz);
+      while(nextR<dist){ring(bx+dx*nextR,bz+dz*nextR);nextR+=1.5;}
+      for(let i=0;i<6;i++){const s=rnd(0,dist),q=t*18+s*1.3+i,ox=Math.cos(q)*1.3*K,oy=Math.sin(q)*1.1;gp(bx+dx*s+dz*ox,1.3+oy,bz+dz*s-dx*ox,i%2?BGN:GL,{v:[dx*6,0,dz*6],du:.35,s:.28,s1:.05,dr:0,g:0});}
+      for(const e of foes()){if(hitS.has(e))continue;const ex=e.x-bx,ez=e.z-bz,al=ex*dx+ez*dz;if(al<d0-1||al>dist+1)continue;const sd=-ex*dz+ez*dx;if(Math.abs(sd)>Wd+(e.r||.5))continue;
+       hitS.add(e);const big=!!BIG[e.type];flare(e.x,1.3,e.z,2.6,GW,.14);sparks(e.x,e.z,GD,6,{sp:5,up:[2,5],sz:.13});
+       if(!hit(e,(big?260:170)*pw('r'))){stunS(e,1.1);if(!big)VF.toss(e,.9,e.x-dz*Math.sign(sd||1)*3,e.z+dx*Math.sign(sd||1)*3,4);pinA(e.x+rnd(-.3,.3),e.z+rnd(-.3,.3),1.6);}
+       if(hitS.size%3===1)hitStop(.03);}
+      if(dist>=L){burst=1;fa.visible=false;addTrauma(.35);SL('kz_cut1',1,.7)||AU.play('slam');flare(fx,1.3,fz,5,GD,.25);shock(fx,fz,3.2*K,BGN,.35);GP.burst(fx,1.3,fz,GL,30,{sp:8,up:[1,5],s:.45,g:0});
+       const near=foes().sort((p,q)=>Math.hypot(p.x-fx,p.z-fz)-Math.hypot(q.x-fx,q.z-fz)).slice(0,12);
+       for(let i=0;i<12;i++){const e=near[i%Math.max(1,near.length)];const ang=e?Math.atan2(e.x-fx,e.z-fz):i/12*2*PI;fire(fx,fz,ang+(e?0:0),30,60*pw('r'),{type:'arrow',pierce:2,col:GD});}}}
+     for(let i=RG.length-1;i>=0;i--){const o=RG[i];o.t+=dt;const u=o.t/.55;if(u>=1){world.remove(o.r);o.r.geometry.dispose();RG.splice(i,1);continue;}o.r.scale.setScalar((.9+1.8*u)*K);o.r.rotation.z+=o.s*dt*9;o.m.opacity=.9*(1-u);}},
+    end(){slow(1);world.remove(bow);world.remove(fa);world.remove(tg);RG.forEach(o=>{world.remove(o.r);o.r.geometry.dispose();});arc.geometry.dispose();arc2.geometry.dispose();ms.forEach(m=>m.dispose());}});}
+  /* ---------- F: Wild Hunt Starfall (started on the first beat) ---------- */
+  function overlayF(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:none;mix-blend-mode:screen;'+
+     'background:radial-gradient(ellipse at 50% 40%,rgba(255,214,120,.0) 30%,rgba(255,190,70,.22) 62%,rgba(120,70,0,.55) 100%)';
+   const rays=document.createElement('div');rays.style.cssText='position:absolute;left:50%;top:38%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;opacity:.55;'+
+     'background:repeating-conic-gradient(from 0deg,rgba(255,236,170,.0) 0deg 7deg,rgba(255,226,150,.38) 9deg 11deg,rgba(255,236,170,0) 13deg 22deg);'+
+     '-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 18%,transparent 55%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 18%,transparent 55%)';
+   const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#fff8e0;opacity:0';d.append(rays,fl);document.body.appendChild(d);return{d,rays,fl};}
+  function start(){const K=Math.sqrt(P.area||1),R=11*K,x0=P.x,z0=P.z,S0=S,TA=.55,TC=.75,TV=2.45,TB=3.25,TE=4.1,PY=7,ms=[];
+   AU.play('ult');SL('kz_draw',1,.6)||AU.play('arrow');addTrauma(.25);P.lxE=S.t+TE+.2;P.inv=Math.max(P.inv||0,TE+.2);P.root=Math.max(P.root||0,TE);P.hop=1;
+   S.scWin=Math.max(S.scWin||0,S.t+TE+.2);const cx0=S.cx||1;const O=overlayF();
+   shock(x0,z0,3*K,GD,.35);BX.smoke(x0,.3,z0,8,1.6,0x6a5a3a,{a:.5,up:1.2});GP.burst(x0,.4,z0,GL,20,{sp:6,up:[2,8],s:.45,g:-3});
+   // the hunt sigil under the whole field
+   decal(x0,z0,R,GD,'rune',TE,{a:.6,spin:.4,hold:1});decal(x0,z0,R*.62,BGN,'rune',TE,{a:.45,spin:-.7,hold:1});
+   // pick six comet targets: the densest spots, big foes count triple
+   const F0=foes().filter(e=>Math.hypot(e.x-x0,e.z-z0)<R);const pts=[];
+   for(let n=0;n<6;n++){let b=null,bc=-1;for(const e of F0){if(pts.some(p=>Math.hypot(p[0]-e.x,p[1]-e.z)<3.2))continue;let c=0;for(const o of F0)if(Math.hypot(o.x-e.x,o.z-e.z)<3)c+=BIG[o.type]?3:1;if(c>bc){bc=c;b=e;}}
+    if(b)pts.push([b.x,b.z]);else{const q=n/6*2*PI+rnd(-.3,.3),r=rnd(3,R*.8);pts.push([x0+Math.sin(q)*r,z0+Math.cos(q)*r]);}}
+   const CM=[],TH=[];let ci=0,big=null,bigF=0,landed=0;
+   const comet=(tx,tz)=>{const g=bigArrow(ms,1.6);const sx=P.x,sz=P.z,sy=PY+1.6;g.position.set(sx,sy,sz);world.add(g);CM.push({g,sx,sy,sz,tx,tz,t:0,T:.32});SL('kz_swipe'+(1+ci%3),.8,rnd(.8,1));flare(sx,sy,sz,3,GW,.15);};
+   const thorns=(x,z,r)=>{for(let i=0;i<9;i++){const q=i/9*2*PI+rnd(-.2,.2),d=rnd(.4,r),m=new THREE.Mesh(G.c,new THREE.MeshLambertMaterial({color:i%3?0x3f8a2a:0x6bd43a}));ms.push(m.material);
+     m.position.set(x+Math.sin(q)*d,0,z+Math.cos(q)*d);m.rotation.set(rnd(-.35,.35),0,rnd(-.35,.35));m.scale.set(.25,.01,.25);world.add(m);TH.push({m,t:0,h:rnd(1.2,2.4)});}};
+   const impact=(x,z,last)=>{const r=(last?R:3.2*K);addTrauma(last?.9:.4);hitStop(last?.12:.05);flare(x,1,z,last?12:4.5,last?GW:GD,last?.4:.22);shock(x,z,r,last?BGN:GD,last?.6:.35);
+     shock(x,z,r*.6,GW,.3);BX.smoke(x,.3,z,last?18:7,last?3:1.6,0x5a4a2a,{a:.5,up:1});GP.burst(x,.5,z,GL,last?60:22,{sp:last?12:7,up:[3,last?12:7],s:.5,g:-4});
+     decal(x,z,last?3.4:1.8,0x1a0e04,'disc',3,{a:.6});if(last){pillar(x,z,2.4,14,GD,.7);pillar(x,z,1.2,16,GW,.5);}
+     SL(last?'as_lance':'gr_crack',last?1:.8,last?.7:rnd(.95,1.1))||AU.play(last?'boom':'slam');
+     for(const e of foes()){const d=Math.hypot(e.x-x,e.z-z);if(d>r+(e.r||.5))continue;const bg=!!BIG[e.type];
+      if(last){if(!hit(e,(bg?320:220)*pw('r'))){stunS(e,1.4);if(!bg)VF.toss(e,1,x,z,5);after(.9,()=>{if(!e.dead&&S===S0){pinA(e.x,e.z,2.2);decal(e.x,e.z,(e.r||.5)+.4,GD,'ringsoft',1.6,{a:.6});}});}}
+      else{if(!hit(e,(bg?130:80)*pw('r'))){stunS(e,1.2);pinA(e.x+rnd(-.3,.3),e.z+rnd(-.3,.3),2);}}}
+     thorns(x,z,last?R*.7:2.6*K);if(last)for(let i=0;i<10;i++){const q=rnd(0,2*PI),r2=rnd(2,R);thorns(x0+Math.sin(q)*r2,z0+Math.cos(q)*r2,1.6);}};
+   fxAdd({dur:TE+.6,mesh:O3(),up(f,k,dt){dt=dt||.016;if(S!==S0)return;const t=f.t;
+     // the leap: up fast, hang at the top for the volley, plunge back down after the final arrow
+     const y=t<TA?PY*(1-Math.pow(1-t/TA,3)):t<TB+.15?PY+Math.sin(t*3)*.15:Math.max(0,PY*(1-Math.pow((t-TB-.15)/(TE-TB-.4),2)));
+     if(hero)hero.position.y=y;if(t<TE)S.cx=cx0+(1.22-cx0)*Math.min(1,t/.5)*(t>TE-.5?Math.max(0,(TE-t)/.5):1);
+     if(t<TA&&Math.random()<.9)gp(P.x+rnd(-.3,.3),y+.6,P.z+rnd(-.3,.3),Math.random()<.5?GD:BGN,{v:[rnd(-.5,.5),-rnd(3,6),rnd(-.5,.5)],du:.5,s:.4,s1:.05,dr:0,g:0});
+     // the golden world
+     const ov=t<.35?t/.35:t>TE-.5?Math.max(0,(TE-t)/.5):1;O.d.style.opacity=ov;O.rays.style.transform='rotate('+(t*14)+'deg) scale('+(1+.05*Math.sin(t*3))+')';
+     if(t>TA&&t<TB)slow(.72);else if(t>=TB)slow(1);
+     // six comets, one every ~0.27 s
+     if(t>TC&&ci<6&&t>TC+ci*.27){const p=pts[ci];ci++;comet(p[0],p[1]);}
+     for(let i=CM.length-1;i>=0;i--){const c=CM[i];c.t+=dt;const u=Math.min(1,c.t/c.T),e=u*u,x=c.sx+(c.tx-c.sx)*e,z=c.sz+(c.tz-c.sz)*e,yy=c.sy*(1-e)+.6*e;c.g.position.set(x,yy,z);
+      c.g.lookAt(c.tx,0,c.tz);if(Math.random()<.9)gp(x,yy,z,GL,{v:[0,0,0],du:.25,s:.6,s1:.05,dr:0,g:0});
+      if(u>=1){world.remove(c.g);CM.splice(i,1);impact(c.tx,c.tz,0);}}
+     // the final arrow forms above him, pulls the light in, then plunges into the sigil
+     if(t>TV&&!big){big=bigArrow(ms,4.2);big.position.set(P.x,PY+6,P.z);big.rotation.x=PI/2;big.scale.setScalar(.01);world.add(big);SL('ash_charge',.9,1.1)||AU.play('ult');}
+     if(big&&!bigF){const u=Math.min(1,(t-TV)/(TB-TV));big.scale.setScalar(Math.max(.01,1-Math.pow(1-u,3)));big.position.set(P.x,PY+6+u*.6,P.z);big.rotation.z+=dt*6;addTrauma(.02);
+      for(let i=0;i<5;i++){const q=rnd(0,2*PI),r=rnd(5,10),px=P.x+Math.sin(q)*r,pz=P.z+Math.cos(q)*r,py=PY+rnd(-3,5);gp(px,py,pz,i%2?BGN:GL,{v:[(P.x-px)*3.2,(PY+6-py)*3.2,(P.z-pz)*3.2],du:.3,s:.35,s1:.05,dr:0,g:0});}
+      if(t>=TB){bigF=t;SL('kz_swipe3',1,.6);}}
+     if(bigF&&!landed){const u=Math.min(1,(t-bigF)/.16);big.position.set(P.x+(x0-P.x)*u,PY+6.6-(PY+6.6)*u*u,P.z+(z0-P.z)*u);big.rotation.z+=dt*20;
+      if(u>=1){landed=1;world.remove(big);O.fl.style.opacity=.85;setTimeout(()=>{O.fl.style.transition='opacity .5s';O.fl.style.opacity=0;},70);impact(x0,z0,1);}}
+     for(let i=TH.length-1;i>=0;i--){const o=TH[i];o.t+=dt;const u=o.t;const sy=u<.12?u/.12:u<1.1?1:Math.max(0,1-(u-1.1)/.4);if(u>1.5){world.remove(o.m);TH.splice(i,1);continue;}o.m.scale.set(.25,o.h*Math.max(.01,sy),.25);o.m.position.y=o.h*sy*.5;}},
+    end(){slow(1);if(hero)hero.position.y=0;P.hop=0;S.cx=cx0;O.d.remove();CM.forEach(c=>world.remove(c.g));TH.forEach(o=>world.remove(o.m));if(big)world.remove(big);ms.forEach(m=>m.dispose());
+     if(S===S0){shock(P.x,P.z,2.4*K,GD,.3);BX.smoke(P.x,.3,P.z,6,1.4,0x6a5a3a,{a:.5,up:.8});addTrauma(.2);}}});}
   const reset=()=>{n=0;};function beat(){if(n++===0)start();}function fin(){}
   return{reset,beat,fin,ult,pre};})();
  LXM.brann=BR;
@@ -9422,7 +9415,7 @@ var SC=(()=>{
  const PRICE=800,CD=60;
  const D={kael:['Thousand Edge','You dash a star through the pack, every cut hangs in the air and freezes what it touched, then all the lines snap and the foes slide apart in halves'],
   lyra:['Collapse of Heaven','A galaxy opens on the ground and every foe floats up weightless, then stars are pulled down one by one and slam them back into the floor'],
-  brann:['Rain of the Wild','One arrow into the sky splits into hundreds that rain in a wave across the field, pinning every foe. Then roots burst out of every arrow'],
+  brann:['Wild Hunt Starfall','You leap high above the field as the world turns gold. Six comet arrows crash onto the biggest packs and thorns erupt from every crater, then one giant arrow plunges into the hunt sigil, blasts every foe into the air and pins them where they fall'],
   tova:['Thunder God\'s Net','Lightning strings every foe into one web, a giant bolt hits the centre and the charge races through the web. The dead are left as ash statues that crumble'],
   rook:['Feral Frenzy','You become a blur ricocheting between foes, every hit leaves a claw mark in the air, then one giant claw mark rips across the whole field'],
   seren:['Abyssal Tide','A dome of ocean rises around you and every foe inside floats up in a bubble. A giant spirit whale swims through and swallows them, then the sea crashes down and heals you to full'],
