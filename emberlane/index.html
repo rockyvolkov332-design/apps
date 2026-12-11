@@ -1012,7 +1012,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs4+ko1+drg6+lx4+ko2+lx5+kz5+af1+kz6+mv2+qe1+ui1+px4+ui3+pf1+drg7+ig1+kz7',NETV=4;
+const BUILD='2026-12-08-vs4+ko1+drg6+lx4+ko2+lx5+kz5+af1+kz6+mv2+qe1+ui1+px4+ui3+pf1+drg7+ig1+kz7+sv1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1100,7 +1100,7 @@ const fCost=f=>f.cost*(rk(f.id)+1);
 /* ---------- audio: synthesized SFX on buses, adaptive 3-layer music ---------- */
 const AU=(()=>{
  let ctx=null,master,sfxBus,musBus,duck,noiseBuf,layers={},nextT=0,step=0,timer=0,intensity=0,boss=false;
- const last={};let voices=0;
+ const last={};let voices=0;let PM=1,VM=1;const lastP={},TUNED={note:1,chord:1,gem:1,level:1,win:1,lose:1,chest:1,evo:1,buy:1,ui:1,ready:1,horn:1,beat:1,nope:1};function vary(n,lo,hi){let p,i=0;do{p=lo+Math.random()*(hi-lo);}while(lastP[n]&&Math.abs(p-lastP[n])<(hi-lo)*.2&&++i<8);lastP[n]=p;return p;}
  const toGain=v=>v*v; // slider is perceptual: square it, 0 mutes
  function init(){if(ctx){if(ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>{});return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
@@ -1113,8 +1113,8 @@ const AU=(()=>{
  function vol(){if(!ctx)return;sfxBus.gain.value=toGain(SET.sfx);musBus.gain.value=toGain(SET.mus)*.55;}
  function ok(name,gap){if(!ctx||SET.sfx<=0||voices>28)return false;const t=ctx.currentTime;if(last[name]&&t-last[name]<gap)return false;last[name]=t;return true;}
  function env(g,t,a,dur,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur);}
- function tone(type,f0,f1,dur,v,out,t){t=t||ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);env(g,t,.005,dur,v);o.connect(g);g.connect(out||sfxBus);o.start(t);o.stop(t+dur+.02);voices++;o.onended=()=>voices--;}
- function noise(dur,v,ft,f0,f1,q,out,t){t=t||ctx.currentTime;const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;s.loop=true;f.type=ft;f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,.004,dur,v);s.connect(f);f.connect(g);g.connect(out||sfxBus);s.start(t,Math.random()*.5);s.stop(t+dur+.02);voices++;s.onended=()=>voices--;}
+ function tone(type,f0,f1,dur,v,out,t){f0*=PM;f1*=PM;v*=VM;t=t||ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);env(g,t,.005,dur,v);o.connect(g);g.connect(out||sfxBus);o.start(t);o.stop(t+dur+.02);voices++;o.onended=()=>voices--;}
+ function noise(dur,v,ft,f0,f1,q,out,t){f0*=PM;f1*=PM;v*=VM;t=t||ctx.currentTime;const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;s.loop=true;f.type=ft;f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,.004,dur,v);s.connect(f);f.connect(g);g.connect(out||sfxBus);s.start(t,Math.random()*.5);s.stop(t+dur+.02);voices++;s.onended=()=>voices--;}
  const pv=()=>rnd(.93,1.07);
  let combo=0,comboT=0;const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
  const S={
@@ -1168,8 +1168,8 @@ const AU=(()=>{
    nextT+=SPB;step++;}
   const t=ctx.currentTime;layers.hat.gain.setTargetAtTime(intensity>.22||boss?.5:0,t,.8);layers.arp.gain.setTargetAtTime(boss||intensity>.75?.45:0,t,1.2);}
  const SB={},SQ=new Set();function sload(n){if(!ctx){SQ.add(n);return;}if(SB[n])return;SB[n]=1;fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,x)=>ctx.decodeAudioData(b,y,x))).then(d=>{SB[n]=d;}).catch(()=>{SB[n]=0;});}
- function smp(n,v,r){if(!ctx||SET.sfx<=0)return false;const b=SB[n];if(!b||b===1){sload(n);return false;}if(voices>28)return true;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=r||1;g.gain.value=v==null?1:v;s.connect(g);g.connect(sfxBus);voices++;s.onended=()=>{voices--;};s.start();return true;}
- return{init,vol,sload,smp,play:(n,a)=>{if(ctx&&S[n])S[n](a);},setMood(i,b){intensity=i;boss=b;},duck(on){if(ctx)duck.gain.setTargetAtTime(on?.3:1,ctx.currentTime,.15);},get ctx(){return ctx}};
+ function smp(n,v,r){if(!ctx||SET.sfx<=0)return false;const b=SB[n];if(!b||b===1){sload(n);return false;}if(voices>28)return true;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;const w=b.duration>2.5?.03:b.duration>1.2?.06:.1;s.playbackRate.value=(r||1)*vary('s:'+n,1-w,1+w);g.gain.value=(v==null?1:v)*(.86+Math.random()*.14);s.connect(g);g.connect(sfxBus);voices++;s.onended=()=>{voices--;};s.start();return true;}
+ return{init,vol,sload,smp,play:(n,a)=>{if(ctx&&S[n]){if(!TUNED[n]){PM=vary(n,.87,1.14);VM=.84+Math.random()*.16;}try{S[n](a);}finally{PM=1;VM=1;}}},setMood(i,b){intensity=i;boss=b;},duck(on){if(ctx)duck.gain.setTargetAtTime(on?.3:1,ctx.currentTime,.15);},get ctx(){return ctx}};
 })();
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>AU.init(),{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.ctx)AU.init();});
 
