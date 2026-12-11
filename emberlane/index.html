@@ -1012,7 +1012,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs4+ko1+drg6+lx4+ko2+lx5+kz5+af1+kz6+mv2+qe1+ui1+px4+ui3+pf1+drg7+ig1+kz7+sv1',NETV=4;
+const BUILD='2026-12-08-vs4+ko1+drg6+lx4+ko2+lx5+kz5+af1+kz6+mv2+qe1+ui1+px4+ui3+pf1+drg7+ig1+kz7+sv1+fit1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -1181,7 +1181,7 @@ const cam=new THREE.PerspectiveCamera(50,1,.1,200);
 const numC=$('#nums'),nctx=numC.getContext('2d');let VW=1,VH=1,DPR=1;
 let camH=21,camZ=15,camK0=1;
 // camK0: how close the camera starts on a new player's first runs (phones .68, tablets .82; eases out to 1 at 40-55 s)
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const a=w/h;camH=a<.8?36:a<1.2?27:21;camZ=a<.8?22:a<1.2?18:15;camK0=a<.8?.68:a<1.2?.82:1;const dist=Math.hypot(camH,camZ);scene.fog.near=dist-4;scene.fog.far=dist+36;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const a=w/h;camH=a<.8?36:a<1.2?27:21;camZ=a<.8?22:a<1.2?18:15;camLA=a>1.5?3.2:0;camK0=a<.8?.68:a<1.2?.82:1;const dist=Math.hypot(camH,camZ);scene.fog.near=dist-4;scene.fog.far=dist+36;
  VW=w;VH=h;DPR=Math.min(devicePixelRatio,2);numC.width=w*DPR;numC.height=h*DPR;}
 new ResizeObserver(resize).observe(stage);resize();
 const hemi=new THREE.HemisphereLight(0xffeedd,0x35285a,.66);scene.add(hemi);
@@ -11769,8 +11769,8 @@ function update(dt){
 }
 /* camera: base follows the hero; trauma^2 shake is added on top, in real time, never fed back into the follow */
 const camBase=new THREE.Vector3(),camV=new THREE.Vector3();
-function camera(dt){if(!P)return;let ck=1;if(S&&S.close&&camK0<1){let u=Math.min(1,Math.max(0,(S.t-40)/15));u=u*u*(3-2*u);ck=camK0+(1-camK0)*u;}
- if(S&&S.cx)ck*=S.cx;camV.set(P.x+(S&&S.clx||0),camH*ck,P.z+camZ*ck+(S&&S.clz||0));camBase.lerp(camV,1-Math.exp(-7*dt));
+var camLA;function camera(dt){if(!P)return;let ck=1;if(S&&S.close&&camK0<1){let u=Math.min(1,Math.max(0,(S.t-40)/15));u=u*u*(3-2*u);ck=camK0+(1-camK0)*u;}
+ if(S&&S.cx)ck*=S.cx;camV.set(P.x+(S&&S.clx||0),camH*ck,P.z+camZ*ck+(S&&S.clz||0)-(camLA||0));camBase.lerp(camV,1-Math.exp(-7*dt));
  S.trauma=Math.max(0,S.trauma-1.3*dt);const sh=S.trauma*S.trauma*SET.shake;S.shT+=dt*30;
  cam.position.set(camBase.x+1.1*sh*Math.sin(S.shT*1.7),camBase.y+.8*sh*Math.sin(S.shT*2.3),camBase.z+.6*sh*Math.sin(S.shT*1.3));
  BD.cam(camBase.x,0,camBase.z-camZ*ck-1.5,dt);BX.cam(camBase.x,0,camBase.z-camZ*ck-1.5,dt);cam.lookAt(camBase.x,0,camBase.z-camZ*ck-1.5);if(sh)cam.rotateZ(.035*sh*Math.sin(S.shT*1.1));CIN.cam(dt);}
@@ -12998,6 +12998,152 @@ const fl=$('#forgeList');fl&&fl.addEventListener('click',e=>{const b=e.target.cl
   const f=m?(/^Stand/.test(t)?+m[1]:100-+m[1]):100;if(f!==lf){if(lf>=0&&f<lf){ob.classList.remove('hit');void ob.offsetWidth;ob.classList.add('hit');}lf=f;of.style.setProperty('--f',Math.max(0,Math.min(100,f))+'%');}
   const c=D.querySelector('#goals .chip.g.now'),k=c&&c.getAttribute('data-u1i'),v='var('+(IC[k]||'--i-tower')+')';if(oi.style.getPropertyValue('--gi')!==v)oi.style.setProperty('--gi',v);}
  MO(gn,gs,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+})();
+</script>
+<style id="fit1">/* fit1: every screen fits the phone with no scrolling, portrait and landscape */
+html,body{overflow:hidden!important;overscroll-behavior:none;height:100%}
+.screen,#start.screen,.sheet,.gsheet{overflow:hidden!important}
+#start .lobby,#start #lobby{height:100%!important;min-height:0!important;overflow:clip}
+.gsc{max-height:none!important;overflow:visible!important}
+/* hero picker: all heroes in one grid, no sideways strip */
+#start .heroes.strip{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;overflow:visible!important;padding:2px 0 4px;scroll-snap-type:none}
+#start .heroes.strip .hero{width:auto!important;min-width:0!important;height:auto!important;aspect-ratio:1/1;flex:none!important;padding:0;overflow:hidden}
+#start .heroes.strip .hero .hn{display:none!important}
+#start .heroes.strip .hero .pt{width:100%!important;height:100%!important;inset:0;object-fit:cover}
+#start .heroes.strip .hero .lkk{inset:0;height:auto!important;width:auto!important;font-size:13px;display:grid;place-content:center}
+#start .heroes.strip .hero .lkk small{font-size:9px;margin-top:0}
+/* stage sheet: 10 stages in a 5x2 grid */
+#stages.stages{display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-columns:auto!important;overflow:visible!important;gap:6px;scroll-snap-type:none;padding:2px 0 4px}
+#stages .stg{width:auto!important;min-width:0!important;height:auto!important;scroll-snap-align:none}
+#stages .stg small{display:none!important}
+#stages .stg b{padding:2px 5px 0;font-size:11px;line-height:1.15;white-space:normal}
+#stages .stg .ss{padding:0 5px 3px;font-size:10px;letter-spacing:1px}
+#stages .stg .sbest{padding:0 5px;font-size:9px}
+#stages .stg .lk{font-size:18px}
+#stages .stg .sn{width:17px;height:17px;font-size:10px;top:3px;left:3px}
+/* end screen: result / buttons / progress columns (portrait stacks them) */
+#end>.card{display:grid;gap:10px;width:min(1040px,100%);max-width:none!important}
+#end .f1c{display:grid;gap:8px;align-content:start;min-width:0}
+#end .f1b{grid-template-columns:1fr 1fr}
+#end .f1b>*{margin:0!important;width:100%!important;min-height:44px;padding-top:8px;padding-bottom:8px;font-size:14px}
+#end .f1b>#next,#end .f1b>#again{grid-column:1/-1;font-size:17px}
+#end .f1b>#next:not([hidden])~#again{grid-column:auto;font-size:14px}
+#end .f1b>[hidden]{display:none!important}
+#end h2#endT{font-size:clamp(22px,5vw,32px);margin:0;line-height:1.1}
+#end .res{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;margin:4px 0 0!important}
+#end .res div{padding:6px 4px!important}
+#end .res b{font-size:20px!important}
+#end .stars{margin:2px 0 0!important;gap:6px}
+#end .stars span{font-size:10.5px;line-height:1.2}
+#end #embGain{margin:2px 0 0}
+#end #endPR,#end #endGrow{margin:0!important;max-width:none;gap:6px}
+#end #endPR .gsec:not(.prk):not(.nh){display:none}
+#end .gsec{padding:7px 10px;gap:5px}
+#end .gsec.nh:has(.ach){display:flex;flex-wrap:wrap;gap:5px}
+#end .gsec.nh:has(.ach)>small{flex-basis:100%}
+#end .ach{padding:4px 8px;gap:6px;flex:0 1 auto}
+#end .ach>div{flex:0 1 auto}
+#end .ach span{display:none}
+#end .ach b{font-size:12px}
+#end .ur img{width:34px;height:44px}
+#end .ur{padding:6px 8px}
+#end .ql.sm .qi{padding:5px 8px;gap:3px 8px}
+#end .ql.sm .qi small{display:none}
+#end .ql{gap:5px}
+/* forge: tighter header so the list gets the room */
+#forge>.card>.eyebrow,#forge>.card>.lead{display:none}
+#forge>.card h2{font-size:clamp(22px,5vw,32px);margin:0}
+/* friend screen: the version line is for support only */
+#mpVer{display:none!important}
+
+/* ---- phone landscape ---- */
+@media (orientation:landscape) and (max-height:560px){
+ .screen>.card{padding-top:12px!important;padding-bottom:12px!important}
+ /* hero picker: hero + skills on the left over the art, hero grid + select on the right */
+ #lobby.u2pick{display:grid!important;grid-template-columns:50% 50%!important;grid-template-rows:auto minmax(0,1fr)!important}
+ #lobby.u2pick .ltop{grid-column:1/3;grid-row:1}
+ #lobby.u2pick .lspace{display:none!important}
+ #lobby.u2pick #linfo{grid-column:1!important;grid-row:2;align-self:end;padding:0 10px 12px max(16px,env(safe-area-inset-left))!important;max-width:none}
+ #lobby.u2pick .ldock{grid-column:2!important;grid-row:2;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 6px!important;max-width:none;background:none}
+ #lobby.u2pick #lName{font-size:30px}
+ #lobby.u2pick #lSkD{font-size:12px;margin:4px 0 0}
+ #lobby.u2pick #u2done{margin-top:6px;padding-top:10px;padding-bottom:10px;font-size:17px}
+ #lobby.u2pick .lhd{margin-bottom:4px}
+ #start .heroes.strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ /* "more" side buttons: wrap into a second column instead of running off the bottom */
+ #start #lobby .lside.u2open{display:grid!important;grid-template-rows:repeat(4,42px);grid-auto-flow:column;grid-auto-columns:42px;direction:rtl;gap:6px}
+ #start #lobby .lside.u2open .sbtn{width:42px!important;height:42px!important}
+ #lobby:has(.lside.u2open) .linfo,#lobby:has(.lside.u2open) .ldock{padding-right:calc(max(12px,env(safe-area-inset-right)) + 112px)!important}
+ #start #lobby .lside.u2open>*{direction:ltr}
+ /* stage sheet */
+ .sheetc{padding:10px 14px 12px!important;width:min(980px,96%)!important}
+ #stages .stg .sa{aspect-ratio:2/1}
+ .stagehd{margin-bottom:4px}
+ /* level-up and borrow cards side by side */
+ #lvl .ups,#swp .ups{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-top:10px}
+ #lvl #lvlE .u1lv b{font-size:44px}
+ #lvl .up.u1,#swp .up.u1{gap:8px;padding-left:10px;padding-right:10px}
+ #lvl .up.u1 .u1ico{width:44px;height:44px;font-size:24px}
+ #lvl .up.u1 b{font-size:14px}
+ #lvl .up.u1 .u1v{font-size:20px}
+ /* end screen: three columns */
+ #end>.card{grid-template-columns:1.05fr .8fr 1.15fr;align-items:start;text-align:center}
+ #end .f1b{grid-template-columns:1fr;align-self:center}
+ #end .f1b>#next:not([hidden])~#again{grid-column:1/-1}
+ #end .res{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #end .stars{flex-wrap:wrap}
+ /* forge: four upgrades a row */
+ #forge>.card{width:min(1000px,100%)!important;max-width:none!important}
+ #forge .forge{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+ #forge .ftabs button{padding-top:4px;padding-bottom:4px}
+ #forgeBack{position:absolute;top:10px;left:max(14px,env(safe-area-inset-left));width:auto!important;min-height:0;padding:8px 14px!important;font-size:13px;margin:0!important}
+ #forge>.card{position:relative}
+ /* settings: two columns */
+ #settings>.card{width:min(760px,100%)!important;max-width:none!important}
+ #settings .set{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+ #settings h2{font-size:24px;margin:0 0 6px}
+ /* friend screen */
+ #mp .lead{display:none}
+ #mp>.card{width:min(820px,100%)!important;max-width:none!important}
+ #mp .mpm span{font-size:12px}
+ #mp .mpm em{font-size:22px}
+ #mp .mprow,#mp #mpJoinBox{display:inline-flex;vertical-align:middle;align-items:center;gap:8px;margin:6px 8px 0}
+ #mp #mpJoinBox p{margin:0;font-size:12px}
+ #mp #mpIn{height:48px;width:150px}
+ /* daily + quests sheet */
+ .gsc{padding:12px 14px!important}
+}
+</style>
+<script id="fit1js">/* fit1: nothing scrolls. Lays the end screen out in columns, then shrinks any open panel that is still taller
+   (or wider) than the phone so it fits exactly. Runs when a screen opens, its content changes, or the phone turns. */
+(()=>{const D=document,$=s=>D.querySelector(s);
+const vis=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none';
+function endCols(){const c=$('#end>.card');if(!c)return;
+ const col=n=>{let d=c.querySelector(':scope>.f1c.'+n);if(!d){d=D.createElement('div');d.className='f1c '+n;c.appendChild(d);}return d;};
+ const a=col('f1a'),b=col('f1b'),g=col('f1g');
+ const put=(box,ids)=>ids.forEach(s=>{const e=$(s);if(e&&e.parentNode!==box)box.appendChild(e);});
+ put(a,['#endE','#endT','#res','#endStars','#embGain','#embWhy']);put(b,['#next','#endless','#again','#shareBtn','#change']);put(g,['#endPR','#endGrow']);
+ for(const k of [...c.children])if(!k.classList.contains('f1c'))a.appendChild(k);
+ if(a.nextSibling!==b||b.nextSibling!==g)c.append(a,b,g);}
+function fitBox(box){if(!vis(box))return;
+ const kids=[...box.children].filter(k=>vis(k)&&!/^(SCRIPT|STYLE)$/.test(k.tagName));if(!kids.length)return;
+ kids.forEach(k=>{k.style.zoom='';});
+ const cs=getComputedStyle(box),H=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),W=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ let nh=0,nw=0;for(const k of kids){const m=getComputedStyle(k);nh=Math.max(nh,k.scrollHeight+parseFloat(m.marginTop)+parseFloat(m.marginBottom));nw=Math.max(nw,k.offsetWidth);}
+ let z=Math.min(H/nh,nw>W+1?W/nw:1);if(z>=.995)return;
+ for(let i=0;i<5;i++){z=Math.max(.5,z*.99);kids.forEach(k=>{k.style.zoom=String(z);});
+  let vh=0,vw=0;for(const k of kids){const b=k.getBoundingClientRect();vh=Math.max(vh,b.height);vw=Math.max(vw,b.width);}
+  const r=Math.min(H/vh,W/vw);if(r>=1||z<=.5)break;z*=r;}}
+const BOXES=['#end','#forge','#settings','#mp','#lvl','#swp','#pause','#qp','#gs','#stageSheet'];
+let q=0;function run(){q=0;const st=$('#start');if(st&&st.scrollLeft)st.scrollLeft=0;if(st&&st.scrollTop)st.scrollTop=0;if(vis($('#end')))endCols();for(const s of BOXES){const b=$(s);if(vis(b))fitBox(b);}}
+function soon(){if(!q)q=requestAnimationFrame(run);}
+function hook(){endCols();
+ const mo=new MutationObserver(soon);
+ for(const s of BOXES){const b=$(s);if(b)mo.observe(b,{attributes:true,attributeFilter:['hidden','class'],childList:true,subtree:true,characterData:true});}
+ const st=$('#start'),lb=$('#lobby');if(st){st.addEventListener('scroll',()=>{if(st.scrollLeft||st.scrollTop){st.scrollLeft=0;st.scrollTop=0;}});}if(lb)new MutationObserver(()=>{if(st){st.scrollLeft=0;st.scrollTop=0;}lb.scrollLeft=0;}).observe(lb,{attributes:true,attributeFilter:['class']});
+ addEventListener('resize',()=>{soon();setTimeout(soon,350);});addEventListener('orientationchange',()=>setTimeout(soon,400));
+ D.fonts&&D.fonts.ready&&D.fonts.ready.then(soon);soon();}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',hook);else hook();
 })();
 </script>
 </body>
