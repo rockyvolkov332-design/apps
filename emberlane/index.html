@@ -1012,7 +1012,7 @@ if(typeof THREE==='undefined'){$('#nogl').hidden=false;$('#start').hidden=true;r
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 const easeOutBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
 const easeOut=k=>1-Math.pow(1-k,3);
-const BUILD='2026-12-08-vs4+ko1+drg6+lx4+ko2+lx5+kz5+af1+kz6+mv2+qe1+ui1+px4+ui3+pf1+drg7+ig1+kz7+sv1+fit1',NETV=4;
+const BUILD='2026-12-08-vs4+ko1+drg6+lx4+ko2+lx5+kz5+af1+kz6+mv2+qe1+ui1+px4+ui3+pf1+drg7+ig1+kz7+sv1+fit1+nz1',NETV=4;
 const track=(n,p)=>{try{window.fbq&&fbq('trackCustom',n,p||{});}catch(e){}};
 var WL={on:false,bk:()=>'',lobby:()=>false,labels:()=>{},lant:[]};
 // Player tracking: once-per-device events so pixel counts = unique players (not runs).
@@ -13144,6 +13144,33 @@ function hook(){endCols();
  addEventListener('resize',()=>{soon();setTimeout(soon,350);});addEventListener('orientationchange',()=>setTimeout(soon,400));
  D.fonts&&D.fonts.ready&&D.fonts.ready.then(soon);soon();}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',hook);else hook();
+})();
+</script>
+<style id="nz1">/* nz1 (Dec 13): no accidental zoom on iPhone.
+   Safari drops the page's touch-action:none inside any scrollable box (overflow auto/scroll) that sets no touch-action of its own,
+   so a pinch or double tap inside the Unlocks / History / day-7 hero lists zoomed the whole page, and the battle screens
+   (touch-action:none) then gave no way to zoom back out. This universal rule makes every element pan-only: lists still scroll,
+   nothing zooms. It has zero specificity, so every existing touch-action rule (body, .sk, .screen) still wins. */
+*{touch-action:pan-x pan-y}
+/* the page is zoomed anyway (old session, accessibility): free every gesture so a pinch works anywhere to get back out */
+html.nz1free,html.nz1free *{touch-action:auto!important}
+#nz1h{position:fixed;z-index:2147483000;transform-origin:50% 0;padding:8px 14px;border-radius:999px;background:rgba(10,6,20,.94);border:1px solid rgba(255,210,122,.6);color:#ffd27a;font:700 13px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;pointer-events:none}
+#nz1h[hidden]{display:none}
+</style>
+<script id="nz1js">(()=>{const D=document,R=D.documentElement,vv=window.visualViewport;
+let H=null,free=false,fingers=0;
+/* Safari cannot be told to zoom back out from script (viewport rewrites were tested Dec 13, none reset it), so when the page
+   is zoomed anyway we unlock the gestures and say how to get out */
+const sync=()=>{const s=vv?vv.scale:1;
+ if(!free||!fingers)free=s>1.02; /* 2% or less counts as not zoomed: at that size a pinch opens Safari's tab view instead (tested); never lock again mid-pinch */
+ R.classList.toggle('nz1free',free);
+ if(!free){if(H)H.hidden=true;return;}
+ if(!H){H=D.createElement('div');H.id='nz1h';H.setAttribute('role','status');H.textContent='Zoomed in. Pinch two fingers together to zoom out.';(D.body||R).appendChild(H);}
+ H.hidden=false;H.style.left=(vv.offsetLeft+vv.width/2)+'px';H.style.top=(vv.offsetTop+12/s)+'px';H.style.transform='translateX(-50%) scale('+(1/s).toFixed(3)+')';};
+/* second lock: Safari's own pinch events, cancelled unless the player is zooming back out */
+for(const n of ['gesturestart','gesturechange','gestureend'])D.addEventListener(n,e=>{if(!free&&e.cancelable)e.preventDefault();},{passive:false});
+for(const n of ['touchstart','touchend','touchcancel'])addEventListener(n,e=>{fingers=e.touches?e.touches.length:0;if(!fingers){sync();setTimeout(sync,450);}},{capture:true,passive:true});
+if(vv){vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync);}sync();
 })();
 </script>
 </body>
