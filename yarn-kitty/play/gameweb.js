@@ -69,8 +69,9 @@
   function load(name) {
     if (bufs[name] || loading[name] || !ctx()) return loading[name];
     loading[name] = fetch('sfx/' + name + '.mp3').then(function (r) { return r.arrayBuffer(); })
-      .then(function (a) { return new Promise(function (ok, no) { actx.decodeAudioData(a, ok, no); }); })
-      .then(function (b) { bufs[name] = b; return b; }).catch(function () {});
+      .then(function (a) { return new Promise(function (ok, no) { var r = actx.decodeAudioData(a, ok, no); if (r && r.catch) r.catch(no); }); })
+      .then(function (b) { bufs[name] = b; return b; })
+      .catch(function () { delete loading[name]; });
     return loading[name];
   }
   function unlock() {
