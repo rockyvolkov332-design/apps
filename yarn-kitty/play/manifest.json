@@ -1,0 +1,22 @@
+{
+  "name": "Yarn Kitty",
+  "short_name": "Yarn Kitty",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F7EEE6",
+  "theme_color": "#F7EEE6",
+  "description": "Drag the kitten through every square, numbers in order. A cozy one-line puzzle you can play free in your browser.",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

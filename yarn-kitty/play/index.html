@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/apps/yarn-kitty/play/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Yarn Kitty: Cozy One-Line Cat Puzzle</title>
+  <meta name="description" content="Drag the kitten through every square, numbers in order. A cozy one-line puzzle you can play free in your browser.">
+  <meta name="theme-color" content="#F7EEE6">
+  <meta name="apple-itunes-app" content="app-id=6844360744">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Yarn Kitty">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Yarn Kitty: Cozy One-Line Cat Puzzle">
+  <meta property="og:description" content="Drag the kitten through every square, numbers in order. A cozy one-line puzzle you can play free in your browser.">
+  <meta property="og:image" content="https://rockyvolkov332-design.github.io/apps/yarn-kitty/play/share.jpg">
+  <meta property="og:url" content="https://rockyvolkov332-design.github.io/apps/yarn-kitty/play/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com">
+  <style>
+    @font-face{font-family:Nunito;font-weight:900;src:url(assets/assets/fonts/Nunito-Black.ttf)}
+    @font-face{font-family:Nunito;font-weight:700 800;src:url(assets/assets/fonts/Nunito-ExtraBold.ttf)}
+    html,body{margin:0;height:100%;background:#F7EEE6;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    #game{position:fixed;left:0;right:0;top:0;bottom:0}
+    html,body,#game{touch-action:manipulation}
+    #turn{display:none}
+    @media (orientation:landscape) and (max-height:500px) and (hover:none){
+      #turn{display:flex;position:fixed;inset:0;z-index:2147483600;background:#F7EEE6;align-items:center;justify-content:center;flex-direction:column;font:800 18px Nunito,system-ui,sans-serif;color:#3a2e28}
+      #turn img{width:72px;height:72px;border-radius:18px;margin-bottom:14px}
+    }
+    @media (min-width:700px) and (hover:hover){
+      body{background:#EFE3D8}
+      #game{left:50%;width:430px;margin-left:-215px;top:0;bottom:0;box-shadow:0 0 60px rgba(60,40,20,.12)}
+    }
+    #splash{position:fixed;inset:0;z-index:2147481000;background:#F7EEE6;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease;font-family:Nunito,system-ui,sans-serif}
+    #splash.gone{opacity:0;pointer-events:none}
+    #splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 12px 30px rgba(0,0,0,.14);animation:bob 1.6s ease-in-out infinite}
+    #splash b{font-size:30px;font-weight:900;color:#3a2e28;margin:20px 0 6px;letter-spacing:-.01em}
+    #splash span{font-size:15px;font-weight:800;color:#9a887c}
+    #splash i{display:block;width:150px;height:6px;border-radius:6px;background:rgba(0,0,0,.07);margin-top:22px;overflow:hidden}
+    #splash i:after{content:"";display:block;height:100%;width:40%;border-radius:6px;background:#E26B86;animation:load 1.1s ease-in-out infinite}
+    @keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+    @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+  </style>
+  <script>
+    window.GAME_CFG = {"key": "gwyk", "name": "Yarn Kitty", "appId": "6844360744", "ct": "web_yk", "pixel": "1486820952893517", "accent": "#E26B86", "accentDark": "#B9506A", "paper": "#FFF9F4", "icon": "icons/Icon-192.png", "qr": "qr.png", "barH": 56, "appLine": "270 levels on the App Store", "barLine": "Free · 270 levels + a Daily Yarn", "sideLine": "270 levels, a Daily Yarn and 17 cats to collect.", "bullets": ["270 levels in 6 cozy rooms", "A Daily Yarn with a streak", "17 cats and 14 yarns to collect", "Plays offline"], "win": [{"title": "Purrfect!", "body": "The free Yarn Kitty app has 270 levels, a Daily Yarn and 17 cats to collect."}, {"title": "The kitten loves you", "body": "Keep a daily streak going in the app, with a new Daily Yarn every morning."}, {"title": "Ten down!", "body": "You've got the hang of it. 260 more levels are waiting in the free app."}], "gate": {"title": "Keep playing in the app", "body": "The web version has 15 levels. The free app has 255 more, and a Daily Yarn with a streak."}, "shop": {"title": "The shop lives in the app", "body": "Cats, yarns, rugs and coins are in the free Yarn Kitty app."}, "androidBody": "Yarn Kitty for Android is on its way. Keep playing here: your progress saves in this browser.", "levelWord": "Level", "cardsAfter": [2, 5, 9], "gateFrom": 15, "adFrom": 4, "sounds": ["bloop", "chord", "drop", "pluck0", "pluck1", "pluck10", "pluck2", "pluck3", "pluck4", "pluck5", "pluck6", "pluck7", "pluck8", "pluck9", "pop", "purr", "shine", "thud", "tick0", "tick1", "tick10", "tick2", "tick3", "tick4", "tick5", "tick6", "tick7", "tick8", "tick9"]};
+  </script>
+  <script async data-adbreak-test="on" data-ad-frequency-hint="120s" data-ad-client="ca-pub-9613670631953315" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
+  <script src="gameweb.js?v=202612211230"></script>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="splash"><img src="icons/Icon-192.png" alt=""><b>Yarn Kitty</b><span>Unrolling the yarn…</span><i></i></div>
+  <div id="turn"><img src="icons/Icon-192.png" alt="">Turn your phone upright to play</div>
+  <noscript>Yarn Kitty needs JavaScript to play.</noscript>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
