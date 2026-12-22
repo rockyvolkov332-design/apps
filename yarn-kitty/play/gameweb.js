@@ -351,6 +351,12 @@
     // Sounds load once the game is on screen, so they never slow the start.
     setTimeout(function () { (C.sounds || []).forEach(load); }, 400);
   });
+  // The first puzzle opens by itself, so TutorialStart no longer means "wants to
+  // play". The first touch on the game (not the bar) does: once per browser.
+  document.addEventListener('pointerdown', function (e) {
+    var g = document.getElementById('game');
+    if (g && g.contains(e.target)) once('FirstTouch', { ms: Math.round(performance.now() - t0) });
+  }, true);
   function boot() { showBar(); showSide(); layout(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
