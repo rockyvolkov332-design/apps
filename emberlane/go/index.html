@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Emberlane · play with a friend</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Emberlane · hero survivors">
+<meta property="og:description" content="Your friend wants to play. Tap to join.">
+<meta property="og:image" content="https://rockyvolkov332-design.github.io/apps/emberlane/share.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120c1e">
+<script>
+/* Friend links from the Emberlane app land here ONLY when the installed app did not catch the tap.
+   STORE: fill in a store link once that store's PUBLIC version is Android 1.0.0 (10) / iOS 1.0.0 (9) or newer
+   (older versions cannot join from a link). Empty = straight to the web game, which joins the same room. */
+var STORE={
+  android:'', // https://play.google.com/store/apps/details?id=com.emberlane.game
+  ios:''      // https://apps.apple.com/app/id6842452039
+};
+var UA=navigator.userAgent,OS=/Android/i.test(UA)?'android':(/iPhone|iPod/.test(UA)?'ios':''),WEB='../'+location.search;
+if(!OS||!STORE[OS])location.replace(WEB);
+</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#120c1e;color:#f4ead8;font:400 16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,12,30,0) 20%,rgba(18,12,30,.86) 56%,#120c1e 76%),#120c1e url(../portraits/kael.jpg) center top/cover no-repeat}
+h1{font:800 30px/1.12 Cinzel,Georgia,serif;margin:0 0 8px}p{margin:0 0 20px;color:#cfc3dc}b{color:#ffcf7a;letter-spacing:.08em}
+a{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:16px;font-weight:800;color:#f4ead8;border:1px solid rgba(255,207,122,.35);margin-top:12px}
+a.big{background:linear-gradient(180deg,#ff9a5a,#ef6b3c);color:#22101a;border:0}a.txt{border:0;padding:12px;font-weight:600;color:#cfc3dc;text-decoration:underline}
+</style>
+</head>
+<body>
+<h1 id="h">Your friend wants to play</h1>
+<p id="p">Get the app, then tap your friend's link again to join.</p>
+<a class="big" id="get" href="../">Get the app</a>
+<a id="web" href="../">Play now in the browser</a>
+<a class="txt" id="open" href="../">I already have the app</a>
+<script>
+(function(){var q=new URLSearchParams(location.search),$=function(i){return document.getElementById(i);},code=(q.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),k=Math.round(+q.get('c')||0);
+if(code){$('p').textContent="Get the app, then tap your friend's link again to join. Room code: ";var b=document.createElement('b');b.textContent=code;$('p').appendChild(b);}
+else if(k>0){$('h').textContent='Can you beat '+k+' kills?';$('p').textContent="Get the app, then tap your friend's link again to take the challenge.";}
+$('web').href=WEB;if(OS&&STORE[OS]){$('get').href=STORE[OS];$('get').textContent=OS==='ios'?'Get it on the App Store':'Get it on Google Play';
+$('open').href=OS==='android'?'intent://go'+location.search+'#Intent;scheme=emberlane;package=com.emberlane.game;S.browser_fallback_url='+encodeURIComponent(STORE.android)+';end':'emberlane://go'+location.search;}})();
+</script>
+</body>
+</html>
